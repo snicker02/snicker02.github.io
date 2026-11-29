@@ -12,6 +12,8 @@
  *    SnickerGradients.resolve(id)            -> Promise<record|null>   (saved or pack id)
  *    SnickerGradients.random()               -> Promise<record>   (uniform over your library + every collection)
  *    SnickerGradients.rgb(rec, n = 256)      -> [[r, g, b], …] 0..255   (the shape most palette code wants)
+ *    SnickerGradients.stops(rec, max = 24)   -> [{ t, c: '#rrggbb' }, …]   fewest editable stops (linear sRGB) that
+ *        reproduce the gradient; the tolerance relaxes until it fits in max stops (for apps with stop editors)
  *    SnickerGradients.buttons({ onPick, title, current, className, labels }) -> [pickButton, randomButton]
  *        ready-made "Iris…" + "🎲" buttons; onPick(rec, how) gets 'pick' or 'random'. Style them with className.
  *    SnickerGradients.saveLut(name, colours, tags) -> record   (save an app's own 256-colour palette to the library;
@@ -232,6 +234,33 @@
     for (let i = 0; i < out.length; i++) out[i] = [L[i * 4], L[i * 4 + 1], L[i * 4 + 2]];
     return out;
   }
+  // Ramer–Douglas–Peucker over the 256 colours in sRGB (what canvas gradients and most stop editors interpolate in)
+  function stops(rec, max) {
+    max = Math.max(2, max | 0 || 24);
+    const C = rgb(rec), n = C.length;
+    const run = tol => {
+      const keep = new Uint8Array(n); keep[0] = keep[n - 1] = 1;
+      const st = [[0, n - 1]];
+      while (st.length) {
+        const [i, j] = st.pop(), A = C[i], B = C[j];
+        let worst = -1, wi = -1;
+        for (let k = i + 1; k < j; k++) {
+          const u = (k - i) / (j - i), P = C[k];
+          const e = Math.max(Math.abs(A[0] + (B[0] - A[0]) * u - P[0]), Math.abs(A[1] + (B[1] - A[1]) * u - P[1]), Math.abs(A[2] + (B[2] - A[2]) * u - P[2]));
+          if (e > worst) { worst = e; wi = k; }
+        }
+        if (worst > tol && wi > 0) { keep[wi] = 1; st.push([i, wi], [wi, j]); }
+      }
+      const out = [];
+      for (let k = 0; k < n; k++) if (keep[k]) out.push({ t: k / (n - 1), c: '#' + C[k].map(x => x.toString(16).padStart(2, '0')).join('') });
+      return out;
+    };
+    let lo = 0.75, hi = 256, best = run(lo);
+    if (best.length <= max) return best;
+    best = run(hi);
+    for (let i = 0; i < 16; i++) { const mid = Math.sqrt(lo * hi), r = run(mid); if (r.length <= max) { best = r; hi = mid; } else lo = mid; }
+    return best;
+  }
   // save an app's own palette (256 colours, RGBA bytes or [[r,g,b],…]) into the shared library, exactly
   function saveLut(name, colours, tags) {
     const isArr = Array.isArray(colours) && Array.isArray(colours[0]);
@@ -412,7 +441,7 @@ footer{display:flex;justify-content:space-between;gap:8px;padding:9px 14px;borde
     packBase: null,               // override where collections are fetched from (Iris sets its own folder)
     list, get, save, remove, setFav, onChange,
     collections, collection, resolve, random,
-    lut, rgb, sample, css, canvas, texture, pick, editUrl, buttons, saveLut,
+    lut, rgb, stops, sample, css, canvas, texture, pick, editUrl, buttons, saveLut,
     _encode: encode, _decode: decode,
   });
   window.SnickerGradients = api;
