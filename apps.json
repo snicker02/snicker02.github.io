@@ -43,6 +43,7 @@
     {"name": "Eidos", "url": "/Eidos/", "category": "fractals", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Kaleidoscopic IFS explorer", "becomes": "Environment"},
     {"name": "Galaktos", "url": "/Galaktos/", "category": "flow-image", "accepts": [], "produces": ["image"], "shelf": true, "description": "Audio-reactive feedback visualizer"},
     {"name": "Phantasma", "url": "/Phantasma/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Optical illusion lab", "becomes": "The photo"},
-    {"name": "Recurror", "url": "/Recurror/", "category": "flow-image", "accepts": [], "produces": ["image"], "shelf": true, "description": "Symmetry + recursion drawing"}
+    {"name": "Recurror", "url": "/Recurror/", "category": "flow-image", "accepts": [], "produces": ["image"], "shelf": true, "description": "Symmetry + recursion drawing"},
+    {"name": "Iris", "url": "/Iris/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Gradient workshop + shared gradient library", "becomes": "Image to pull a gradient from"}
   ]
 }
