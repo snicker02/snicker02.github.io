@@ -1,12 +1,15 @@
-/*! snicker02 Gradients v1.0.0 — shared gradient library for every app on snicker02.github.io
+/*! snicker02 Gradients v1.1.0 — shared gradient library for every app on snicker02.github.io
  *
  *  All snicker02 apps share one browser origin, so they share one gradient library. Iris
  *  (/Iris/) is the editor; any other app adds this one classic script (no dependencies) and gets
  *  window.SnickerGradients:
  *
- *    SnickerGradients.list()                 -> records, favourites first, newest first
- *    SnickerGradients.get(id)                -> record | null
- *    SnickerGradients.pick({ title, current }) -> Promise<record|null>   (modal picker, shadow DOM)
+ *    SnickerGradients.list()                 -> your saved records, favourites first, newest first
+ *    SnickerGradients.get(id)                -> saved record | null
+ *    SnickerGradients.pick({ title, current }) -> Promise<record|null>   (modal picker: your library + Iris collections)
+ *    SnickerGradients.collections()          -> Promise<[{ slug, name, author, count }]>   (built-ins + gradient packs)
+ *    SnickerGradients.collection(slug)       -> Promise<records>   (read-only records, ids 'pack:<slug>:<i>')
+ *    SnickerGradients.resolve(id)            -> Promise<record|null>   (saved or pack id)
  *    SnickerGradients.lut(rec, n = 256)      -> Uint8ClampedArray RGBA (n*4), sRGB
  *    SnickerGradients.sample(rec, t)         -> [r, g, b, a] in 0..1
  *    SnickerGradients.texture(gl, rec, tex?) -> WebGLTexture, 256×1 RGBA, LINEAR, CLAMP (WebGL1 + 2)
@@ -25,7 +28,7 @@
   'use strict';
   if (window.SnickerGradients) return;
 
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const KEY = 'snicker02.gradients.v1';
   const HOME = 'https://snicker02.github.io';
   const ON_SITE = location.hostname === 'snicker02.github.io';
@@ -60,7 +63,8 @@
     if (!rec || !Array.isArray(rec.stops) || rec.stops.length < 1) throw new Error('gradient needs stops');
     const now = Date.now();
     const r = Object.assign({}, rec);
-    r.id = r.id || ('g' + now.toString(36) + Math.random().toString(36).slice(2, 7));
+    if (!r.id || String(r.id).indexOf('pack:') === 0) r.id = 'g' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+    delete r.readonly;
     r.name = String(r.name || 'Untitled').slice(0, 120);
     r.tags = Array.isArray(r.tags) ? r.tags : [];
     r.stops = r.stops.map(s => ({ p: +s.p || 0, c: toHex(s.c), a: s.a === undefined ? 1 : +s.a, m: s.m === undefined ? 0.5 : +s.m }));
@@ -76,6 +80,46 @@
   function setFav(id, fav) {
     const all = readAll().map(x => (x.id === id ? Object.assign({}, x, { fav: !!fav, updated: Date.now() }) : x));
     writeAll(all); notify('save', id);
+  }
+
+  // ───────────── collections (built-ins + gradient packs shipped with Iris) ─────────────
+  const api = {};
+  const packBase = () => api.packBase || (IRIS + 'packs/');
+  let indexP = null;
+  const packP = new Map();
+  function collections() {
+    if (!indexP) {
+      indexP = fetch(packBase() + 'index.json', { cache: 'force-cache' })
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+        .then(j => j.packs || [])
+        .catch(e => { indexP = null; console.warn('[gradients] collections unavailable:', e.message); return []; });
+    }
+    return indexP;
+  }
+  function rgbToRgbaB64(b64) {
+    const s = atob(b64), out = new Uint8Array(N * 4);
+    for (let i = 0; i < N; i++) { out[i * 4] = s.charCodeAt(i * 3); out[i * 4 + 1] = s.charCodeAt(i * 3 + 1); out[i * 4 + 2] = s.charCodeAt(i * 3 + 2); out[i * 4 + 3] = 255; }
+    return { b64: encode(out), bytes: out };
+  }
+  function collection(slug) {
+    if (!packP.has(slug)) {
+      packP.set(slug, fetch(packBase() + encodeURIComponent(slug) + '.json', { cache: 'force-cache' })
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+        .then(p => p.items.map(([name, b64, sub], i) => {
+          const L = rgbToRgbaB64(b64);
+          const stops = [];
+          for (let k = 0; k <= 16; k++) { const j = Math.min(255, k * 16) * 4; stops.push({ p: k / 16, c: '#' + [0, 1, 2].map(c => L.bytes[j + c].toString(16).padStart(2, '0')).join(''), a: 1, m: 0.5 }); }
+          return { id: `pack:${slug}:${i}`, name, tags: [p.name, p.author].concat(sub ? [sub] : []), collection: p.name, author: p.author, stops, space: 'srgb', interp: 'linear', lut: L.b64, readonly: true, source: 'Iris pack' };
+        }))
+        .catch(e => { packP.delete(slug); throw e; }));
+    }
+    return packP.get(slug);
+  }
+  async function resolve(id) {
+    if (!id) return null;
+    const m = /^pack:([^:]+):(\d+)$/.exec(id);
+    if (!m) return get(id);
+    try { return (await collection(m[1]))[+m[2]] || null; } catch (e) { return null; }
   }
 
   // ───────────── LUT helpers ─────────────
@@ -137,9 +181,9 @@
   }
   function css(rec, angle) {
     const src = decode(rec), parts = [];
-    for (let i = 0; i <= 16; i++) {
-      const k = Math.round(i / 16 * (N - 1)) * 4;
-      parts.push(`rgba(${src[k]},${src[k + 1]},${src[k + 2]},${(src[k + 3] / 255).toFixed(3)}) ${(i / 16 * 100).toFixed(2)}%`);
+    for (let i = 0; i <= 32; i++) {
+      const k = Math.round(i / 32 * (N - 1)) * 4;
+      parts.push(`rgba(${src[k]},${src[k + 1]},${src[k + 2]},${(src[k + 3] / 255).toFixed(3)}) ${(i / 32 * 100).toFixed(2)}%`);
     }
     return `linear-gradient(${angle === undefined ? 90 : angle}deg, ${parts.join(', ')})`;
   }
@@ -173,31 +217,41 @@
 :host{all:initial}
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .bk{position:absolute;inset:0;background:rgba(0,0,0,.55)}
-.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:84dvh;display:flex;flex-direction:column;
+.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);height:min(640px,84dvh);display:flex;flex-direction:column;
   background:#11141d;color:#eef2f8;border:1px solid rgba(255,255,255,.14);border-radius:14px;font-size:13px;box-shadow:0 18px 60px rgba(0,0,0,.55)}
 @media (max-width:760px) and (orientation:portrait){
-  .panel{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:78dvh;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .panel{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;height:80dvh;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}
 }
 header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
 header b{font-size:15px}
 .sp{flex:1}
-input{flex:1;min-width:0;background:#0a0c12;color:#eef2f8;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 10px;font:inherit}
+input,select{min-width:0;background:#0a0c12;color:#eef2f8;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 10px;font:inherit}
+input{flex:1}
+select{flex:0 1 220px}
 button,a.btn{background:#161a26;color:#eef2f8;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:none;white-space:nowrap}
 button:hover,a.btn:hover{border-color:rgba(255,255,255,.3)}
 .x{width:34px;height:34px;padding:0}
-.bar{display:flex;gap:8px;padding:10px 14px}
-.list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 14px;display:grid;gap:6px;touch-action:pan-y}
-.row{display:grid;grid-template-columns:1fr;gap:4px;padding:6px;border-radius:9px;border:1px solid transparent;background:none;text-align:left;color:inherit}
+.bar{display:flex;gap:8px;padding:10px 14px;flex-wrap:wrap}
+.list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;align-content:start;touch-action:pan-y}
+.row{display:grid;grid-template-columns:1fr;gap:4px;padding:6px;border-radius:9px;border:1px solid transparent;background:none;text-align:left;color:inherit;min-width:0}
 .row:hover,.row.cur{border-color:rgba(56,226,199,.55);background:rgba(56,226,199,.06)}
-.sw{height:26px;border-radius:6px;background-color:#fff;background-image:linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%);background-size:12px 12px;background-position:0 0,6px 6px;position:relative;overflow:hidden}
-.sw i{position:absolute;inset:0}
-.nm{font-size:12px;color:#cfd6e4;display:flex;gap:6px;align-items:center}
+.sw{height:26px;border-radius:6px;overflow:hidden;background:#fff;display:block}
+.sw canvas{display:block;width:100%;height:100%}
+.nm{font-size:12px;color:#cfd6e4;display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .nm em{font-style:normal;color:#ffd166}
-.empty{color:#9aa3b8;text-align:center;padding:28px 10px;line-height:1.6}
+.empty{grid-column:1/-1;color:#9aa3b8;text-align:center;padding:28px 10px;line-height:1.6}
+.more{grid-column:1/-1;height:1px}
 footer{display:flex;justify-content:space-between;gap:8px;padding:9px 14px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#717a90}
-@media (pointer:coarse){button,a.btn{min-height:40px}.x{width:40px;height:40px}.sw{height:32px}}
+@media (pointer:coarse){button,a.btn,select,input{min-height:40px}.x{width:40px;height:40px}.sw{height:32px}}
 `;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function swatch(rec) {
+    const c = document.createElement('canvas');
+    c.width = N; c.height = 1;
+    const x = c.getContext('2d'), img = x.createImageData(N, 1);
+    img.data.set(decode(rec)); x.putImageData(img, 0, 0);
+    return c;
+  }
   function pick(opts) {
     opts = opts || {};
     return new Promise(resolve => {
@@ -208,36 +262,75 @@ footer{display:flex;justify-content:space-between;gap:8px;padding:9px 14px;borde
       root.innerHTML = `<style>${CSS}</style><div class="bk"></div>
 <section class="panel" role="dialog" aria-modal="true" aria-label="Pick a gradient">
   <header><b>${esc(opts.title || 'Gradients')}</b><span class="sp"></span><a class="btn" href="${esc(editUrl())}" target="_blank" rel="noopener">Open Iris ↗</a><button class="x" data-a="close" aria-label="Close">✕</button></header>
-  <div class="bar"><input type="search" placeholder="Search name or tag…" aria-label="Search gradients"></div>
+  <div class="bar"><select aria-label="Collection"><option value="mine">My library</option></select><input type="search" placeholder="Search name or tag…" aria-label="Search gradients"></div>
   <div class="list"></div>
   <footer><span class="count"></span><span>gradients v${VERSION}</span></footer>
 </section>`;
       document.body.appendChild(host);
       const $ = s => root.querySelector(s);
-      const input = $('input'), box = $('.list');
-      let done = false;
+      const input = $('input'), box = $('.list'), sel = $('select');
+      let done = false, items = [], shown = 0, io = null, token = 0;
+      const byId = new Map();
       function finish(v) {
         if (done) return; done = true;
-        off(); host.remove(); document.removeEventListener('keydown', key, true);
+        off(); if (io) io.disconnect(); host.remove(); document.removeEventListener('keydown', key, true);
         resolve(v);
       }
-      function render() {
-        const q = input.value.trim().toLowerCase();
-        const all = list();
-        const items = all.filter(r => !q || r.name.toLowerCase().includes(q) || (r.tags || []).some(t => String(t).toLowerCase().includes(q)));
-        $('.count').textContent = `${items.length} of ${all.length}`;
-        if (!all.length) { box.innerHTML = `<div class="empty">Your gradient library is empty.<br>Open <b>Iris</b> to create, generate or import gradients —<br>they appear here in every snicker02 app.</div>`; return; }
-        if (!items.length) { box.innerHTML = '<div class="empty">No match.</div>'; return; }
-        box.innerHTML = items.map(r => `<button class="row${r.id === opts.current ? ' cur' : ''}" data-id="${esc(r.id)}"><span class="sw"><i style="background:${css(r)}"></i></span><span class="nm">${r.fav ? '<em>★</em>' : ''}${esc(r.name)}</span></button>`).join('');
+      collections().then(cs => {
+        if (!cs.length) return;
+        const groups = {};
+        cs.forEach(c => { (groups[c.author] = groups[c.author] || []).push(c); });
+        sel.insertAdjacentHTML('beforeend', '<option value="*">Everything</option>' + Object.keys(groups).map(a => `<optgroup label="${esc(a)}">${groups[a].map(c => `<option value="${esc(c.slug)}">${esc(c.name)} (${c.count})</option>`).join('')}</optgroup>`).join(''));
+        if (!list().length) { sel.value = cs[0].slug; render(); }
+      });
+      async function source() {
+        const v = sel.value;
+        if (v === 'mine') return list();
+        if (v === '*') { const cs = await collections(); const all = await Promise.all(cs.map(c => collection(c.slug).catch(() => []))); return list().concat(...all); }
+        return collection(v).catch(() => []);
       }
-      const off = onChange(render);
+      function more() {
+        const end = Math.min(items.length, shown + 80);
+        const frag = document.createDocumentFragment();
+        for (let i = shown; i < end; i++) {
+          const r = items[i];
+          byId.set(r.id, r);
+          const b = document.createElement('button');
+          b.className = 'row' + (r.id === opts.current ? ' cur' : '');
+          b.dataset.id = r.id;
+          b.title = r.name + (r.collection ? ` — ${r.collection} · ${r.author}` : '');
+          b.innerHTML = `<span class="sw"></span><span class="nm">${r.fav ? '<em>★</em>' : ''}${esc(r.name)}</span>`;
+          b.firstChild.appendChild(swatch(r));
+          frag.appendChild(b);
+        }
+        shown = end;
+        const s = box.querySelector('.more'); if (s) s.remove();
+        box.appendChild(frag);
+        if (shown < items.length) { const m = document.createElement('div'); m.className = 'more'; box.appendChild(m); io.observe(m); }
+      }
+      async function render() {
+        const my = ++token;
+        const q = input.value.trim().toLowerCase();
+        const all = await source();
+        if (my !== token || done) return;
+        items = all.filter(r => !q || r.name.toLowerCase().includes(q) || (r.tags || []).some(t => String(t).toLowerCase().includes(q)));
+        $('.count').textContent = `${items.length} of ${all.length}`;
+        box.innerHTML = ''; box.scrollTop = 0; shown = 0; byId.clear();
+        if (io) io.disconnect();
+        io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) more(); }, { root: box, rootMargin: '300px' });
+        if (!all.length) { box.innerHTML = sel.value === 'mine' ? `<div class="empty">Your gradient library is empty.<br>Pick a collection above, or open <b>Iris</b> to create, generate or import gradients.</div>` : '<div class="empty">Collection unavailable offline.</div>'; return; }
+        if (!items.length) { box.innerHTML = '<div class="empty">No match.</div>'; return; }
+        more();
+      }
+      const off = onChange(() => { if (sel.value === 'mine' || sel.value === '*') render(); });
       root.addEventListener('click', e => {
         const t = e.target.closest('[data-id],[data-a]');
         if (!t) { if (e.target.classList.contains('bk')) finish(null); return; }
         if (t.dataset.a === 'close') finish(null);
-        else if (t.dataset.id) finish(get(t.dataset.id));
+        else if (t.dataset.id) finish(byId.get(t.dataset.id) || get(t.dataset.id));
       });
       input.addEventListener('input', render);
+      sel.addEventListener('change', render);
       ['keydown', 'keyup', 'touchstart', 'touchmove', 'wheel'].forEach(ev => host.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
       const key = e => { if (e.key === 'Escape') { e.stopPropagation(); finish(null); } };
       document.addEventListener('keydown', key, true);
@@ -246,10 +339,13 @@ footer{display:flex;justify-content:space-between;gap:8px;padding:9px 14px;borde
     });
   }
 
-  window.SnickerGradients = {
+  Object.assign(api, {
     VERSION, KEY, GLSL,
+    packBase: null,               // override where collections are fetched from (Iris sets its own folder)
     list, get, save, remove, setFav, onChange,
+    collections, collection, resolve,
     lut, sample, css, canvas, texture, pick, editUrl,
-    _encode: encode,
-  };
+    _encode: encode, _decode: decode,
+  });
+  window.SnickerGradients = api;
 })();
