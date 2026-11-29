@@ -1,4 +1,4 @@
-/*! snicker02 Gradients v1.1.0 — shared gradient library for every app on snicker02.github.io
+/*! snicker02 Gradients v1.2.0 — shared gradient library for every app on snicker02.github.io
  *
  *  All snicker02 apps share one browser origin, so they share one gradient library. Iris
  *  (/Iris/) is the editor; any other app adds this one classic script (no dependencies) and gets
@@ -10,6 +10,14 @@
  *    SnickerGradients.collections()          -> Promise<[{ slug, name, author, count }]>   (built-ins + gradient packs)
  *    SnickerGradients.collection(slug)       -> Promise<records>   (read-only records, ids 'pack:<slug>:<i>')
  *    SnickerGradients.resolve(id)            -> Promise<record|null>   (saved or pack id)
+ *    SnickerGradients.random()               -> Promise<record>   (uniform over your library + every collection)
+ *    SnickerGradients.rgb(rec, n = 256)      -> [[r, g, b], …] 0..255   (the shape most palette code wants)
+ *    SnickerGradients.stops(rec, max = 24)   -> [{ t, c: '#rrggbb' }, …]   fewest editable stops (linear sRGB) that
+ *        reproduce the gradient; the tolerance relaxes until it fits in max stops (for apps with stop editors)
+ *    SnickerGradients.buttons({ onPick, title, current, className, labels }) -> [pickButton, randomButton]
+ *        ready-made "Iris…" + "🎲" buttons; onPick(rec, how) gets 'pick' or 'random'. Style them with className.
+ *    SnickerGradients.saveLut(name, colours, tags) -> record   (save an app's own 256-colour palette to the library;
+ *        colours: RGBA bytes or [[r,g,b],…] 0..255)
  *    SnickerGradients.lut(rec, n = 256)      -> Uint8ClampedArray RGBA (n*4), sRGB
  *    SnickerGradients.sample(rec, t)         -> [r, g, b, a] in 0..1
  *    SnickerGradients.texture(gl, rec, tex?) -> WebGLTexture, 256×1 RGBA, LINEAR, CLAMP (WebGL1 + 2)
@@ -28,7 +36,7 @@
   'use strict';
   if (window.SnickerGradients) return;
 
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
   const KEY = 'snicker02.gradients.v1';
   const HOME = 'https://snicker02.github.io';
   const ON_SITE = location.hostname === 'snicker02.github.io';
@@ -122,6 +130,19 @@
     try { return (await collection(m[1]))[+m[2]] || null; } catch (e) { return null; }
   }
 
+  // every gradient in the library equally likely: pick a pool weighted by its size, then an item in it
+  async function random() {
+    const pools = [{ n: list().length, get: async () => list() }]
+      .concat((await collections()).map(c => ({ n: c.count, get: () => collection(c.slug) })));
+    const total = pools.reduce((a, p) => a + p.n, 0);
+    if (!total) throw new Error('gradient library is empty (offline?)');
+    let r = Math.random() * total, pool = pools.find(p => p.n > 0);
+    for (const p of pools) { if (p.n && (r -= p.n) < 0) { pool = p; break; } }
+    const items = await pool.get();
+    if (!items.length) throw new Error('gradient collection unavailable (offline?)');
+    return items[Math.floor(Math.random() * items.length)];
+  }
+
   // ───────────── LUT helpers ─────────────
   function toHex(c) {
     if (typeof c === 'string') return c[0] === '#' ? c.slice(0, 7).toLowerCase() : '#' + c.slice(0, 6).toLowerCase();
@@ -207,6 +228,82 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return tex;
+  }
+  function rgb(rec, n) {
+    const L = lut(rec, n || N), out = new Array(L.length / 4);
+    for (let i = 0; i < out.length; i++) out[i] = [L[i * 4], L[i * 4 + 1], L[i * 4 + 2]];
+    return out;
+  }
+  // Ramer–Douglas–Peucker over the 256 colours in sRGB (what canvas gradients and most stop editors interpolate in)
+  function stops(rec, max) {
+    max = Math.max(2, max | 0 || 24);
+    const C = rgb(rec), n = C.length;
+    const run = tol => {
+      const keep = new Uint8Array(n); keep[0] = keep[n - 1] = 1;
+      const st = [[0, n - 1]];
+      while (st.length) {
+        const [i, j] = st.pop(), A = C[i], B = C[j];
+        let worst = -1, wi = -1;
+        for (let k = i + 1; k < j; k++) {
+          const u = (k - i) / (j - i), P = C[k];
+          const e = Math.max(Math.abs(A[0] + (B[0] - A[0]) * u - P[0]), Math.abs(A[1] + (B[1] - A[1]) * u - P[1]), Math.abs(A[2] + (B[2] - A[2]) * u - P[2]));
+          if (e > worst) { worst = e; wi = k; }
+        }
+        if (worst > tol && wi > 0) { keep[wi] = 1; st.push([i, wi], [wi, j]); }
+      }
+      const out = [];
+      for (let k = 0; k < n; k++) if (keep[k]) out.push({ t: k / (n - 1), c: '#' + C[k].map(x => x.toString(16).padStart(2, '0')).join('') });
+      return out;
+    };
+    let lo = 0.75, hi = 256, best = run(lo);
+    if (best.length <= max) return best;
+    best = run(hi);
+    for (let i = 0; i < 16; i++) { const mid = Math.sqrt(lo * hi), r = run(mid); if (r.length <= max) { best = r; hi = mid; } else lo = mid; }
+    return best;
+  }
+  // save an app's own palette (256 colours, RGBA bytes or [[r,g,b],…]) into the shared library, exactly
+  function saveLut(name, colours, tags) {
+    const isArr = Array.isArray(colours) && Array.isArray(colours[0]);
+    const n = isArr ? colours.length : colours.length / 4;
+    if (n < 2) throw new Error('need at least two colours');
+    const at = i => (isArr ? colours[i] : [colours[i * 4], colours[i * 4 + 1], colours[i * 4 + 2]]);
+    const out = new Uint8ClampedArray(N * 4);
+    for (let i = 0; i < N; i++) {
+      const x = n === N ? i : (i * (n - 1)) / (N - 1), a = Math.floor(x), f = x - a, b = Math.min(n - 1, a + 1), A = at(a), B = at(b);
+      for (let k = 0; k < 3; k++) out[i * 4 + k] = Math.round(A[k] + (B[k] - A[k]) * f);
+      out[i * 4 + 3] = 255;
+    }
+    const stops = [];
+    for (let k = 0; k <= 16; k++) { const j = Math.min(255, k * 16) * 4; stops.push({ p: Math.min(1, k * 16 / 255), c: '#' + [0, 1, 2].map(c => out[j + c].toString(16).padStart(2, '0')).join(''), a: 1, m: 0.5 }); }
+    return save({ name: name || 'Untitled', tags: tags || [], stops, space: 'srgb', interp: 'linear', lut: encode(out) });
+  }
+  // "Iris…" and "🎲" buttons for an app's palette panel
+  function buttons(opts) {
+    opts = opts || {};
+    const lab = Object.assign({ pick: 'Iris…', random: '🎲 Iris' }, opts.labels || {});
+    const mk = (text, title) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = text; b.title = title;
+      if (opts.className) b.className = opts.className;
+      return b;
+    };
+    const pickB = mk(lab.pick, 'Pick a gradient from the shared Iris library: your saved gradients plus thousands of community gradients');
+    const randB = mk(lab.random, 'A random gradient from the whole Iris library');
+    const fail = e => { if (opts.onError) opts.onError(e); else console.warn('[gradients]', e.message); };
+    let busy = false;
+    pickB.addEventListener('click', async () => {
+      if (busy) return; busy = true;
+      try {
+        const cur = typeof opts.current === 'function' ? opts.current() : opts.current;
+        const rec = await pick({ title: opts.title, current: cur });
+        if (rec) await opts.onPick(rec, 'pick');
+      } catch (e) { fail(e); } finally { busy = false; }
+    });
+    randB.addEventListener('click', async () => {
+      if (busy) return; busy = true; randB.disabled = true;
+      try { await opts.onPick(await random(), 'random'); } catch (e) { fail(e); } finally { busy = false; randB.disabled = false; }
+    });
+    return [pickB, randB];
   }
   // samples texel centres so t = 0 and t = 1 hit the first and last colour exactly
   const GLSL = 'vec4 iris_lut(sampler2D lut, float t) {\n  return texture2D(lut, vec2((clamp(t, 0.0, 1.0) * 255.0 + 0.5) / 256.0, 0.5));\n}\n';
@@ -343,8 +440,8 @@ footer{display:flex;justify-content:space-between;gap:8px;padding:9px 14px;borde
     VERSION, KEY, GLSL,
     packBase: null,               // override where collections are fetched from (Iris sets its own folder)
     list, get, save, remove, setFav, onChange,
-    collections, collection, resolve,
-    lut, sample, css, canvas, texture, pick, editUrl,
+    collections, collection, resolve, random,
+    lut, rgb, stops, sample, css, canvas, texture, pick, editUrl, buttons, saveLut,
     _encode: encode, _decode: decode,
   });
   window.SnickerGradients = api;
