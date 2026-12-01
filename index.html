@@ -48,6 +48,17 @@
     }
     .top-cta:hover { filter: brightness(1.08); }
     .top-actions { display: flex; align-items: center; gap: 10px; }
+    /* Facebook group banner: a plain link, no Facebook script or pixel on this origin */
+    .fb-banner {
+      display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+      padding: 9px 16px; background: rgba(24, 119, 242, 0.14); border-bottom: 1px solid rgba(24, 119, 242, 0.35);
+      color: var(--ink); font-size: 14px; text-decoration: none; text-align: center;
+    }
+    .fb-banner:hover { background: rgba(24, 119, 242, 0.22); }
+    .fb-banner svg { width: 20px; height: 20px; flex: none; }
+    .fb-banner b { font-weight: 700; }
+    .fb-banner .fb-go { color: #6aa8ff; font-weight: 600; white-space: nowrap; }
+    .fb-banner:hover .fb-go { text-decoration: underline; }
     /* Buy Me a Coffee: a plain link styled like their widget, so no third-party script runs on this origin */
     .bmc-btn {
       display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px 7px 11px; border-radius: 8px;
@@ -250,6 +261,8 @@
       .container { padding: 0 16px 56px; }
       .topbar { gap: 12px 16px; padding: 14px 0 0; border-bottom: 0; }
       .top-actions { gap: 8px; }
+      .fb-banner { font-size: 13px; padding: 8px 12px; gap: 6px 8px; flex-wrap: nowrap; }
+      .fb-banner .fb-more { display: none; }
       .top-cta .long { display: none; }
       .top-cta .short { display: inline; }
       .bmc-btn, .top-cta { padding: 7px 11px; font-size: 12.5px; }
@@ -273,6 +286,11 @@
           async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+  <a class="fb-banner" href="https://www.facebook.com/groups/meltmixpix" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19.5v-6.2h2.1l.3-2.5h-2.4V9.3c0-.7.2-1.2 1.2-1.2h1.3V5.9c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3v1.8H8.7v2.5h2.1v6.2h2.6Z" fill="#fff"/></svg>
+    <span><b>Join us on Facebook</b><span class="fb-more">: share what you make with these tools and see what's new</span></span>
+    <span class="fb-go">Join the group →</span>
+  </a>
   <div class="container">
     <header class="topbar">
       <a href="https://snicker02.github.io/" class="brand">snicker02</a>
