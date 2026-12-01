@@ -36,7 +36,7 @@
   'use strict';
   if (window.SnickerGradients) return;
 
-  const VERSION = '1.2.0';
+  const VERSION = '1.2.1';
   const KEY = 'snicker02.gradients.v1';
   const HOME = 'https://snicker02.github.io';
   const ON_SITE = location.hostname === 'snicker02.github.io';
@@ -97,7 +97,8 @@
   const packP = new Map();
   function collections() {
     if (!indexP) {
-      indexP = fetch(packBase() + 'index.json', { cache: 'force-cache' })
+      // the index is small and changes whenever a collection is added: always revalidate it
+      indexP = fetch(packBase() + 'index.json', { cache: 'no-cache' })
         .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
         .then(j => j.packs || [])
         .catch(e => { indexP = null; console.warn('[gradients] collections unavailable:', e.message); return []; });
@@ -111,7 +112,11 @@
   }
   function collection(slug) {
     if (!packP.has(slug)) {
-      packP.set(slug, fetch(packBase() + encodeURIComponent(slug) + '.json', { cache: 'force-cache' })
+      // a collection file is cached for good, keyed by its size and count from the index, so a rebuilt
+      // collection is fetched again while unchanged ones never are
+      packP.set(slug, collections()
+        .then(list => { const e = list.find(p => p.slug === slug); return e ? `?b=${e.bytes}-${e.count}` : ''; })
+        .then(q => fetch(packBase() + encodeURIComponent(slug) + '.json' + q, { cache: 'force-cache' }))
         .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
         .then(p => p.items.map(([name, b64, sub], i) => {
           const L = rgbToRgbaB64(b64);
