@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "App registry for snicker02.github.io. category drives the index tabs; shelf:true means the app has the shared image shelf (shared/bridge.js) wired in and can receive ?shelf=<id>. accepts/produces describe what it can take in and hand out. becomes: what a shelf image turns into in that app (shown in the Shelf tab).",
+  "about": "App registry for snicker02.github.io. category drives the index tabs; shelf:true means the app has the shared shelf (shared/bridge.js) wired in and can receive ?shelf=<id>. accepts/produces describe what it can take in and hand out: image, video, flame (JWildfire / Campfire .flame XML). becomes: what a shelf item turns into in that app (shown in the Shelf tab).",
   "categories": {"fractals": "3D & Fractals", "flow-image": "Flow & Image", "minecraft": "Minecraft"},
   "apps": [
     {"name": "Catoptron", "url": "/Catoptron/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Fold-stack photo reflector", "becomes": "Source photo"},
@@ -26,8 +26,8 @@
     {"name": "Hyperion", "category": "fractals"},
     {"name": "Fractility", "category": "fractals"},
     {"name": "Fractility-Web", "url": "/Fractility-Web/", "category": "fractals", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "2D fractal video feedback", "becomes": "Image Input start pattern"},
-    {"name": "Campfire", "url": "/Campfire/", "category": "fractals", "accepts": [], "produces": ["image"], "shelf": true, "description": "Flame fractal editor (JWildfire port)"},
-    {"name": "Syntaxis", "url": "/Syntaxis/", "category": "fractals", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "IFS structure synth (Structure Synth / BrowserSynth style)", "becomes": "Scene image: background, environment or floor texture"},
+    {"name": "Campfire", "url": "/Campfire/", "category": "fractals", "accepts": ["flame"], "produces": ["image", "flame"], "shelf": true, "description": "Flame fractal editor (JWildfire port)", "becomes": "A flame opens in the editor"},
+    {"name": "Syntaxis", "url": "/Syntaxis/", "category": "fractals", "accepts": ["image", "flame"], "produces": ["image"], "shelf": true, "description": "IFS structure synth (Structure Synth / BrowserSynth style)", "becomes": "Scene image: background, environment or floor texture"},
     {"name": "Fractility-Presets", "category": "fractals"},
     {"name": "HallofMirrors3D", "category": "fractals"},
     {"name": "Myflames", "category": "fractals"},
@@ -46,6 +46,7 @@
     {"name": "Phantasma", "url": "/Phantasma/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Optical illusion lab", "becomes": "The photo"},
     {"name": "Recurror", "url": "/Recurror/", "category": "flow-image", "accepts": [], "produces": ["image"], "shelf": true, "description": "Symmetry + recursion drawing"},
     {"name": "Iris", "url": "/Iris/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Gradient workshop + shared gradient library", "becomes": "Image to pull a gradient from"},
-    {"name": "Chysis", "url": "/Chysis/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Acrylic paint-pour simulator", "becomes": "Paint palette"}
+    {"name": "Chysis", "url": "/Chysis/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Acrylic paint-pour simulator", "becomes": "Paint palette"},
+    {"name": "Nephele", "url": "/Nephele/", "category": "flow-image", "accepts": ["image", "flame"], "produces": ["image"], "shelf": true, "description": "IFS-driven fluid painting: painted nebulas and flowing gnarls", "becomes": "Wet paint on the board (a flame becomes its IFS)"}
   ]
 }
