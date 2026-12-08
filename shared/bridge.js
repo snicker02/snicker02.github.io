@@ -1,10 +1,14 @@
-/*! snicker02 Shelf v1.0.2 — shared image shelf + app hand-off for snicker02.github.io
+/*! snicker02 Shelf v1.1.0 — shared image + flame shelf and app hand-off for snicker02.github.io
  *
  *  Every app under https://snicker02.github.io/ shares one browser origin, so they can share
  *  one IndexedDB store. This classic script (no dependencies, no build) exposes
  *  window.SnickerShelf:
  *
- *    SnickerShelf.mount({ app, onImage(file, item), getImage(), button })   // UI + incoming ?shelf=<id>
+ *    SnickerShelf.mount({ app, onImage(file, item), getImage(), button,          // UI + incoming ?shelf=<id>
+ *                         onFlame(xml, item), getFlame() -> { xml, name, preview } })   // flames (optional)
+ *    SnickerShelf.putFlame(xml, {app, name, preview}) -> item   a JWildfire / Campfire flame (.flame XML); preview: any image src
+ *    SnickerShelf.sendFlame(xml, 'Nephele', meta)  -> opens target app with the flame  (call inside a click)
+ *    SnickerShelf.flameText(id) / isFlame(item)      targets('flame') -> apps that open flames (apps.json accepts "flame")
  *    SnickerShelf.put(src, {app, name, params})  -> item     src: Blob | canvas | ImageBitmap | img | ImageData | Promise
  *    SnickerShelf.list()                          -> items (newest first, with .thumb Blob)
  *    SnickerShelf.get(id) / file(id) / remove(id) / clear()
@@ -18,7 +22,10 @@
   'use strict';
   if (window.SnickerShelf) return;
 
-  const VERSION = '1.0.2';
+  const VERSION = '1.1.0';
+  const FLAME_TYPE = 'application/x-jwildfire-flame';
+  const isFlame = r => !!r && (r.kind === 'flame' || r.type === FLAME_TYPE);
+  const looksLikeFlame = t => typeof t === 'string' && /<flame[\s>]/i.test(t);
   const HOME = 'https://snicker02.github.io';
   const DB_NAME = 'snicker02-shelf', STORE = 'images';
   const MAX_ITEMS = 200, THUMB = 320;
@@ -113,7 +120,7 @@
     const pic = await decode(blob);
     try { return await canvasBlob(drawTo(pic, 0)); } finally { pic.close(); }
   }
-  const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/bmp': 'bmp', 'image/svg+xml': 'svg' };
+  const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/bmp': 'bmp', 'image/svg+xml': 'svg', [FLAME_TYPE]: 'flame' };
   const newId = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
   const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function fileName(rec) {
@@ -122,7 +129,7 @@
     return (base || 'shelf-' + rec.id) + '.' + ext;
   }
   function strip(r) {
-    return { id: r.id, w: r.w, h: r.h, type: r.type, app: r.app, name: r.name, params: r.params, created: r.created, size: r.blob ? r.blob.size : 0 };
+    return { id: r.id, kind: isFlame(r) ? 'flame' : 'image', w: r.w, h: r.h, type: r.type, app: r.app, name: r.name, params: r.params, created: r.created, size: r.blob ? r.blob.size : 0 };
   }
 
   // ───────────────────────── store API ─────────────────────────
@@ -134,7 +141,7 @@
     try { thumb = await canvasBlob(drawTo(pic, THUMB, '#0d1017'), 'image/jpeg', 0.82); }
     finally { pic.close(); }
     const rec = {
-      id: newId(), blob, thumb, w: pic.w, h: pic.h,
+      id: newId(), kind: 'image', blob, thumb, w: pic.w, h: pic.h,
       type: blob.type || 'image/png',
       app: meta.app || currentApp || 'unknown',
       name: meta.name || (blob.name || ''),
@@ -146,6 +153,52 @@
     prune().catch(() => {});
     notify('put', rec.id);
     return strip(rec);
+  }
+  // a flame: its XML, with a thumbnail from the sender's render (preview) or a drawn card
+  function flameName(xml) { const m = /<flame[^>]*\sname="([^"]*)"/i.exec(xml || ''); return m ? m[1] : ''; }
+  function flameCard(name) {
+    const c = document.createElement('canvas'); c.width = THUMB; c.height = THUMB;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(THUMB * 0.5, THUMB * 0.55, 10, THUMB * 0.5, THUMB * 0.5, THUMB * 0.6);
+    g.addColorStop(0, '#5a2a12'); g.addColorStop(0.5, '#1d1022'); g.addColorStop(1, '#07090e');
+    x.fillStyle = g; x.fillRect(0, 0, THUMB, THUMB);
+    x.textAlign = 'center'; x.fillStyle = '#ffb36b'; x.font = '600 64px -apple-system,Segoe UI,sans-serif'; x.fillText('🔥', THUMB / 2, THUMB * 0.5);
+    x.fillStyle = '#eef2f8'; x.font = '600 20px -apple-system,Segoe UI,sans-serif'; x.fillText('flame', THUMB / 2, THUMB * 0.66);
+    if (name) { x.fillStyle = '#9aa3b8'; x.font = '15px -apple-system,Segoe UI,sans-serif'; x.fillText(String(name).slice(0, 30), THUMB / 2, THUMB * 0.76); }
+    return c;
+  }
+  async function putFlame(xml, meta) {
+    meta = meta || {};
+    if (xml && typeof xml.then === 'function') xml = await xml;
+    if (xml instanceof Blob) xml = await xml.text();
+    if (!looksLikeFlame(xml)) throw new Error('not a flame (no <flame> element)');
+    // the app's own name wins, then the flame's name in the XML, then the file name it came in
+    const name = meta.name || flameName(xml) || meta.fileName || '';
+    let thumb = null, w = 0, h = 0;
+    if (meta.preview) {
+      try {
+        const pic = await decode(await toBlob(meta.preview));
+        try { w = pic.w; h = pic.h; thumb = await canvasBlob(drawTo(pic, THUMB, '#0d1017'), 'image/jpeg', 0.82); } finally { pic.close(); }
+      } catch (e) { thumb = null; }
+    }
+    if (!thumb) thumb = await canvasBlob(flameCard(name), 'image/jpeg', 0.86);
+    const rec = {
+      id: newId(), kind: 'flame', blob: new Blob([xml], { type: FLAME_TYPE }), thumb, w, h, type: FLAME_TYPE,
+      app: meta.app || currentApp || 'unknown', name, params: meta.params === undefined ? null : meta.params, created: Date.now(),
+    };
+    const s = await os('readwrite'); s.put(rec); await done(s);
+    persistOnce();
+    prune().catch(() => {});
+    notify('put', rec.id);
+    return strip(rec);
+  }
+  async function flameText(id) { const r = await get(id); return r && isFlame(r) ? r.blob.text() : null; }
+  // a dropped / picked / pasted file that is a flame (.flame / .xml with a <flame> element)
+  async function fileFlame(f) {
+    if (!f || /^image\//.test(f.type)) return null;
+    if (!/\.(flame|xml)$/i.test(f.name || '') && !/xml|text|flame/i.test(f.type || '')) return null;
+    const t = await f.text();
+    return looksLikeFlame(t) ? t : null;
   }
   async function prune() {
     const s = await os('readonly');
@@ -211,6 +264,7 @@
     }, e => { if (win && !win.closed) win.close(); throw e; });
   }
   function send(src, target, meta) { return openWith(target, put(src, meta).then(r => r.id)); }
+  function sendFlame(xml, target, meta) { return openWith(target, putFlame(xml, meta).then(r => r.id)); }
   function sendItem(id, target) { return openWith(target, Promise.resolve(id)); }
 
   // ───────────────────────── clipboard ─────────────────────────
@@ -221,6 +275,15 @@
     // ClipboardItem gets a promise so Safari keeps the user gesture while the PNG is encoded
     const p = toBlob(src).then(asPng);
     return navigator.clipboard.write([new ClipboardItem({ 'image/png': p })]);
+  }
+  // flames travel as their XML text (JWildfire pastes it straight in)
+  function copyFlame(xml) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return Promise.reject(new Error('copy not supported in this browser'));
+    return Promise.resolve(xml).then(t => navigator.clipboard.writeText(t));
+  }
+  async function readClipboardFlame() {
+    if (!navigator.clipboard || !navigator.clipboard.readText) return null;
+    try { const t = await navigator.clipboard.readText(); return looksLikeFlame(t) ? t : null; } catch (e) { return null; }
   }
   async function readClipboard() {
     if (!navigator.clipboard || !navigator.clipboard.read) throw new Error('use Ctrl+V / long-press → Paste instead');
@@ -276,6 +339,8 @@ button.danger:hover{border-color:#f87171;color:#fca5a5}
 .th span{position:absolute;left:0;right:0;bottom:0;padding:3px 5px;font-size:10px;text-align:left;color:#cfd6e4;
   background:linear-gradient(transparent,rgba(0,0,0,.78));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .th.sel{border-color:#38e2c7}
+.th i{position:absolute;top:4px;right:4px;font-style:normal;font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(255,140,60,.9);color:#1a0b02;font-weight:700}
+.send .lbl + .chips + .lbl{margin-top:8px}
 .empty{grid-column:1/-1;color:#9aa3b8;text-align:center;padding:30px 10px;line-height:1.55;border:1px dashed rgba(255,255,255,.12);border-radius:10px}
 .item{display:none;border-top:1px solid rgba(255,255,255,.08);padding:10px 14px}
 .item.on{display:block}
@@ -311,6 +376,9 @@ footer a:hover{color:#38e2c7}
     currentApp = opts.app || currentApp || document.title || 'app';
     const canSave = typeof opts.getImage === 'function';
     const canLoad = typeof opts.onImage === 'function';
+    const canSaveFlame = typeof opts.getFlame === 'function';
+    const canLoadFlame = typeof opts.onFlame === 'function';
+    const canLoadItem = r => (isFlame(r) ? canLoadFlame : canLoad);
 
     const host = document.createElement('div');
     host.setAttribute('data-snicker-shelf', VERSION);
@@ -318,15 +386,16 @@ footer a:hover{color:#38e2c7}
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>${CSS}</style>
 <div class="bk"></div>
-<section class="panel" role="dialog" aria-modal="true" aria-label="Image shelf">
+<section class="panel" role="dialog" aria-modal="true" aria-label="Shelf">
   <header><b>Shelf</b><span class="count"></span><span class="sp"></span><button class="x" data-a="close" aria-label="Close">✕</button></header>
   <div class="body">
   <div class="tools">
     ${canSave ? '<button class="pri" data-a="save" title="Put the current image on the shelf">＋ Save current</button><button data-a="copycur" title="Copy the current image to the system clipboard">Copy current</button>' : ''}
-    <button data-a="paste" title="Add an image from the system clipboard">Paste</button>
-    <label class="btn" title="Add image files to the shelf">Add files<input type="file" accept="image/*" multiple hidden></label>
+    ${canSaveFlame ? '<button class="pri" data-a="saveflame" title="Put the current flame on the shelf">＋ Save flame</button>' : ''}
+    <button data-a="paste" title="Add an image, or flame XML, from the system clipboard">Paste</button>
+    <label class="btn" title="Add image or .flame files to the shelf">Add files<input type="file" accept="image/*,.flame,.xml" multiple hidden></label>
   </div>
-  <div class="send"><span class="lbl"></span><div class="chips"></div></div>
+  <div class="send"><span class="lbl"></span><div class="chips"></div><span class="lbl lbl2"></span><div class="chips chips2"></div></div>
   <div class="grid"></div>
   </div>
   <div class="item">
@@ -345,7 +414,8 @@ footer a:hover{color:#38e2c7}
 
     const $ = s => root.querySelector(s);
     const panel = $('.panel'), grid = $('.grid'), chips = $('.chips'), lbl = $('.lbl'), item = $('.item'), info = $('.info'), toastEl = $('.toast');
-    let isOpen = false, sel = null, items = [], urls = [], tgts = [], toastT = 0;
+    const chips2 = $('.chips2'), lbl2 = $('.lbl2');
+    let isOpen = false, sel = null, items = [], urls = [], tgts = [], ftgts = [], toastT = 0;
 
     function toast(html, ms) {
       toastEl.innerHTML = html; toastEl.classList.add('on');
@@ -357,31 +427,46 @@ footer a:hover{color:#38e2c7}
       else toast(esc((e && e.message) || 'failed'));
     }
 
+    // send row(s): the selected item to apps that take its kind; with nothing selected, the current image and/or flame
     function renderChips() {
-      const others = tgts.filter(a => a.name.toLowerCase() !== currentApp.toLowerCase());
-      const subject = sel ? 'selected image' : (canSave ? 'current image' : null);
-      $('.send').style.display = others.length ? '' : 'none';
-      if (!subject) { lbl.textContent = 'Select an image to send it to another app'; chips.innerHTML = ''; return; }
-      lbl.textContent = 'Send ' + subject + ' to';
-      chips.innerHTML = others.map(a => `<button data-to="${esc(a.name)}" title="${esc(a.description || '')}">${esc(a.name)} ↗</button>`).join('');
+      const notMe = l => l.filter(a => a.name.toLowerCase() !== currentApp.toLowerCase());
+      const chipsFor = (l, kind) => notMe(l).map(a => `<button data-to="${esc(a.name)}" data-kind="${kind}" title="${esc(a.description || '')}">${esc(a.name)} ↗</button>`).join('');
+      lbl2.textContent = ''; chips2.innerHTML = '';
+      const r = sel && items.find(x => x.id === sel);
+      let any = false;
+      if (r) {
+        const fl = isFlame(r), h = chipsFor(fl ? ftgts : tgts, fl ? 'flame' : 'image');
+        lbl.textContent = h ? 'Send selected ' + (fl ? 'flame' : 'image') + ' to' : 'No other app opens ' + (fl ? 'flames' : 'images');
+        chips.innerHTML = h; any = true;
+      } else {
+        const hi = canSave ? chipsFor(tgts, 'image') : '', hf = canSaveFlame ? chipsFor(ftgts, 'flame') : '';
+        if (hi) { lbl.textContent = 'Send current image to'; chips.innerHTML = hi; any = true; }
+        if (hf) { (hi ? lbl2 : lbl).textContent = 'Send current flame to'; (hi ? chips2 : chips).innerHTML = hf; any = true; }
+        if (!hi && !hf) { lbl.textContent = 'Select an item to send it to another app'; chips.innerHTML = ''; any = (notMe(tgts).length + notMe(ftgts).length) > 0; }
+      }
+      $('.send').style.display = any ? '' : 'none';
     }
     function renderItem() {
       const r = sel && items.find(x => x.id === sel);
       if (!r) { sel = null; item.classList.remove('on'); return; }
       item.classList.add('on');
-      info.textContent = `${r.w}×${r.h} · ${r.app} · ${new Date(r.created).toLocaleString()}${r.name ? ' · ' + r.name : ''}`;
+      const fl = isFlame(r);
+      info.textContent = `${fl ? 'flame' : r.w + '×' + r.h} · ${r.app} · ${new Date(r.created).toLocaleString()}${r.name ? ' · ' + r.name : ''}`;
+      const lb = root.querySelector('[data-a=load]');
+      if (lb) { lb.disabled = !canLoadItem(r); lb.title = canLoadItem(r) ? '' : 'This app can\'t open ' + (fl ? 'flames' : 'images'); }
     }
     async function refresh() {
       try { items = await list(); }
       catch (e) { items = []; grid.innerHTML = `<div class="empty">Shelf storage unavailable here.<br>${esc(e.message)}</div>`; return; }
       urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
-      $('.count').textContent = items.length ? items.length + (items.length === 1 ? ' image' : ' images') : '';
+      $('.count').textContent = items.length ? items.length + (items.length === 1 ? ' item' : ' items') : '';
       if (!items.length) {
-        grid.innerHTML = `<div class="empty">Nothing on the shelf yet.<br>${canSave ? 'Use <b>＋ Save current</b>, or ' : ''}add files, paste, or drop images here.<br>Every snicker02 app sees the same shelf.</div>`;
+        grid.innerHTML = `<div class="empty">Nothing on the shelf yet.<br>${canSave ? 'Use <b>＋ Save current</b>, or ' : ''}add files, paste, or drop images${canLoadFlame || canSaveFlame ? ' or .flame files' : ''} here.<br>Every snicker02 app sees the same shelf.</div>`;
       } else {
         grid.innerHTML = items.map(r => {
           const u = URL.createObjectURL(r.thumb); urls.push(u);
-          return `<button class="th${r.id === sel ? ' sel' : ''}" data-id="${esc(r.id)}" title="${esc(r.app)} · ${r.w}×${r.h}"><img src="${u}" alt="" loading="lazy"><span>${esc(r.app)}</span></button>`;
+          const fl = isFlame(r);
+          return `<button class="th${r.id === sel ? ' sel' : ''}" data-id="${esc(r.id)}" title="${esc(r.app)} · ${fl ? 'flame' + (r.name ? ' “' + esc(r.name) + '”' : '') : r.w + '×' + r.h}"><img src="${u}" alt="" loading="lazy">${fl ? '<i>flame</i>' : ''}<span>${esc(fl && r.name ? r.name : r.app)}</span></button>`;
         }).join('');
       }
       renderItem(); renderChips();
@@ -390,7 +475,7 @@ footer a:hover{color:#38e2c7}
       if (isOpen) return;
       isOpen = true; host.style.display = 'block'; $('.body').scrollTop = 0;
       refresh();
-      targets('image').then(t => { tgts = t; renderChips(); });
+      Promise.all([targets('image'), targets('flame')]).then(([t, f]) => { tgts = t; ftgts = f; renderChips(); });
     }
     function close() {
       if (!isOpen) return;
@@ -400,18 +485,28 @@ footer a:hover{color:#38e2c7}
 
     const current = () => { try { return Promise.resolve(opts.getImage()); } catch (e) { return Promise.reject(e); } };
     const meta = () => (typeof opts.getMeta === 'function' ? (opts.getMeta() || {}) : {});
+    const currentFlame = () => { try { return Promise.resolve(opts.getFlame()); } catch (e) { return Promise.reject(e); } };
     async function addBlobs(blobs) {
       let n = 0;
-      for (const b of blobs) { if (b && /^image\//.test(b.type)) { try { await put(b, { name: b.name || '' }); n++; } catch (e) { failed(e); } } }
-      if (n) toast(n === 1 ? 'Added to shelf' : `Added ${n} images`);
+      for (const b of blobs) {
+        if (!b) continue;
+        try {
+          if (/^image\//.test(b.type)) { await put(b, { name: b.name || '' }); n++; continue; }
+          const xml = await fileFlame(b);
+          if (xml) { await putFlame(xml, { fileName: (b.name || '').replace(/\.(flame|xml)$/i, '') }); n++; }
+        } catch (e) { failed(e); }
+      }
+      if (n) toast(n === 1 ? 'Added to shelf' : `Added ${n} items`);
     }
     async function loadItem(id) {
       try {
-        const f = await file(id);
-        if (!f) { toast('That image is gone'); return; }
-        const r = items.find(x => x.id === id) || strip(await get(id));
+        const rec = await get(id);
+        if (!rec) { toast('That item is gone'); return; }
+        const r = strip(rec);
+        if (!canLoadItem(rec)) { toast('This app can\'t open ' + (isFlame(rec) ? 'flames' : 'images')); return; }
         close();
-        await opts.onImage(f, r);
+        if (isFlame(rec)) await opts.onFlame(await rec.blob.text(), r);
+        else await opts.onImage(new File([rec.blob], fileName(rec), { type: rec.type, lastModified: rec.created }), r);
       } catch (e) { failed(e); }
     }
 
@@ -426,7 +521,10 @@ footer a:hover{color:#38e2c7}
         return;
       }
       if (t.dataset.to) {
-        const p = sel ? sendItem(sel, t.dataset.to) : send(current(), t.dataset.to, Object.assign({ app: currentApp }, meta()));
+        let p;
+        if (sel) p = sendItem(sel, t.dataset.to);
+        else if (t.dataset.kind === 'flame') p = openWith(t.dataset.to, currentFlame().then(f => putFlame(f.xml, { app: currentApp, name: f.name, preview: f.preview })).then(r => r.id));
+        else p = send(current(), t.dataset.to, Object.assign({ app: currentApp }, meta()));
         p.then(r => toast('Sent to ' + esc(r.app))).catch(failed);
         return;
       }
@@ -437,18 +535,33 @@ footer a:hover{color:#38e2c7}
           try { await put(current(), Object.assign({ app: currentApp }, meta())); toast('Saved to shelf'); }
           catch (er) { failed(er); } finally { t.disabled = false; }
           break;
+        case 'saveflame':
+          t.disabled = true;
+          try { const f = await currentFlame(); await putFlame(f.xml, { app: currentApp, name: f.name, preview: f.preview }); toast('Flame saved to shelf'); }
+          catch (er) { failed(er); } finally { t.disabled = false; }
+          break;
         case 'copycur': copy(current()).then(() => toast('Copied to clipboard')).catch(failed); break;
         case 'paste':
-          try { const b = await readClipboard(); if (b) await addBlobs([b]); else toast('No image on the clipboard'); }
-          catch (er) { failed(er); }
+          try {
+            let b = null; try { b = await readClipboard(); } catch (er) { b = null; }
+            if (b) { await addBlobs([b]); break; }
+            const x = await readClipboardFlame();
+            if (x) { await putFlame(x, { app: currentApp }); toast('Flame added to shelf'); }
+            else toast('No image or flame on the clipboard');
+          } catch (er) { failed(er); }
           break;
         case 'load': if (sel) loadItem(sel); break;
-        case 'copy': if (sel) copy(get(sel).then(r => r.blob)).then(() => toast('Copied to clipboard')).catch(failed); break;
+        case 'copy':
+          if (!sel) break;
+          { const r = items.find(x => x.id === sel);
+            if (isFlame(r)) copyFlame(flameText(sel)).then(() => toast('Flame XML copied (JWildfire can paste it)')).catch(failed);
+            else copy(get(sel).then(rr => rr.blob)).then(() => toast('Copied to clipboard')).catch(failed); }
+          break;
         case 'dl': if (sel) { const r = await get(sel); if (r) download(r.blob, fileName(r)); } break;
         case 'del': if (sel) { const id = sel; sel = null; remove(id).catch(failed); } break;
       }
     });
-    root.addEventListener('dblclick', e => { const t = e.target.closest('[data-id]'); if (t && canLoad) loadItem(t.dataset.id); });
+    root.addEventListener('dblclick', e => { const t = e.target.closest('[data-id]'); if (t) { const r = items.find(x => x.id === t.dataset.id); if (r && canLoadItem(r)) loadItem(t.dataset.id); } });
     root.querySelector('input[type=file]').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; addBlobs(fs); });
 
     // keep keyboard / drop / paste inside the shelf from reaching the app underneath
@@ -462,7 +575,9 @@ footer a:hover{color:#38e2c7}
     host.addEventListener('paste', e => {
       e.stopPropagation();
       const fs = [...((e.clipboardData && e.clipboardData.items) || [])].filter(i => i.type.indexOf('image/') === 0).map(i => i.getAsFile());
-      if (fs.length) { e.preventDefault(); addBlobs(fs); }
+      if (fs.length) { e.preventDefault(); addBlobs(fs); return; }
+      const t = e.clipboardData && e.clipboardData.getData('text/plain');
+      if (looksLikeFlame(t)) { e.preventDefault(); putFlame(t, { app: currentApp }).then(() => toast('Flame added to shelf')).catch(failed); }
     });
     document.addEventListener('keydown', e => { if (isOpen && e.key === 'Escape') { e.stopPropagation(); close(); } }, true);
     onChange(() => { if (isOpen) refresh(); });
@@ -471,12 +586,12 @@ footer a:hover{color:#38e2c7}
     if (btn) btn.addEventListener('click', () => (isOpen ? close() : open()));
 
     // incoming hand-off: ?shelf=<id>
-    if (canLoad) takeIncoming(opts.onImage, toast);
+    if (canLoad || canLoadFlame) takeIncoming(opts, toast);
 
     return { open, close, refresh, toggle: () => (isOpen ? close() : open()), get isOpen() { return isOpen; } };
   }
 
-  async function takeIncoming(onImage, toast) {
+  async function takeIncoming(opts, toast) {
     let u;
     try { u = new URL(location.href); } catch (e) { return; }
     const id = u.searchParams.get('shelf');
@@ -485,12 +600,18 @@ footer a:hover{color:#38e2c7}
     try { history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { /* ignore */ }
     try {
       const r = await get(id);
-      if (!r) { toast('Shelf image not found'); return; }
+      if (!r) { toast('Shelf item not found'); return; }
+      if (isFlame(r)) {
+        if (typeof opts.onFlame !== 'function') { toast('This app can\'t open flames'); return; }
+        await opts.onFlame(await r.blob.text(), strip(r));
+        return;
+      }
+      if (typeof opts.onImage !== 'function') { toast('This app can\'t open images'); return; }
       const f = new File([r.blob], fileName(r), { type: r.type, lastModified: r.created });
-      await onImage(f, strip(r));
+      await opts.onImage(f, strip(r));
     } catch (e) {
-      console.error('[shelf] incoming image failed', e);
-      toast('Could not load the shelf image');
+      console.error('[shelf] incoming item failed', e);
+      toast('Could not load the shelf item');
     }
   }
 
@@ -499,5 +620,6 @@ footer a:hover{color:#38e2c7}
     mount, put, list, count, get, file, remove, clear,
     send, sendItem, copy, readClipboard, apps, targets, onChange,
     download, fileName,
+    putFlame, sendFlame, flameText, copyFlame, isFlame, looksLikeFlame, FLAME_TYPE,
   };
 })();
