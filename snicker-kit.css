@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.css v0.3.0 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.css v0.4.0 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  * Pairs with snicker-kit.js. Colors are plain hex/rgba so snicker-ui.js themes remap them.
  */
@@ -174,7 +174,9 @@ body.sk {
 .sk-pal.sk-ghost, .sk-results.sk-ghost {
   background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none;
 }
-.sk-ghost .sk-pal-head, .sk-ghost .sk-grid > :not(.sk-live), .sk-ghost .sk-rrow:not(.sk-has-live), .sk-ghost .sk-rsec { opacity: .06; }
+.sk-ghost .sk-pal-head, .sk-ghost .sk-grid > :not(.sk-live):not(:has(.sk-live)), .sk-ghost .sk-subgrid > :not(.sk-live):not(:has(.sk-live)),
+.sk-ghost .sk-rrow:not(.sk-has-live), .sk-ghost .sk-rsec { opacity: .06; }
+.sk-ghost :has(> .sk-live) { border-color: transparent !important; background: transparent !important; }
 .sk-ghost .sk-live { box-shadow: 0 0 0 1px var(--sk-accent), 0 6px 18px var(--sk-shadow); }
 body.sk-scrubbing, body.sk-scrubbing * { cursor: ew-resize !important; }
 
@@ -234,14 +236,14 @@ body.sk-scrubbing, body.sk-scrubbing * { cursor: ew-resize !important; }
 .sk-pick { cursor: pointer; }
 .sk-pick .sk-val { font-family: var(--sk-font); font-size: 12px; }
 .sk-pick .sk-chev { position: relative; width: 11px; height: 11px; opacity: .6; }
-.sk-sel { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.sk-cell .sk-sel { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
 .sk-sel option { color: #000; background: #fff; }
 
 /* color */
 .sk-colc { cursor: pointer; }
 .sk-sw { position: relative; width: 30px; height: 15px; border-radius: 4px; flex: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
 .sk-colc .sk-val { font-size: 10.5px; color: var(--sk-dim); }
-.sk-colin { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
+.sk-cell .sk-colin { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
 
 /* gradient (Iris) */
 .sk-gradc { gap: 4px; padding-right: 3px; }
@@ -285,6 +287,28 @@ button.sk-btitle:hover { background: var(--sk-hover); }
 
 .sk-flash { animation: sk-flash 1.1s ease-out 1; }
 @keyframes sk-flash { 0%, 40% { box-shadow: 0 0 0 2px var(--sk-accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* ---------- adopted app markup (kit.adopt / sections with el) ---------- */
+.sk-adopted { display: none !important; }
+.sk-legacy.sk-grid > :not(.sk-cell), .sk-subgrid > :not(.sk-cell) { grid-column: 1 / -1; }
+.sk-subgrid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--sk-gap); grid-column: 1 / -1; margin: 0; padding: 0; }
+.sk-legacy .sk-cell[hidden] { display: none; }
+.sk-legacy { font-size: var(--sk-fs); color: var(--sk-text); }
+.sk-legacy button:not([class*="sk-"]):not(.sk-seg button) {
+  min-height: 26px; padding: 3px 10px; border: 0; border-radius: var(--sk-r1); background: var(--sk-raised);
+  color: var(--sk-text); font: 12px var(--sk-font); cursor: pointer; text-align: center; line-height: 1.25;
+}
+.sk-legacy button:not([class*="sk-"]):not(.sk-seg button):hover { background: var(--sk-hover); }
+.sk-legacy button:not([class*="sk-"]):not(.sk-seg button):disabled { opacity: .4; cursor: default; }
+.sk-legacy button.on:not([class*="sk-"]), .sk-legacy button.active:not([class*="sk-"]), .sk-legacy button.sel:not([class*="sk-"]) { background: var(--sk-accent); color: var(--sk-accent-ink); }
+.sk-legacy input:not([type]), .sk-legacy input[type=text], .sk-legacy input[type=number], .sk-legacy input[type=search], .sk-legacy textarea {
+  min-height: 26px; padding: 3px 8px; border: 1px solid var(--sk-line); border-radius: var(--sk-r1); background: var(--sk-bg);
+  color: var(--sk-text); font: 12px var(--sk-font); outline: none; max-width: 100%;
+}
+.sk-legacy input:not([type]):focus, .sk-legacy input[type=text]:focus, .sk-legacy input[type=number]:focus, .sk-legacy textarea:focus { border-color: var(--sk-accent); }
+.sk-legacy label { color: var(--sk-dim); }
+.sk-legacy h3, .sk-legacy h4 { margin: 6px 0 2px; color: var(--sk-faint); font-size: var(--sk-fs-s); text-transform: uppercase; letter-spacing: .7px; font-weight: 500; }
+.sk-legacy canvas { max-width: 100%; }
 
 /* ---------- export panel ---------- */
 .sk-xp {

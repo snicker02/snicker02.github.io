@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.3.0 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.4.0 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -30,11 +30,23 @@
  *   kit.block({ title, sub, tools: [{icon|text, tip, run, on, disabled}], folded, onFold, menu })  a header row
  *   kit.rebuild(sectionId)   re-run build() after the app's data changed shape
  *   opts.state = { get(), set(obj) }   the app's own data, so Undo/Redo and presets cover it too (call kit.commit() after a change)
+ *
+ * Converting an existing app (v0.4): hand the kit the app's own panel markup instead of a schema.
+ *   sections: [{ id, title, icon, el: existingElement }]
+ *   Every range, checkbox, select and color input inside becomes a kit field that drives the original input
+ *   (it sets .value / clicks it and fires 'input' then 'change'), so the app's own code keeps working.
+ *   Labels come from the row's <label> or .lab, values from its .val (span or input), or data-label / data-unit.
+ *   data-sk="keep" on an input leaves it as it is. Inputs the app adds later are converted too.
+ *   opts.history = { undo(), redo(), state() -> {undo, redo} }   the app's own undo (kit.syncHistory() after it changes)
+ *   opts.presets: [{ name, values } | { name, run() }];  opts.presetFiles: false hides save/load;  opts.presetIn(json) -> values
+ *   export: { run(o) } instead of render (the app saves the file itself; o = {w, h, ext, mime, quality, size});
+ *           square: [512, 1024, ...] (one size list instead of W × H);  source: () => [w, h] (always full resolution);
+ *           extra: [{ label, run(o) }] more buttons in the panel;  defaults: { fmt: 'jpg', q: 0.9 }
  */
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.3.0';
+  var VERSION = '0.4.0';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -66,6 +78,16 @@
     tidy: '<rect x="1.5" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="10" width="13" height="3.5" rx="1"/>',
     ghost: '<path d="M3.5 14V7a4.5 4.5 0 019 0v7l-1.5-1.3L9.5 14 8 12.7 6.5 14 5 12.7z"/><circle cx="6.3" cy="7.3" r=".7" fill="currentColor"/><circle cx="9.7" cy="7.3" r=".7" fill="currentColor"/>',
     closeall: '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6 6l4 4M10 6l-4 4"/>',
+    crop: '<path d="M4 1.5V12h10.5M1.5 4H12v10.5"/>',
+    curve: '<path d="M2.5 13.5C7 13.5 7 2.5 13.5 2.5"/><path d="M2 14h12M2 14V2" opacity=".4"/>',
+    brush: '<path d="M10 2.5l3.5 3.5-6 6-3.5-3.5z"/><path d="M4 9l-2 5 5-2"/>',
+    heal: '<rect x="1.8" y="5.5" width="12.4" height="5" rx="2.5" transform="rotate(-45 8 8)"/><path d="M6.8 8h2.4M8 6.8v2.4"/>',
+    sparkle: '<path d="M8 1.5l1.6 4.9 4.9 1.6-4.9 1.6L8 14.5l-1.6-4.9L1.5 8l4.9-1.6z"/>',
+    layers: '<path d="M8 2l6 3-6 3-6-3z"/><path d="M2 8l6 3 6-3M2 11l6 3 6-3"/>',
+    lens: '<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.5"/>',
+    batch: '<rect x="4.5" y="1.5" width="10" height="10" rx="1.2"/><path d="M1.5 4.5v10h10"/>',
+    bw: '<circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 010 12z" fill="currentColor"/>',
+    detail: '<circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4.5 4.5M4.5 6.5h4M6.5 4.5v4"/>',
     chev: '<path d="M4 6l4 4 4-4"/>',
     dot: '<circle cx="8" cy="8" r="2.2"/>'
   };
@@ -239,14 +261,19 @@
     }
     var hist = [], hi = -1, undoB, redoB;
     kit.commit = function () {
+      if (document.body.classList.contains('sk-scrubbing')) return;   // one history step per drag: it commits when the drag ends
       var s = snapshot(); if (hi >= 0 && same(s, hist[hi])) return;
       hist = hist.slice(0, hi + 1); hist.push(s); if (hist.length > 300) hist.shift(); hi = hist.length - 1; syncUndo();
     };
-    function syncUndo() { if (undoB) undoB.disabled = hi <= 0; if (redoB) redoB.disabled = hi >= hist.length - 1; }
-    kit.undo = function () { if (hi > 0) { hi--; kit.setAll(hist[hi], { nocommit: true }); syncUndo(); } };
-    kit.redo = function () { if (hi < hist.length - 1) { hi++; kit.setAll(hist[hi], { nocommit: true }); syncUndo(); } };
+    function syncUndo() { if (H) return kit.syncHistory(); if (undoB) undoB.disabled = hi <= 0; if (redoB) redoB.disabled = hi >= hist.length - 1; }
+    kit.undo = function () { if (H) { H.undo(); kit.syncHistory(); return; } if (hi > 0) { hi--; kit.setAll(hist[hi], { nocommit: true }); syncUndo(); } };
+    kit.redo = function () { if (H) { H.redo(); kit.syncHistory(); return; } if (hi < hist.length - 1) { hi++; kit.setAll(hist[hi], { nocommit: true }); syncUndo(); } };
+    kit.resetHistory = function () { hist = [snapshot()]; hi = 0; syncUndo(); };
+    var H = opts.history || null;
+    kit.syncHistory = function () { if (!H) return syncUndo(); var s = H.state ? H.state() : { undo: true, redo: true }; if (undoB) undoB.disabled = !s.undo; if (redoB) redoB.disabled = !s.redo; };
     var wheelT = 0;
-    function commitSoon() { clearTimeout(wheelT); wheelT = setTimeout(kit.commit, 350); }
+    function commitSoon(p) { clearTimeout(wheelT); wheelT = setTimeout(function () { if (p) endEdit(p); else kit.commit(); }, 350); }
+    function endEdit(p) { if (p && p.onEnd) p.onEnd(); kit.commit(); }
 
     kit.gradLut = gradLut;
     kit.reset = function () { order.forEach(function (p) { if (p.type !== 'button') kit.set(p.id, p.dflt); }); kit.commit(); if (A.reset) A.reset(kit); };
@@ -395,9 +422,9 @@
         function up(ev) {
           if (ev.pointerId !== id) return;
           c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up);
-          if (moved) { ghost(c, false); kit.commit(); return; }
+          if (moved) { ghost(c, false); endEdit(p); return; }
           if (ev.type !== 'pointerup' || dead) return;
-          if (clickT) { clearTimeout(clickT); clickT = 0; kit.set(p.id, p.dflt); kit.commit(); }
+          if (clickT) { clearTimeout(clickT); clickT = 0; kit.set(p.id, p.adopt ? p.adoptDefault() : p.dflt); endEdit(p); }
           else clickT = setTimeout(function () { clickT = 0; edit(c, p); }, 240);
         }
         c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
@@ -412,18 +439,18 @@
           if (p.def.wrap) n2 -= Math.floor(n2);
           v = p.denorm(n2); if (p.coerce(v) === p.value) v = p.value + dir * p.step;
         }
-        kit.set(p.id, v); commitSoon();
+        kit.set(p.id, v); commitSoon(p);
       }, { passive: false });
     }
 
     function edit(c, p) {
       if (c.querySelector('.sk-edit')) return;
       var inp = el('input', 'sk-edit'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.spellcheck = false;
-      inp.value = p.value.toFixed(p.dec); c.appendChild(inp); inp.focus(); inp.select();
+      inp.value = p.adopt ? p.adopt.value : p.value.toFixed(p.dec); c.appendChild(inp); inp.focus(); inp.select();
       var done = false;
       function finish(ok) {
         if (done) return; done = true;
-        if (ok) { var v = parseFloat(inp.value.replace(',', '.')); if (isFinite(v)) { kit.set(p.id, v); kit.commit(); } }
+        if (ok) { var v = parseFloat(inp.value.replace(',', '.')); if (isFinite(v)) { kit.set(p.id, v); endEdit(p); } }
         inp.remove();
       }
       inp.addEventListener('keydown', function (e) {
@@ -475,10 +502,115 @@
     };
     kit.menu = function (btn, items) { menu(btn, items); };
 
+    /* ---------- adopting an existing app's panel markup ---------- */
+    var adopted = [], ROWSEL = '.row, .ctrl, .swatchrow, .row2 > div, .sk-row', CTRL = 'input[type=range], input[type=checkbox], select, input[type=color]';
+    function txt(n) { return n ? String(n.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+    function labelOf(ctrl, row) {
+      if (ctrl.dataset.label) return ctrl.dataset.label;
+      if (ctrl.type === 'checkbox') { var lb = ctrl.closest('label'); if (lb) return txt(lb); }
+      if (ctrl.id) { var f = document.querySelector('label[for="' + ctrl.id + '"]'); if (f) return txt(f); }
+      if (row) { var l = row.querySelector('.lab, label:not(:has(input)):not(:has(select))'); if (l) return txt(l); }
+      return ctrl.title || ctrl.getAttribute('aria-label') || '';
+    }
+    function rowOf(ctrl, root) {
+      if (ctrl.type === 'checkbox') { var lb = ctrl.closest('label'); if (lb && root.contains(lb)) return lb; }
+      var r = ctrl.closest(ROWSEL);
+      return r && root.contains(r) && r !== root ? r : null;
+    }
+    function adoptCtrl(ctrl, row, lab) {
+      var c, p, sync;
+      ctrl.dataset.skDone = '1';
+      if (ctrl.type === 'range') {
+        var mn = parseFloat(ctrl.min), mx = parseFloat(ctrl.max), stp = parseFloat(ctrl.step);
+        if (!isFinite(mn)) mn = 0; if (!isFinite(mx)) mx = 100; if (!isFinite(stp) || !(stp > 0)) stp = 1;
+        var valEl = (row && row.querySelector('.val')) || (ctrl.id && document.getElementById(ctrl.id + 'V')) || null;
+        p = new Param({ id: '_a' + (++dynN), label: lab, min: mn, max: mx, step: stp, int: stp >= 1 && Math.round(stp) === stp, soft: false,
+          fmt: function (v) { var t = valEl ? (valEl.tagName === 'INPUT' ? valEl.value : txt(valEl)) : ''; return t !== '' ? t : String(+(+v).toFixed(4)) + (ctrl.dataset.unit || ''); } }, curSec);
+        p.internal = true; p.adopt = ctrl; p.value = p.coerce(+ctrl.value);
+        p.adoptDefault = function () { return +ctrl.defaultValue; };
+        p.onSet = function (v) { ctrl.value = v; ctrl.dispatchEvent(new Event('input', { bubbles: true })); };
+        p.onEnd = function () { ctrl.dispatchEvent(new Event('change', { bubbles: true })); };
+        params[p.id] = p;
+        c = makeCell(p);
+        sync = function () { var v = +ctrl.value; if (v !== p.value) p.value = v; p.render(); };
+      } else if (ctrl.type === 'checkbox') {
+        c = el('div', 'sk-cell sk-tog sk-nostar', '<span class="sk-lab">' + esc(lab) + '</span><span class="sk-dot"></span>');
+        c.addEventListener('click', function () { if (!ctrl.disabled) ctrl.click(); sync(); kit.commit(); });
+        sync = function () { c.classList.toggle('is-on', ctrl.checked); c.classList.toggle('sk-off', ctrl.disabled); };
+      } else if (ctrl.tagName === 'SELECT') {
+        c = el('div', 'sk-cell sk-pick sk-nostar', '<span class="sk-lab">' + esc(lab) + '</span><span class="sk-val"></span>' + icon('chev', 'sk-chev'));
+        if (!lab) c.querySelector('.sk-lab').style.flex = '0 0 0';
+        ctrl.classList.add('sk-sel'); c.appendChild(ctrl);
+        var sv = c.querySelector('.sk-val');
+        ctrl.addEventListener('change', function () { sync(); kit.commit(); });
+        sync = function () { var o = ctrl.options[ctrl.selectedIndex]; sv.textContent = o ? txt(o) : ''; c.classList.toggle('sk-off', ctrl.disabled); };
+      } else {
+        c = el('div', 'sk-cell sk-colc sk-nostar', '<span class="sk-lab">' + esc(lab) + '</span><span class="sk-sw" data-theme-keep></span>');
+        ctrl.classList.add('sk-colin'); c.appendChild(ctrl);
+        var sw = c.querySelector('.sk-sw');
+        ctrl.addEventListener('input', function () { sync(); });
+        sync = function () { sw.style.background = ctrl.value; c.title = lab + '  ' + ctrl.value; };
+      }
+      if (ctrl.dataset.wide !== undefined || (row && row.dataset.wide !== undefined)) c.classList.add('wide');
+      c.classList.add('sk-adoptcell');
+      var a = { cell: c, ctrl: ctrl, row: row, p: p || null, lab: lab, sync: function () {
+        sync();
+        var hide = !!(row && (row.style.display === 'none' || row.hidden)) || (ctrl.type === 'range' && ctrl.style.display === 'none');
+        if (c.hidden !== hide) { c.hidden = hide; refitSoon(); }
+      } };
+      adopted.push(a);
+      c._skAdopt = a;
+      return c;
+    }
+    function adoptIn(root) {
+      var list = root.querySelectorAll(CTRL), done = [];
+      for (var i = 0; i < list.length; i++) {
+        var ctrl = list[i];
+        if (ctrl.dataset.skDone || ctrl.dataset.sk === 'keep' || ctrl.closest('.sk-cell')) continue;
+        var row = rowOf(ctrl, root);
+        if (row && done.indexOf(row) >= 0) continue;
+        var group = row ? Array.prototype.filter.call(row.querySelectorAll(CTRL), function (x) { return !x.dataset.skDone && x.dataset.sk !== 'keep'; }) : [ctrl];
+        if (row) done.push(row);
+        var rl = row ? labelOf(ctrl, row) : labelOf(ctrl, null);
+        var anchor = row || ctrl, par = anchor.parentNode, mark = document.createComment('sk');
+        par.insertBefore(mark, anchor);   // the control may move into its cell, so insert before a fixed marker
+        group.forEach(function (x, j) {
+          var lab = j === 0 ? rl : (x.dataset.label || labelOf(x, null) || (x.type === 'range' ? 'Amount' : ''));
+          if (x.type === 'checkbox' && row && row.tagName !== 'LABEL') lab = x.dataset.label || txt(x.closest('label')) || lab;
+          var cell = adoptCtrl(x, row, lab);
+          par.insertBefore(cell, mark);
+          cell._skAdopt.sync();
+          if (par !== root && !par.classList.contains('sk-grid')) par.classList.add('sk-subgrid');
+        });
+        par.removeChild(mark);
+        if (row) row.classList.add('sk-adopted'); else if (ctrl.type === 'range' || ctrl.type === 'checkbox') ctrl.classList.add('sk-adopted');
+      }
+    }
+    var refitT = 0;
+    function refitSoon() { clearTimeout(refitT); refitT = setTimeout(function () { secs.forEach(function (S) { if (st.open[S.id] && !S.pal.hidden && !document.body.classList.contains('tabbed')) { fit(S); place(S, S.pal.offsetLeft, S.pal.offsetTop); } }); }, 60); }
+    kit.refit = refitSoon;
+    function syncIn(root) { adopted.forEach(function (a) { if (root.contains(a.cell)) a.sync(); }); }
+    kit.adopt = function (root) {
+      root.classList.add('sk-legacy');
+      adoptIn(root);
+      ['change', 'click', 'input'].forEach(function (ev) { root.addEventListener(ev, function () { setTimeout(function () { syncIn(root); }, 0); }); });
+      var t = 0;
+      new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { adoptIn(root); refitSoon(); }, 30); }).observe(root, { childList: true, subtree: true });
+    };
+    setInterval(function () {
+      adopted = adopted.filter(function (a) { if (a.cell.isConnected) return true; if (a.cell.dataset.id) delete params[a.cell.dataset.id]; return false; });
+      for (var i = 0; i < adopted.length; i++) {
+        var pal = adopted[i].cell.closest('.sk-pal, .sk-sec');
+        if (pal && (pal.hidden || (pal.classList.contains('sk-sec') && !pal.classList.contains('tabon')))) continue;
+        adopted[i].sync();
+      }
+    }, 150);
+
     /* ---------- sections: palette (desktop) + tab section (phone) ---------- */
     (opts.sections || []).forEach(function (sd, i) {
       var S = { def: sd, id: sd.id, i: i, params: [] };
-      S.body = el('div', 'sk-grid');
+      S.body = sd.el ? sd.el : el('div', 'sk-grid');
+      if (sd.el) { S.body.classList.add('sk-grid'); curSec = S; S.dyn = []; kit.adopt(S.body); curSec = null; }
       if (sd.build) { S.dyn = []; S.build = function () { S.dyn.forEach(function (id) { delete params[id]; }); S.dyn = []; S.body.innerHTML = ''; curSec = S; sd.build(S.body, kit); curSec = null; }; }
       (sd.params || []).forEach(function (pd) {
         if (pd.type === 'group') { S.body.appendChild(el('div', 'sk-grp', esc(pd.label))); return; }
@@ -572,7 +704,7 @@
         if (o !== S && st.open[o.id] && !st.open[o.id].pin) { if (!reuse) reuse = st.pos[o.id]; closeSection(o, true); }
       });
       if (!st.open[S.id]) st.open[S.id] = { pin: false, fold: false };
-      S.pal.hidden = false; syncRail(); fit(S); front(S);
+      S.pal.hidden = false; adopted.forEach(function (a) { if (S.body.contains(a.cell)) a.sync(); }); syncRail(); fit(S); front(S);
       var p = st.pos[S.id] || reuse;
       if (!p || overlaps(S, p)) p = autoPos(S);
       place(S, p.x, p.y); persist();
@@ -634,7 +766,9 @@
       persist(); buildStrip(); if (params[id]) params[id].render();
     }
     function buildStrip() {
-      strip.innerHTML = ''; strip.hidden = !st.strip;
+      var can = order.some(function (p) { return p.type !== 'button'; });
+      stripB.hidden = !can;
+      strip.innerHTML = ''; strip.hidden = !st.strip || !can;
       var ids = st.stars.filter(function (id) { return params[id]; });
       if (!ids.length) { strip.appendChild(el('div', 'sk-strip-hint', icon('star') + 'Star a setting (☆ at the left of any field) to keep it here on the view')); return; }
       ids.forEach(function (id) { var c = makeCell(params[id]); c.title = params[id].sec.def.title + ' › ' + c.title; strip.appendChild(c); });
@@ -678,20 +812,22 @@
     fileIn.addEventListener('change', function () {
       var f = fileIn.files[0]; if (!f) return;
       f.text().then(function (t) {
-        try { var j = JSON.parse(t); kit.setAll(j.values || j); kit.toast('Preset loaded'); } catch (e) { kit.toast('Not a preset file'); }
+        try { var j = JSON.parse(t); kit.setAll(opts.presetIn ? opts.presetIn(j) : (j.values || j)); kit.toast('Preset loaded'); } catch (e) { kit.toast('Not a preset file'); }
       });
       fileIn.value = '';
     });
-    if (opts.presets !== false) {
+    if (opts.presets !== false && !(opts.presetFiles === false && !(opts.presets && opts.presets.length))) {
       tb('preset', 'Presets', 'Built-in presets, save and load your own', function (b) {
         var items = [];
         if (opts.presets && opts.presets.length) {
           items.push({ head: 'Built-in' });
-          opts.presets.forEach(function (pr) { items.push({ label: pr.name, run: function () { kit.reset(); kit.setAll(pr.values); } }); });
-          items.push('-');
+          opts.presets.forEach(function (pr) { items.push({ label: pr.name, run: function () { if (pr.run) { pr.run(kit); kit.commit(); } else { kit.reset(); kit.setAll(pr.values); } } }); });
+          if (opts.presetFiles !== false) items.push('-');
         }
-        items.push({ icon: 'export', label: 'Save preset to file', run: savePreset });
-        items.push({ icon: 'open', label: 'Load preset from file', run: function () { fileIn.click(); } });
+        if (opts.presetFiles !== false) {
+          items.push({ icon: 'export', label: 'Save preset to file', run: savePreset });
+          items.push({ icon: 'open', label: 'Load preset from file', run: function () { fileIn.click(); } });
+        }
         menu(b, items);
       }, true);
     }
@@ -719,7 +855,8 @@
     top.appendChild(sbox);
     top.appendChild(el('div', 'sk-fill-space'));
     // View group: Shelf · Fullscreen · Theme · Help
-    if (A.shelf) tb('shelf', 'Shelf', 'Send to / take from the shared shelf', function (b) { A.shelf(kit, b); });
+    if (A.shelf) kit.shelfButton = tb('shelf', 'Shelf', 'Send to / take from the shared shelf', function (b) { A.shelf(kit, b); });
+    if (A.open) kit.openButton = top.querySelector('.sk-tb');
     tb('full', '', 'Fullscreen (F)', toggleFull);
     tb('help', '', 'Help and shortcuts (?)', help);
 
@@ -731,10 +868,20 @@
     var E = opts.export || null, xpEl = null, X = null, xP = {}, xBusy = false;
     function internal(def, onSet) { var p = new Param(def, null); p.internal = true; p.onSet = onSet; params[p.id] = p; return p; }
     function viewSize(m) { return [Math.max(16, Math.round(stage.clientWidth * m)), Math.max(16, Math.round(stage.clientHeight * m))]; }
-    function xSync() { if (X.src && X.src.indexOf('view') === 0) { var s = viewSize(+X.src.slice(4)); X.w = s[0]; X.h = s[1]; } }
+    function xSync() {
+      if (E.source) { var ss = E.source() || [0, 0]; X.w = ss[0]; X.h = ss[1]; return; }
+      if (E.square) { X.w = X.h = X.sq; return; }
+      if (X.src && X.src.indexOf('view') === 0) { var s = viewSize(+X.src.slice(4)); X.w = s[0]; X.h = s[1]; }
+    }
     if (E) {
-      X = st.export = Object.assign({ src: 'view2', w: 1920, h: 1080, fmt: 'png', q: 0.92, pre: false }, st.export || {});
+      X = st.export = Object.assign({ src: 'view2', w: 1920, h: 1080, fmt: 'png', q: 0.92, pre: false }, E.defaults || {}, st.export || {});
+      if (E.formats && E.formats.indexOf(X.fmt) < 0) X.fmt = E.formats[0];
       var mx = E.maxSize || 16384, applying = false;
+      if (E.square) {
+        if (E.square.indexOf(X.sq) < 0) X.sq = E.square[Math.min(1, E.square.length - 1)];
+        xP.sq = internal({ id: '_xsq', label: 'Size', value: X.sq, wide: true, options: E.square.map(function (s) { return { value: s, label: s >= 1024 ? (s / 1024) + 'K' : String(s) }; }) }, function (v) { X.sq = v; X.w = X.h = v; xRefresh(); persist(); });
+        X.w = X.h = X.sq;
+      }
       xP.w = internal({ id: '_xw', label: 'Width', value: X.w, min: 16, max: mx, int: true, unit: ' px' }, function (v) { X.w = v; if (!applying) X.src = 'custom'; xRefresh(); persist(); });
       xP.h = internal({ id: '_xh', label: 'Height', value: X.h, min: 16, max: mx, int: true, unit: ' px' }, function (v) { X.h = v; if (!applying) X.src = 'custom'; xRefresh(); persist(); });
       xP.fmt = internal({ id: '_xfmt', label: 'Format', value: X.fmt, wide: true, options: [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' }, { value: 'webp', label: 'WebP' }].filter(function (o) { return !E.formats || E.formats.indexOf(o.value) >= 0; }) }, function (v) { X.fmt = v; xRefresh(); persist(); });
@@ -745,11 +892,13 @@
     var xSel = null, xNote = null, xGo = null, xQ = null;
     function xRefresh() {
       if (!xpEl) return;
+      if (xSel) {
       xSel.value = X.src && X.src.indexOf('view') === 0 ? X.src : (X.w + 'x' + X.h);
       if (xSel.value !== (X.src.indexOf('view') === 0 ? X.src : X.w + 'x' + X.h)) xSel.value = 'custom';
       xpEl.querySelector('.sk-xsel .sk-val').textContent = xSel.options[xSel.selectedIndex].text;
+      }
       var ext = X.fmt, stamp = window.SnickerUI ? SnickerUI.stamp() : '';
-      xNote.textContent = X.w + ' × ' + X.h + ' px  ·  saves as “' + app + (stamp ? ' ' + stamp : '') + '.' + ext + '”';
+      xNote.textContent = (E.source ? (X.w ? 'Full resolution, ' + X.w + ' × ' + X.h + ' px' : 'Full resolution of the picture') : X.w + ' × ' + X.h + ' px') + '  ·  saves as “' + app + (stamp ? ' ' + stamp : '') + '.' + ext + '”';
       xGo.querySelector('span').textContent = 'Export ' + ext.toUpperCase();
       xQ.classList.toggle('sk-off', ext === 'png');
     }
@@ -760,6 +909,9 @@
       xpEl = el('div', 'sk-xp', '<div class="sk-xp-head">' + icon('export') + '<span class="sk-pal-t">Export image</span><button class="sk-ib sk-x" type="button" title="Close (Esc)">' + icon('close') + '</button></div>');
       xpEl.querySelector('.sk-x').onclick = closeXp;
       var g = el('div', 'sk-grid'); g.style.setProperty('--cols', 2); xpEl.appendChild(g);
+      xSel = null;
+      if (E.square) { g.appendChild(el('div', 'sk-grp', 'Size')); g.appendChild(makeCell(xP.sq)); }
+      else if (!E.source) {
       g.appendChild(el('div', 'sk-grp', 'Size'));
       g.appendChild(makeCell(xP.w)); g.appendChild(makeCell(xP.h));
       // size presets, grouped like Campfire's
@@ -781,14 +933,20 @@
         persist(); xRefresh(); xSel.blur();
       });
       pc.appendChild(xSel); g.appendChild(pc);
+      }
       g.appendChild(el('div', 'sk-grp', 'File'));
       g.appendChild(makeCell(xP.fmt));
       xQ = makeCell(xP.q); g.appendChild(xQ);
-      g.appendChild(makeCell(xP.pre));
+      if (opts.presetFiles !== false) g.appendChild(makeCell(xP.pre));
       xNote = el('div', 'sk-xnote'); g.appendChild(xNote);
       xGo = el('div', 'sk-cell sk-btn sk-primary wide', icon('export') + '<span>Export</span>');
       xGo.addEventListener('click', function () { kit.exportNow(); });
       g.appendChild(xGo);
+      (E.extra || []).forEach(function (x) {
+        var b = el('div', 'sk-cell sk-btn wide sk-nostar', icon(x.icon || 'export') + '<span>' + esc(x.label) + '</span>');
+        b.addEventListener('click', function () { closeXp(); x.run(xOpts()); });
+        g.appendChild(b);
+      });
       document.body.appendChild(xpEl);
       var r = btn.getBoundingClientRect();
       xpEl.style.top = (r.bottom + 4) + 'px';
@@ -796,11 +954,14 @@
       xRefresh();
     }
     document.addEventListener('pointerdown', function (e) { if (xpEl && !xpEl.contains(e.target) && !e.target.closest('.sk-tb')) closeXp(); }, true);
+    function xOpts() { xSync(); var ext = X.fmt; return { w: X.w, h: X.h, size: X.sq || Math.max(X.w, X.h), ext: ext, mime: ext === 'jpg' ? 'image/jpeg' : 'image/' + ext, quality: X.q, alsoPreset: !!X.pre }; }
+    kit.exportOptions = function () { return E ? xOpts() : null; };
     kit.exportNow = function () {
       if (!E || xBusy) return;
       xSync();
       var w = X.w, h = X.h, f = Math.min(1, (E.maxSize || 16384) / Math.max(w, h)); w = Math.round(w * f); h = Math.round(h * f);
       var ext = X.fmt, mime = ext === 'jpg' ? 'image/jpeg' : 'image/' + ext;
+      if (E.run) { closeXp(); E.run(xOpts()); return; }
       xBusy = true; kit.toast('Rendering ' + w + ' × ' + h + '…');
       setTimeout(function () {
         Promise.resolve().then(function () { return E.render(w, h, mime, X.q); }).then(function (blob) {
@@ -836,10 +997,34 @@
         g.appendChild(makeCell(p));
         row.appendChild(sb); row.appendChild(g); results.appendChild(row);
       });
-      firstHit = hits[0] || null;
+      // fields adopted from the app's own panels
+      var secOf = function (cell) { for (var i = 0; i < secs.length; i++) if (secs[i].body.contains(cell)) return secs[i]; return null; };
+      var aHits = adopted.filter(function (a) {
+        if (!a.cell.isConnected || a.cell.hidden || !a.lab) return false;
+        var S = secOf(a.cell); if (!S || S.hidden) return false;
+        var hay = (a.lab + ' ' + S.def.title).toLowerCase();
+        return words.every(function (w) { return hay.indexOf(w) >= 0; });
+      }).slice(0, Math.max(0, 14 - hits.length));
+      if (aHits.length && results.firstChild && results.firstChild.className === 'sk-none') results.innerHTML = '';
+      aHits.forEach(function (a) {
+        var S = secOf(a.cell), row = el('div', 'sk-rrow');
+        var sb = el('button', 'sk-rsec', icon(S.def.icon) + esc(S.def.title)); sb.type = 'button'; sb.title = 'Open ' + S.def.title;
+        sb.onclick = function () { revealCell(S, a.cell); };
+        var g = el('div', 'sk-grid'); g.style.setProperty('--cols', 1);
+        if (a.p) g.appendChild(makeCell(a.p));
+        else { var go = el('div', 'sk-cell sk-btn sk-nostar', '<span>' + esc(a.lab) + '</span>'); go.onclick = function () { revealCell(S, a.cell); }; g.appendChild(go); }
+        row.appendChild(sb); row.appendChild(g); results.appendChild(row);
+        if (!firstHit) firstHit = { sec: S, cell: a.cell };
+      });
       sbox.appendChild(results);
     }
+    function revealCell(S, cell) {
+      closeResults(); q.value = ''; q.blur();
+      if (document.body.classList.contains('tabbed')) showTab(S.id); else openSection(S, false);
+      cell.classList.remove('sk-flash'); void cell.offsetWidth; cell.classList.add('sk-flash'); if (cell.scrollIntoView) cell.scrollIntoView({ block: 'nearest' });
+    }
     function reveal(p) {
+      if (p && p.cell) return revealCell(p.sec, p.cell);
       closeResults(); q.value = ''; q.blur();
       if (document.body.classList.contains('tabbed')) { showTab(p.sec.id); }
       else openSection(p.sec, false);
@@ -898,8 +1083,10 @@
     document.addEventListener('keydown', function (e) {
       if (typing(e.target)) return;
       var mod = e.ctrlKey || e.metaKey, k = e.key;
-      if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); if (e.shiftKey) kit.redo(); else kit.undo(); return; }
-      if (mod && (k === 'y' || k === 'Y')) { e.preventDefault(); kit.redo(); return; }
+      if (!(H && H.keys === false)) {
+        if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); if (e.shiftKey) kit.redo(); else kit.undo(); return; }
+        if (mod && (k === 'y' || k === 'Y')) { e.preventDefault(); kit.redo(); return; }
+      }
       if (mod || e.altKey) return;
       if (k === '/') { e.preventDefault(); q.focus(); return; }
       if (k === '?') { help(); return; }
