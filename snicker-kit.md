@@ -1,6 +1,6 @@
 # snicker-kit
 
-Shared desktop controls for the snicker02 apps (MIT, Brad Stefanov). Version 0.3.0.
+Shared desktop controls for the snicker02 apps (MIT, Brad Stefanov). Version 0.4.0.
 
 Apps load these two files from the site root, so one commit here changes every app:
 
@@ -9,10 +9,24 @@ Apps load these two files from the site root, so one commit here changes every a
 <script src="https://snicker02.github.io/snicker-kit.js"></script>
 ```
 
-Load them before the app's own scripts; the app then calls `SnickerKit.create({...})` (see the comment at the top of `snicker-kit.js`).
+Load them before the app's own scripts; the app then calls `SnickerKit.create({...})` (the comment at the top of `snicker-kit.js` lists every option).
 
 Phones get the existing standard (docked view, tabs under it). Desktop gets the section rail, floating palettes, fade-on-drag, drag-to-change fields, the starred strip, search, the standard top bar and the Export panel.
+
+## Two ways to put an app on it
+
+- **Schema**: the app describes its settings (`sections: [{ id, title, icon, params: [...] }]`). Used by Deigma.
+- **Adopt** (for existing apps): `sections: [{ id, title, icon, el: existingPanelElement }]`. The kit turns every range, checkbox, select and color input inside into a kit field that drives the original input, so the app's own code keeps working. Used by Strata and Aperture Bench.
+
+Apps with their own undo, presets or export hand them to the kit through `history`, `presets` / `presetFiles: false`, and `export: { run, source, square, extra }`.
 
 ## Changing it
 
 Test every change on the test bench first: **/Deigma/** (not an app; `?kit=local` loads a copy next to its index.html). Bump the version in the header comment and `VERSION`, then commit here. Only add to the API; never rename or remove an option.
+
+## Changelog
+
+- 0.4.0: adopt existing panel markup (`el` sections); app history, preset and export hooks; square / full-resolution sizes and extra buttons in the Export panel; search finds adopted fields; one history step per drag; more icons.
+- 0.3.0: app-built sections, header rows, app state in Undo / presets.
+- 0.2.0: Export panel, Iris gradient field.
+- 0.1.0: first version.
