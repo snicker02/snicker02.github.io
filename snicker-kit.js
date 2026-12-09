@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.4.0 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.4.1 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -40,13 +40,14 @@
  *   opts.history = { undo(), redo(), state() -> {undo, redo} }   the app's own undo (kit.syncHistory() after it changes)
  *   opts.presets: [{ name, values } | { name, run() }];  opts.presetFiles: false hides save/load;  opts.presetIn(json) -> values
  *   export: { run(o) } instead of render (the app saves the file itself; o = {w, h, ext, mime, quality, size});
- *           square: [512, 1024, ...] (one size list instead of W × H);  source: () => [w, h] (always full resolution);
+ *           The panel is always width × height + a preset list. aspect: number | () => number links width and height;
+ *           square: [512, 1024, ...] square sizes (aspect 1);  source: () => [w, h] the picture's own size (full / 50% / 2× ...);
  *           extra: [{ label, run(o) }] more buttons in the panel;  defaults: { fmt: 'jpg', q: 0.9 }
  */
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.4.0';
+  var VERSION = '0.4.1';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -865,75 +866,113 @@
     }
 
     /* ---------- standard Export panel ---------- */
+    // Always width × height plus a preset list (Campfire's). Apps with a fixed shape pass export.aspect (or source /
+    // square): then width and height stay linked and the presets keep that shape.
     var E = opts.export || null, xpEl = null, X = null, xP = {}, xBusy = false;
     function internal(def, onSet) { var p = new Param(def, null); p.internal = true; p.onSet = onSet; params[p.id] = p; return p; }
     function viewSize(m) { return [Math.max(16, Math.round(stage.clientWidth * m)), Math.max(16, Math.round(stage.clientHeight * m))]; }
+    function srcSize() { var s = E.source ? E.source() : null; return s && s[0] ? s : null; }
+    function aspect() {
+      if (E.aspect != null) { var a = typeof E.aspect === 'function' ? E.aspect() : E.aspect; if (a > 0) return a; }
+      if (E.square) return 1;
+      var s = srcSize(); return s ? s[0] / s[1] : (E.source ? null : null);
+    }
+    var LONG = [8192, 6144, 4096, 3840, 3200, 2560, 2048, 1920, 1600, 1280, 1024, 800, 640, 512];
+    function longList() { var mx = E.maxSize || 16384; return (E.square ? E.square.slice().sort(function (a, b) { return b - a; }) : LONG).filter(function (n) { return n <= mx; }); }
+    function byLong(n) { var a = aspect() || 1; return a >= 1 ? [n, Math.max(1, Math.round(n / a))] : [Math.max(1, Math.round(n * a)), n]; }
+    function defaultSrc() { return E.source ? 'src1' : E.square ? 'long:' + E.square[Math.min(1, E.square.length - 1)] : E.aspect != null ? 'long:1920' : 'view2'; }
+    function validSrc(s) {
+      if (!s) return false;
+      if (s === 'custom') return true;
+      if (/^src/.test(s)) return !!E.source;
+      if (/^view/.test(s)) return !E.source && aspect() == null;
+      if (/^long:/.test(s)) return aspect() != null || !!E.source;
+      return aspect() == null;   // a WxH preset only when the shape is free
+    }
     function xSync() {
-      if (E.source) { var ss = E.source() || [0, 0]; X.w = ss[0]; X.h = ss[1]; return; }
-      if (E.square) { X.w = X.h = X.sq; return; }
-      if (X.src && X.src.indexOf('view') === 0) { var s = viewSize(+X.src.slice(4)); X.w = s[0]; X.h = s[1]; }
+      var s = X.src, wh = null;
+      if (/^view/.test(s)) wh = viewSize(+s.slice(4));
+      else if (/^src/.test(s)) { var ss = srcSize(); if (ss) wh = [Math.round(ss[0] * +s.slice(3)), Math.round(ss[1] * +s.slice(3))]; }
+      else if (/^long:/.test(s)) wh = byLong(+s.slice(5));
+      else if (/^\d+x\d+$/.test(s)) wh = s.split('x').map(Number);
+      else { var a = aspect(); if (a) wh = [X.w, Math.max(1, Math.round(X.w / a))]; }
+      if (wh) { X.w = wh[0]; X.h = wh[1]; }
     }
     if (E) {
-      X = st.export = Object.assign({ src: 'view2', w: 1920, h: 1080, fmt: 'png', q: 0.92, pre: false }, E.defaults || {}, st.export || {});
+      X = st.export = Object.assign({ src: '', w: 1920, h: 1080, fmt: 'png', q: 0.92, pre: false }, E.defaults || {}, st.export || {});
+      if (!validSrc(X.src)) X.src = defaultSrc();
       if (E.formats && E.formats.indexOf(X.fmt) < 0) X.fmt = E.formats[0];
       var mx = E.maxSize || 16384, applying = false;
-      if (E.square) {
-        if (E.square.indexOf(X.sq) < 0) X.sq = E.square[Math.min(1, E.square.length - 1)];
-        xP.sq = internal({ id: '_xsq', label: 'Size', value: X.sq, wide: true, options: E.square.map(function (s) { return { value: s, label: s >= 1024 ? (s / 1024) + 'K' : String(s) }; }) }, function (v) { X.sq = v; X.w = X.h = v; xRefresh(); persist(); });
-        X.w = X.h = X.sq;
-      }
-      xP.w = internal({ id: '_xw', label: 'Width', value: X.w, min: 16, max: mx, int: true, unit: ' px' }, function (v) { X.w = v; if (!applying) X.src = 'custom'; xRefresh(); persist(); });
-      xP.h = internal({ id: '_xh', label: 'Height', value: X.h, min: 16, max: mx, int: true, unit: ' px' }, function (v) { X.h = v; if (!applying) X.src = 'custom'; xRefresh(); persist(); });
+      var sizeSet = function (which) {
+        return function (v) {
+          if (which === 'w') X.w = v; else X.h = v;
+          if (!applying) {
+            X.src = 'custom';
+            var a = aspect();
+            if (a) { applying = true; if (which === 'w') { X.h = Math.max(1, Math.round(X.w / a)); kit.set('_xh', X.h); } else { X.w = Math.max(1, Math.round(X.h * a)); kit.set('_xw', X.w); } applying = false; }
+          }
+          xRefresh(); persist();
+        };
+      };
+      xP.w = internal({ id: '_xw', label: 'Width', value: X.w, min: 16, max: mx, int: true, unit: ' px' }, sizeSet('w'));
+      xP.h = internal({ id: '_xh', label: 'Height', value: X.h, min: 16, max: mx, int: true, unit: ' px' }, sizeSet('h'));
       xP.fmt = internal({ id: '_xfmt', label: 'Format', value: X.fmt, wide: true, options: [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' }, { value: 'webp', label: 'WebP' }].filter(function (o) { return !E.formats || E.formats.indexOf(o.value) >= 0; }) }, function (v) { X.fmt = v; xRefresh(); persist(); });
       xP.q = internal({ id: '_xq', label: 'Quality', value: X.q, min: 0.5, max: 1, step: 0.01, tip: 'JPG and WebP only' }, function (v) { X.q = v; persist(); });
       xP.pre = internal({ id: '_xpre', label: 'Also save the preset (.json)', value: !!X.pre, wide: true, tip: 'Saves the settings as a .json next to the image' }, function (v) { X.pre = v; persist(); });
     }
     function setXSize(w, h) { applying = true; kit.set('_xw', w); kit.set('_xh', h); applying = false; }
     var xSel = null, xNote = null, xGo = null, xQ = null;
+    function xOptions() {
+      var groups = [], a = aspect(), ss = srcSize(), f = function (wh) { return wh[0] + ' × ' + wh[1]; };
+      if (E.source) {
+        groups.push([ss ? 'The picture (' + f(ss) + ')' : 'The picture', [['src1', 'Full resolution' + (ss ? ' (' + f(ss) + ')' : '')], ['src2', '2×' + (ss ? ' (' + f([ss[0] * 2, ss[1] * 2]) + ')' : '')],
+          ['src0.5', '50%' + (ss ? ' (' + f([Math.round(ss[0] / 2), Math.round(ss[1] / 2)]) + ')' : '')], ['src0.25', '25%' + (ss ? ' (' + f([Math.round(ss[0] / 4), Math.round(ss[1] / 4)]) + ')' : '')]]]);
+      }
+      if (a != null || E.source) {
+        groups.push([a === 1 ? 'Square' : 'Long edge (keeps the shape)', longList().map(function (n) { return ['long:' + n, f(byLong(n))]; })]);
+      } else {
+        groups.push(['Match the view', [1, 2, 4].map(function (m) { return ['view' + m, (m === 1 ? 'View size' : m + '× view') + ' (' + f(viewSize(m)) + ')']; })]);
+        SIZE_PRESETS.forEach(function (gp) { groups.push([gp[0], gp[1].map(function (s) { return [s[0] + 'x' + s[1], f(s) + (s[2] ? ' (' + s[2] + ')' : '')]; })]); });
+      }
+      return groups;
+    }
+    function fillSel() {
+      xSel.innerHTML = '';
+      var oc = el('option', '', 'Custom'); oc.value = 'custom'; xSel.appendChild(oc);
+      xOptions().forEach(function (gp) {
+        var og = el('optgroup'); og.label = gp[0];
+        gp[1].forEach(function (o) { var op = el('option', '', esc(o[1])); op.value = o[0]; og.appendChild(op); });
+        xSel.appendChild(og);
+      });
+    }
     function xRefresh() {
       if (!xpEl) return;
-      if (xSel) {
-      xSel.value = X.src && X.src.indexOf('view') === 0 ? X.src : (X.w + 'x' + X.h);
-      if (xSel.value !== (X.src.indexOf('view') === 0 ? X.src : X.w + 'x' + X.h)) xSel.value = 'custom';
+      xSel.value = X.src; if (xSel.value !== X.src) xSel.value = 'custom';
       xpEl.querySelector('.sk-xsel .sk-val').textContent = xSel.options[xSel.selectedIndex].text;
-      }
       var ext = X.fmt, stamp = window.SnickerUI ? SnickerUI.stamp() : '';
-      xNote.textContent = (E.source ? (X.w ? 'Full resolution, ' + X.w + ' × ' + X.h + ' px' : 'Full resolution of the picture') : X.w + ' × ' + X.h + ' px') + '  ·  saves as “' + app + (stamp ? ' ' + stamp : '') + '.' + ext + '”';
+      xNote.textContent = X.w + ' × ' + X.h + ' px' + (aspect() ? ' (shape kept)' : '') + '  ·  saves as “' + app + (stamp ? ' ' + stamp : '') + '.' + ext + '”';
       xGo.querySelector('span').textContent = 'Export ' + ext.toUpperCase();
       xQ.classList.toggle('sk-off', ext === 'png');
     }
     function closeXp() { if (xpEl) { xpEl.remove(); xpEl = null; } }
     function exportPanel(btn) {
       if (xpEl) { closeXp(); return; }
-      closeMenu(); xSync(); setXSize(X.w, X.h);
+      closeMenu();
+      if (!validSrc(X.src)) X.src = defaultSrc();
+      xSync(); setXSize(X.w, X.h);
       xpEl = el('div', 'sk-xp', '<div class="sk-xp-head">' + icon('export') + '<span class="sk-pal-t">Export image</span><button class="sk-ib sk-x" type="button" title="Close (Esc)">' + icon('close') + '</button></div>');
       xpEl.querySelector('.sk-x').onclick = closeXp;
       var g = el('div', 'sk-grid'); g.style.setProperty('--cols', 2); xpEl.appendChild(g);
-      xSel = null;
-      if (E.square) { g.appendChild(el('div', 'sk-grp', 'Size')); g.appendChild(makeCell(xP.sq)); }
-      else if (!E.source) {
       g.appendChild(el('div', 'sk-grp', 'Size'));
       g.appendChild(makeCell(xP.w)); g.appendChild(makeCell(xP.h));
-      // size presets, grouped like Campfire's
-      var pc = el('div', 'sk-cell sk-pick sk-xsel wide', '<span class="sk-lab">Preset</span><span class="sk-val"></span>' + icon('chev', 'sk-chev'));
-      xSel = el('select', 'sk-sel');
-      var vg = el('optgroup'); vg.label = 'Match the view';
-      [1, 2, 4].forEach(function (m) { var s = viewSize(m), o = el('option', '', (m === 1 ? 'View size' : m + '× view') + ' (' + s[0] + '×' + s[1] + ')'); o.value = 'view' + m; vg.appendChild(o); });
-      var oc = el('option', '', 'Custom'); oc.value = 'custom'; xSel.appendChild(oc); xSel.appendChild(vg);
-      SIZE_PRESETS.forEach(function (gp) {
-        var og = el('optgroup'); og.label = gp[0];
-        gp[1].forEach(function (s) { var o = el('option', '', s[0] + '×' + s[1] + (s[2] ? ' (' + s[2] + ')' : '')); o.value = s[0] + 'x' + s[1]; og.appendChild(o); });
-        xSel.appendChild(og);
-      });
+      var pc = el('div', 'sk-cell sk-pick sk-xsel wide sk-nostar', '<span class="sk-lab">Preset</span><span class="sk-val"></span>' + icon('chev', 'sk-chev'));
+      xSel = el('select', 'sk-sel'); fillSel();
       xSel.addEventListener('change', function () {
-        var v = xSel.value;
-        if (v === 'custom') { X.src = 'custom'; }
-        else if (v.indexOf('view') === 0) { X.src = v; xSync(); setXSize(X.w, X.h); }
-        else { var wh = v.split('x').map(Number); X.src = v; setXSize(wh[0], wh[1]); }
+        X.src = xSel.value;
+        if (X.src !== 'custom') { xSync(); setXSize(X.w, X.h); }
         persist(); xRefresh(); xSel.blur();
       });
       pc.appendChild(xSel); g.appendChild(pc);
-      }
       g.appendChild(el('div', 'sk-grp', 'File'));
       g.appendChild(makeCell(xP.fmt));
       xQ = makeCell(xP.q); g.appendChild(xQ);
@@ -954,23 +993,27 @@
       xRefresh();
     }
     document.addEventListener('pointerdown', function (e) { if (xpEl && !xpEl.contains(e.target) && !e.target.closest('.sk-tb')) closeXp(); }, true);
-    function xOpts() { xSync(); var ext = X.fmt; return { w: X.w, h: X.h, size: X.sq || Math.max(X.w, X.h), ext: ext, mime: ext === 'jpg' ? 'image/jpeg' : 'image/' + ext, quality: X.q, alsoPreset: !!X.pre }; }
+    function xOpts() {
+      if (!validSrc(X.src)) X.src = defaultSrc();
+      xSync();
+      var w = X.w, h = X.h, f = Math.min(1, (E.maxSize || 16384) / Math.max(w, h)); w = Math.max(1, Math.round(w * f)); h = Math.max(1, Math.round(h * f));
+      var ext = X.fmt;
+      return { w: w, h: h, size: Math.max(w, h), ext: ext, mime: ext === 'jpg' ? 'image/jpeg' : 'image/' + ext, quality: X.q, alsoPreset: !!X.pre };
+    }
     kit.exportOptions = function () { return E ? xOpts() : null; };
     kit.exportNow = function () {
       if (!E || xBusy) return;
-      xSync();
-      var w = X.w, h = X.h, f = Math.min(1, (E.maxSize || 16384) / Math.max(w, h)); w = Math.round(w * f); h = Math.round(h * f);
-      var ext = X.fmt, mime = ext === 'jpg' ? 'image/jpeg' : 'image/' + ext;
-      if (E.run) { closeXp(); E.run(xOpts()); return; }
-      xBusy = true; kit.toast('Rendering ' + w + ' × ' + h + '…');
+      var o = xOpts();
+      if (E.run) { closeXp(); E.run(o); return; }
+      closeXp(); xBusy = true; kit.toast('Rendering ' + o.w + ' × ' + o.h + '…');
       setTimeout(function () {
-        Promise.resolve().then(function () { return E.render(w, h, mime, X.q); }).then(function (blob) {
+        Promise.resolve().then(function () { return E.render(o.w, o.h, o.mime, o.quality); }).then(function (blob) {
           xBusy = false;
           if (!blob) throw new Error('nothing rendered');
-          var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = app + '.' + ext; a.click();
+          var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = app + '.' + o.ext; a.click();
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
           if (X.pre) setTimeout(savePreset, 300);
-          kit.toast('Exported ' + w + ' × ' + h + ' ' + ext.toUpperCase());
+          kit.toast('Exported ' + o.w + ' × ' + o.h + ' ' + o.ext.toUpperCase());
         }).catch(function (e) { xBusy = false; kit.toast('Export failed: ' + (e && e.message || e)); });
       }, 30);
     };

@@ -1,6 +1,6 @@
 # snicker-kit
 
-Shared desktop controls for the snicker02 apps (MIT, Brad Stefanov). Version 0.4.0.
+Shared desktop controls for the snicker02 apps (MIT, Brad Stefanov). Version 0.4.1.
 
 Apps load these two files from the site root, so one commit here changes every app:
 
@@ -26,6 +26,7 @@ Test every change on the test bench first: **/Deigma/** (not an app; `?kit=local
 
 ## Changelog
 
+- 0.4.1: the Export panel always has width × height and a preset list (Campfire's). Apps with a fixed shape link width and height, and the presets keep the shape: full / 50% / 2× of the picture, or the long edge.
 - 0.4.0: adopt existing panel markup (`el` sections); app history, preset and export hooks; square / full-resolution sizes and extra buttons in the Export panel; search finds adopted fields; one history step per drag; more icons.
 - 0.3.0: app-built sections, header rows, app state in Undo / presets.
 - 0.2.0: Export panel, Iris gradient field.
