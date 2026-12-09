@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.css v0.4.1 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.css v0.4.2 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  * Pairs with snicker-kit.js. Colors are plain hex/rgba so snicker-ui.js themes remap them.
  */
@@ -34,6 +34,7 @@
 }
 
 /* ---------- page frame ---------- */
+body.sk [hidden] { display: none !important; }   /* an app's own CSS must not undo [hidden] */
 html, body.sk { height: 100%; }
 body.sk {
   margin: 0; height: 100vh; height: 100dvh; overflow: hidden;
@@ -309,6 +310,18 @@ button.sk-btitle:hover { background: var(--sk-hover); }
 .sk-legacy label { color: var(--sk-dim); }
 .sk-legacy h3, .sk-legacy h4 { margin: 6px 0 2px; color: var(--sk-faint); font-size: var(--sk-fs-s); text-transform: uppercase; letter-spacing: .7px; font-weight: 500; }
 .sk-legacy canvas { max-width: 100%; }
+
+/* the section's own heading: the palette title replaces it */
+.sk-legacy > h2:first-child, .sk-legacy > h3:first-child, .sk-legacy > summary:first-child, .sk-legacy > legend:first-child { display: none !important; }
+details.sk-legacy > summary { display: none !important; }
+details.sk-legacy.sk-grid { display: block; }   /* <details> cannot be a grid container: its content flows as blocks */
+details.sk-legacy > :not(summary) + :not(summary) { margin-top: var(--sk-gap); }
+/* app buttons in the top bar (kit.addTop) */
+.sk-appslot { display: flex; align-items: center; gap: 4px; margin-left: 4px; }
+.sk-appslot:empty { display: none; }
+.sk-top .sk-tb.primary { background: var(--sk-accent); color: var(--sk-accent-ink); font-weight: 600; }
+.sk-top .sk-tb[hidden] { display: none; }
+.sk-tb[hidden] { display: none; }
 
 /* ---------- export panel ---------- */
 .sk-xp {
