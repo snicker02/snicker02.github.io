@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.4.5 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.4.6 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -51,7 +51,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.4.5';
+  var VERSION = '0.4.6';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -587,7 +587,21 @@
         ctrl.classList.add('sk-sel'); c.appendChild(ctrl);
         var sv = c.querySelector('.sk-val');
         ctrl.addEventListener('change', function () { sync(); kit.commit(); });
-        sync = function () { var o = ctrl.options[ctrl.selectedIndex]; sv.textContent = o ? txt(o) : ''; c.classList.toggle('sk-off', ctrl.disabled); };
+        // a list whose label and longest choice won't fit in half a palette gets the full width, so neither is cut off
+        var nOpt = -1, fitWide = function () {
+          if (ctrl.options.length === nOpt) return; nOpt = ctrl.options.length;
+          var longest = 0; for (var i = 0; i < nOpt; i++) longest = Math.max(longest, txt(ctrl.options[i]).length);
+          var want = lab.length + longest > 18;
+          if (c.classList.contains('sk-autowide') !== want) { c.classList.toggle('sk-autowide', want); c.classList.toggle('wide', want || c.dataset.skWide === '1'); refitSoon(); }
+        };
+        var labEl = c.querySelector('.sk-lab');
+        sync = function () {
+          var o = ctrl.options[ctrl.selectedIndex]; sv.textContent = o ? txt(o) : ''; c.classList.toggle('sk-off', ctrl.disabled); fitWide();
+          // narrower palettes too: once shown, a field whose label or choice is actually cut off widens
+          if (!c.classList.contains('wide') && c.offsetParent && lab && (labEl.scrollWidth > labEl.clientWidth + 1 || sv.scrollWidth > sv.clientWidth + 1)) {
+            c.classList.add('wide', 'sk-autowide'); refitSoon();
+          }
+        };
       } else {
         c = el('div', 'sk-cell sk-colc', starBtn() + '<span class="sk-lab">' + esc(lab) + '</span><span class="sk-sw" data-theme-keep></span>');
         ctrl.classList.add('sk-colin'); c.appendChild(ctrl);
@@ -595,7 +609,7 @@
         ctrl.addEventListener('input', function () { sync(); });
         sync = function () { sw.style.background = ctrl.value; c.title = lab + '  ' + ctrl.value; };
       }
-      if (ctrl.dataset.wide !== undefined || (row && row.dataset.wide !== undefined)) c.classList.add('wide');
+      if (ctrl.dataset.wide !== undefined || (row && row.dataset.wide !== undefined)) { c.classList.add('wide'); c.dataset.skWide = '1'; }
       c.classList.add('sk-adoptcell');
       var a = { id: key, cell: c, ctrl: ctrl, row: row, p: p || null, lab: lab, sec: curSec, mirrors: [], sync: function () {
         sync();
