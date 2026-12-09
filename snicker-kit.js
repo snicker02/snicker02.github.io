@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.4.1 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.4.2 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -43,11 +43,13 @@
  *           The panel is always width × height + a preset list. aspect: number | () => number links width and height;
  *           square: [512, 1024, ...] square sizes (aspect 1);  source: () => [w, h] the picture's own size (full / 50% / 2× ...);
  *           extra: [{ label, run(o) }] more buttons in the panel;  defaults: { fmt: 'jpg', q: 0.9 }
+ *   kit.addTop(button)   put one of the app's own buttons (e.g. Apply) in the top bar, after Reset
+ *   A section's own heading (first h2 / h3 / summary) is hidden: the palette title replaces it. <details> stay open.
  */
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.4.1';
+  var VERSION = '0.4.2';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -504,13 +506,23 @@
     kit.menu = function (btn, items) { menu(btn, items); };
 
     /* ---------- adopting an existing app's panel markup ---------- */
-    var adopted = [], ROWSEL = '.row, .ctrl, .swatchrow, .row2 > div, .sk-row', CTRL = 'input[type=range], input[type=checkbox], select, input[type=color]';
+    var adopted = [], ROWSEL = '.row, .ctrl, .ctl, .swatchrow, .row2 > div, .sk-row', CTRL = 'input[type=range], input[type=checkbox], select, input[type=color]';
     function txt(n) { return n ? String(n.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+    function labTxt(n) { if (!n) return ''; var c = n.cloneNode(true); [].forEach.call(c.querySelectorAll('.val, .value, output'), function (x) { x.remove(); }); return txt(c); }
     function labelOf(ctrl, row) {
       if (ctrl.dataset.label) return ctrl.dataset.label;
       if (ctrl.type === 'checkbox') { var lb = ctrl.closest('label'); if (lb) return txt(lb); }
       if (ctrl.id) { var f = document.querySelector('label[for="' + ctrl.id + '"]'); if (f) return txt(f); }
-      if (row) { var l = row.querySelector('.lab, label:not(:has(input)):not(:has(select))'); if (l) return txt(l); }
+      if (row) {
+        var l = row.querySelector('.lab, label:not(:has(input)):not(:has(select))'); if (l && labTxt(l)) return labTxt(l);
+        // otherwise the first bit of text in the row that is not the value or a control
+        var all = row.querySelectorAll('span, div, b, strong, em, p');
+        for (var i = 0; i < all.length; i++) {
+          var e = all[i];
+          if (e.classList.contains('val') || e.querySelector('input, select, button, canvas, .val') || e.closest('.val')) continue;
+          var t = txt(e); if (t) return t;
+        }
+      }
       return ctrl.title || ctrl.getAttribute('aria-label') || '';
     }
     function rowOf(ctrl, root) {
@@ -522,6 +534,10 @@
       var c, p, sync;
       ctrl.dataset.skDone = '1';
       if (ctrl.type === 'range') {
+        // a value shown inside the label (e.g. <b id="xV">) is not part of the label
+        var vEl0 = (row && row.querySelector('.val')) || (ctrl.id && document.getElementById(ctrl.id + 'V'));
+        var vT = vEl0 ? txt(vEl0) : '';
+        if (vT && lab.slice(-vT.length) === vT) lab = lab.slice(0, -vT.length).trim();
         var mn = parseFloat(ctrl.min), mx = parseFloat(ctrl.max), stp = parseFloat(ctrl.step);
         if (!isFinite(mn)) mn = 0; if (!isFinite(mx)) mx = 100; if (!isFinite(stp) || !(stp > 0)) stp = 1;
         var valEl = (row && row.querySelector('.val')) || (ctrl.id && document.getElementById(ctrl.id + 'V')) || null;
@@ -611,6 +627,7 @@
     (opts.sections || []).forEach(function (sd, i) {
       var S = { def: sd, id: sd.id, i: i, params: [] };
       S.body = sd.el ? sd.el : el('div', 'sk-grid');
+      if (sd.el && sd.el.tagName === 'DETAILS') { sd.el.open = true; sd.el.addEventListener('toggle', function () { if (!sd.el.open) sd.el.open = true; }); }
       if (sd.el) { S.body.classList.add('sk-grid'); curSec = S; S.dyn = []; kit.adopt(S.body); curSec = null; }
       if (sd.build) { S.dyn = []; S.build = function () { S.dyn.forEach(function (id) { delete params[id]; }); S.dyn = []; S.body.innerHTML = ''; curSec = S; sd.build(S.body, kit); curSec = null; }; }
       (sd.params || []).forEach(function (pd) {
@@ -849,7 +866,9 @@
     sep();
     // Generate group: Random · Reset
     if (A.random) tb('random', 'Random', 'Randomize', function () { A.random(kit); });
-    tb('reset', 'Reset', 'Reset every setting to its default', function () { kit.reset(); });
+    var resetB = tb('reset', 'Reset', 'Reset every setting to its default', function () { kit.reset(); });
+    var appSlot = el('div', 'sk-appslot'); top.appendChild(appSlot);
+    kit.addTop = function (node) { node.classList.add('sk-tb'); appSlot.appendChild(node); return node; };
     top.appendChild(el('div', 'sk-fill-space'));
     // Search
     var sbox = el('div', 'sk-search', icon('search') + '<input class="sk-q" type="search" placeholder="Find a setting" spellcheck="false" aria-label="Find a setting"><kbd class="sk-kbd">/</kbd>');
@@ -1173,6 +1192,9 @@
     /* ---------- boot ---------- */
     // drop stale state from older layouts
     for (var oid in st.open) if (!secById[oid]) delete st.open[oid];
+    // nothing to undo or reset: hide those buttons (apps converted with el sections and no hooks)
+    if (!order.length && !opts.state && !H) { undoB.hidden = true; redoB.hidden = true; }
+    if (!order.length && !A.reset) resetB.hidden = true;
     buildStrip(); syncFoot(); kit.commit(); mode();
     if (!Object.keys(st.open).length && secs.length && !st.seen && !mq.matches) { st.seen = true; openSection(secs[0], false); }
     persist();
