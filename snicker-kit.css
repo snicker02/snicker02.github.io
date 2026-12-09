@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.css v0.4.3 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.css v0.4.4 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  * Pairs with snicker-kit.js. Colors are plain hex/rgba so snicker-ui.js themes remap them.
  */
@@ -129,6 +129,8 @@ body.sk {
 .sk-ri.on::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 2px; background: var(--sk-accent); }
 .sk-ri.on .sk-i { color: var(--sk-accent); }
 .sk-ri.pinned::after { content: ""; position: absolute; right: 26px; width: 5px; height: 5px; border-radius: 50%; background: var(--sk-accent); opacity: .7; }
+/* the kit's own buttons keep their size whatever an app's global button rules say (e.g. button{flex:1}) */
+.sk-ri, .sk-tb, .sk-ib, .sk-mi, .sk-star, .sk-acc, .sk-tabbar > button { flex: none; }
 .sk-ri span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sk-ri .sk-kbd { margin: 0; }
 .sk-rail-foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--sk-line); display: flex; flex-direction: column; gap: 1px; }
@@ -291,6 +293,10 @@ button.sk-btitle:hover { background: var(--sk-hover); }
 
 /* ---------- adopted app markup (kit.adopt / sections with el) ---------- */
 .sk-adopted { display: none !important; }
+.sk-btnrow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.sk-btnrow > button, .sk-btnrow > label { flex: 1 1 auto; min-width: 0; }
+.sk-btnrow > input, .sk-btnrow > textarea { flex: 1 1 100%; min-width: 0; }
+.sk-cell > .sk-acc { position: relative; z-index: 2; flex: none; margin: 0 -2px 0 4px; }
 .sk-legacy.sk-grid > :not(.sk-cell), .sk-subgrid > :not(.sk-cell) { grid-column: 1 / -1; }
 .sk-subgrid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--sk-gap); grid-column: 1 / -1; margin: 0; padding: 0; }
 .sk-legacy .sk-cell[hidden] { display: none; }

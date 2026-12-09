@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.4.3 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.4.4 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -36,7 +36,9 @@
  *   Every range, checkbox, select and color input inside becomes a kit field that drives the original input
  *   (it sets .value / clicks it and fires 'input' then 'change'), so the app's own code keeps working.
  *   Labels come from the row's <label> or .lab, values from its .val (span or input), or data-label / data-unit.
- *   data-sk="keep" on an input leaves it as it is. Inputs the app adds later are converted too.
+ *   data-sk="keep" on an input, or on any element around inputs, leaves them as they are.
+ *   Buttons, text boxes and file buttons that share a row with a control move beside its new field; data-sk="acc" (or opts.accessory, a CSS
+ *   selector) puts one inside the field instead, e.g. a small per-field toggle. Inputs the app adds later are converted too.
  *   opts.history = { undo(), redo(), state() -> {undo, redo} }   the app's own undo (kit.syncHistory() after it changes)
  *   opts.presets: [{ name, values } | { name, run() }];  opts.presetFiles: false hides save/load;  opts.presetIn(json) -> values
  *   export: { run(o) } instead of render (the app saves the file itself; o = {w, h, ext, mime, quality, size});
@@ -49,7 +51,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.4.3';
+  var VERSION = '0.4.4';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -506,9 +508,10 @@
     kit.menu = function (btn, items) { menu(btn, items); };
 
     /* ---------- adopting an existing app's panel markup ---------- */
+    var ROWEXTRA = 'button, textarea, input[type=text], input[type=search], input[type=number], input[type=url], input:not([type]), label[for]';
     var stripReady = false, stripT = 0, aById = {}, aSecN = {}, adopted = [], ROWSEL = '.row, .ctrl, .ctl, .swatchrow, .row2 > div, .sk-row', CTRL = 'input[type=range], input[type=checkbox], select, input[type=color]';
     function txt(n) { return n ? String(n.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
-    function labTxt(n) { if (!n) return ''; var c = n.cloneNode(true); [].forEach.call(c.querySelectorAll('.val, .value, output'), function (x) { x.remove(); }); return txt(c); }
+    function labTxt(n) { if (!n) return ''; var c = n.cloneNode(true); [].forEach.call(c.querySelectorAll('.val, .value, output, button'), function (x) { x.remove(); }); return txt(c); }
     function labelOf(ctrl, row) {
       if (ctrl.dataset.label) return ctrl.dataset.label;
       if (ctrl.type === 'checkbox') { var lb = ctrl.closest('label'); if (lb) return txt(lb); }
@@ -603,22 +606,37 @@
       var list = root.querySelectorAll(CTRL), done = [];
       for (var i = 0; i < list.length; i++) {
         var ctrl = list[i];
-        if (ctrl.dataset.skDone || ctrl.dataset.sk === 'keep' || ctrl.closest('.sk-cell')) continue;
+        if (ctrl.dataset.skDone || ctrl.dataset.sk === 'keep' || ctrl.closest('.sk-cell') || ctrl.closest('[data-sk="keep"]')) continue;
         var row = rowOf(ctrl, root);
         if (row && done.indexOf(row) >= 0) continue;
-        var group = row ? Array.prototype.filter.call(row.querySelectorAll(CTRL), function (x) { return !x.dataset.skDone && x.dataset.sk !== 'keep'; }) : [ctrl];
+        var group = row ? Array.prototype.filter.call(row.querySelectorAll(CTRL), function (x) { return !x.dataset.skDone && x.dataset.sk !== 'keep' && !x.closest('[data-sk="keep"]'); }) : [ctrl];
         if (row) done.push(row);
         var rl = row ? labelOf(ctrl, row) : labelOf(ctrl, null);
-        var anchor = row || ctrl, par = anchor.parentNode, mark = document.createComment('sk');
+        var anchor = row || ctrl, par = anchor.parentNode, mark = document.createComment('sk'), lastCell = null;
         par.insertBefore(mark, anchor);   // the control may move into its cell, so insert before a fixed marker
         group.forEach(function (x, j) {
           var lab = j === 0 ? rl : (x.dataset.label || labelOf(x, null) || (x.type === 'range' ? 'Amount' : ''));
           if (x.type === 'checkbox' && row && row.tagName !== 'LABEL') lab = x.dataset.label || txt(x.closest('label')) || lab;
           var cell = adoptCtrl(x, row, lab);
-          par.insertBefore(cell, mark);
+          par.insertBefore(cell, mark); lastCell = cell;
           cell._skAdopt.sync();
           if (par !== root && !par.classList.contains('sk-grid')) par.classList.add('sk-subgrid');
         });
+        // buttons that shared the row (e.g. "Base colour [■] [Base coat]") move beside the new fields
+        // (a button marked data-sk="acc" is an accessory of the field instead, e.g. a small toggle: it goes inside the cell)
+        if (row) {
+          var rb = Array.prototype.filter.call(row.querySelectorAll(ROWEXTRA), function (b) {
+            if (b.closest('.sk-cell') || b.closest('[data-sk="keep"]') || b.classList.contains('val')) return false;   // .val = the control's own readout
+            if (b.tagName === 'LABEL') { var f = document.getElementById(b.htmlFor); return !!(f && f.type === 'file'); }   // a file button
+            return true;
+          });
+          var isAcc = function (b) { return b.dataset.sk === 'acc' || !!(opts.accessory && b.matches(opts.accessory)); };
+          var acc = rb.filter(isAcc); rb = rb.filter(function (b) { return !isAcc(b); });
+          if (acc.length && lastCell) acc.forEach(function (b) {
+            b.classList.add('sk-acc'); b.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); lastCell.appendChild(b);
+          });
+          if (rb.length) { var br = el('div', 'sk-btnrow'); rb.forEach(function (b) { br.appendChild(b); }); par.insertBefore(br, mark); }
+        }
         par.removeChild(mark);
         if (row) row.classList.add('sk-adopted'); else if (ctrl.type === 'range' || ctrl.type === 'checkbox') ctrl.classList.add('sk-adopted');
       }
