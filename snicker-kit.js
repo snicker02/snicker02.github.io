@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.4.2 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.4.3 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -49,7 +49,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.4.2';
+  var VERSION = '0.4.3';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -389,7 +389,7 @@
       }
       if (d.wide && p.type !== 'choice' && p.type !== 'button') c.classList.add('wide');
       c.dataset.id = p.id;
-      if (p.internal) { var s0 = c.querySelector('.sk-star'); if (s0) s0.remove(); c.classList.add('sk-nostar'); }
+      if (p.internal && !p.adopt) { var s0 = c.querySelector('.sk-star'); if (s0) s0.remove(); c.classList.add('sk-nostar'); }
       var star = c.querySelector('.sk-star');
       if (star) {
         star.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
@@ -506,7 +506,7 @@
     kit.menu = function (btn, items) { menu(btn, items); };
 
     /* ---------- adopting an existing app's panel markup ---------- */
-    var adopted = [], ROWSEL = '.row, .ctrl, .ctl, .swatchrow, .row2 > div, .sk-row', CTRL = 'input[type=range], input[type=checkbox], select, input[type=color]';
+    var stripReady = false, stripT = 0, aById = {}, aSecN = {}, adopted = [], ROWSEL = '.row, .ctrl, .ctl, .swatchrow, .row2 > div, .sk-row', CTRL = 'input[type=range], input[type=checkbox], select, input[type=color]';
     function txt(n) { return n ? String(n.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
     function labTxt(n) { if (!n) return ''; var c = n.cloneNode(true); [].forEach.call(c.querySelectorAll('.val, .value, output'), function (x) { x.remove(); }); return txt(c); }
     function labelOf(ctrl, row) {
@@ -530,8 +530,17 @@
       var r = ctrl.closest(ROWSEL);
       return r && root.contains(r) && r !== root ? r : null;
     }
+    // a stable id per adopted control (its own id, else its place in the section), so stars survive reloads
+    function adoptKey(ctrl) {
+      var k;
+      if (ctrl.id) k = 'a.' + ctrl.id;
+      else { var sid = curSec ? curSec.id : 'x'; aSecN[sid] = (aSecN[sid] || 0) + 1; k = 'a.' + sid + '.' + aSecN[sid]; }
+      var k0 = k, n = 1;
+      while (aById[k] && aById[k].cell.isConnected) k = k0 + '~' + (++n);
+      return k;
+    }
     function adoptCtrl(ctrl, row, lab) {
-      var c, p, sync;
+      var c, p, sync, key = adoptKey(ctrl);
       ctrl.dataset.skDone = '1';
       if (ctrl.type === 'range') {
         // a value shown inside the label (e.g. <b id="xV">) is not part of the label
@@ -541,7 +550,7 @@
         var mn = parseFloat(ctrl.min), mx = parseFloat(ctrl.max), stp = parseFloat(ctrl.step);
         if (!isFinite(mn)) mn = 0; if (!isFinite(mx)) mx = 100; if (!isFinite(stp) || !(stp > 0)) stp = 1;
         var valEl = (row && row.querySelector('.val')) || (ctrl.id && document.getElementById(ctrl.id + 'V')) || null;
-        p = new Param({ id: '_a' + (++dynN), label: lab, min: mn, max: mx, step: stp, int: stp >= 1 && Math.round(stp) === stp, soft: false,
+        p = new Param({ id: key, label: lab, min: mn, max: mx, step: stp, int: stp >= 1 && Math.round(stp) === stp, soft: false,
           fmt: function (v) { var t = valEl ? (valEl.tagName === 'INPUT' ? valEl.value : txt(valEl)) : ''; return t !== '' ? t : String(+(+v).toFixed(4)) + (ctrl.dataset.unit || ''); } }, curSec);
         p.internal = true; p.adopt = ctrl; p.value = p.coerce(+ctrl.value);
         p.adoptDefault = function () { return +ctrl.defaultValue; };
@@ -551,18 +560,18 @@
         c = makeCell(p);
         sync = function () { var v = +ctrl.value; if (v !== p.value) p.value = v; p.render(); };
       } else if (ctrl.type === 'checkbox') {
-        c = el('div', 'sk-cell sk-tog sk-nostar', '<span class="sk-lab">' + esc(lab) + '</span><span class="sk-dot"></span>');
-        c.addEventListener('click', function () { if (!ctrl.disabled) ctrl.click(); sync(); kit.commit(); });
+        c = el('div', 'sk-cell sk-tog', starBtn() + '<span class="sk-lab">' + esc(lab) + '</span><span class="sk-dot"></span>');
+        c.addEventListener('click', function (e) { if (e.target.closest('.sk-star')) return; if (!ctrl.disabled) ctrl.click(); sync(); kit.commit(); });
         sync = function () { c.classList.toggle('is-on', ctrl.checked); c.classList.toggle('sk-off', ctrl.disabled); };
       } else if (ctrl.tagName === 'SELECT') {
-        c = el('div', 'sk-cell sk-pick sk-nostar', '<span class="sk-lab">' + esc(lab) + '</span><span class="sk-val"></span>' + icon('chev', 'sk-chev'));
+        c = el('div', 'sk-cell sk-pick', starBtn() + '<span class="sk-lab">' + esc(lab) + '</span><span class="sk-val"></span>' + icon('chev', 'sk-chev'));
         if (!lab) c.querySelector('.sk-lab').style.flex = '0 0 0';
         ctrl.classList.add('sk-sel'); c.appendChild(ctrl);
         var sv = c.querySelector('.sk-val');
         ctrl.addEventListener('change', function () { sync(); kit.commit(); });
         sync = function () { var o = ctrl.options[ctrl.selectedIndex]; sv.textContent = o ? txt(o) : ''; c.classList.toggle('sk-off', ctrl.disabled); };
       } else {
-        c = el('div', 'sk-cell sk-colc sk-nostar', '<span class="sk-lab">' + esc(lab) + '</span><span class="sk-sw" data-theme-keep></span>');
+        c = el('div', 'sk-cell sk-colc', starBtn() + '<span class="sk-lab">' + esc(lab) + '</span><span class="sk-sw" data-theme-keep></span>');
         ctrl.classList.add('sk-colin'); c.appendChild(ctrl);
         var sw = c.querySelector('.sk-sw');
         ctrl.addEventListener('input', function () { sync(); });
@@ -570,11 +579,22 @@
       }
       if (ctrl.dataset.wide !== undefined || (row && row.dataset.wide !== undefined)) c.classList.add('wide');
       c.classList.add('sk-adoptcell');
-      var a = { cell: c, ctrl: ctrl, row: row, p: p || null, lab: lab, sync: function () {
+      var a = { id: key, cell: c, ctrl: ctrl, row: row, p: p || null, lab: lab, sec: curSec, mirrors: [], sync: function () {
         sync();
         var hide = !!(row && (row.style.display === 'none' || row.hidden)) || (ctrl.type === 'range' && ctrl.style.display === 'none');
         if (c.hidden !== hide) { c.hidden = hide; refitSoon(); }
+        var mh = hide || !!(a.sec && a.sec.hidden);
+        a.mirrors.forEach(function (m) { m.sync(); if (m.el.hidden !== mh) m.el.hidden = mh; });
+        c.classList.toggle('sk-starred', st.stars.indexOf(key) >= 0);
       } };
+      if (!p) {
+        var sb = c.querySelector('.sk-star');
+        sb.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        sb.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); toggleStar(key); });
+      }
+      c.dataset.skKey = key;
+      aById[key] = a;
+      if (stripReady && st.stars.indexOf(key) >= 0) { clearTimeout(stripT); stripT = setTimeout(buildStrip, 40); }
       adopted.push(a);
       c._skAdopt = a;
       return c;
@@ -615,10 +635,10 @@
       new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { adoptIn(root); refitSoon(); }, 30); }).observe(root, { childList: true, subtree: true });
     };
     setInterval(function () {
-      adopted = adopted.filter(function (a) { if (a.cell.isConnected) return true; if (a.cell.dataset.id) delete params[a.cell.dataset.id]; return false; });
+      adopted = adopted.filter(function (a) { if (a.cell.isConnected) return true; if (a.cell.dataset.id && params[a.cell.dataset.id] === a.p) delete params[a.cell.dataset.id]; if (aById[a.id] === a) delete aById[a.id]; return false; });
       for (var i = 0; i < adopted.length; i++) {
         var pal = adopted[i].cell.closest('.sk-pal, .sk-sec');
-        if (pal && (pal.hidden || (pal.classList.contains('sk-sec') && !pal.classList.contains('tabon')))) continue;
+        if (!adopted[i].mirrors.length && pal && (pal.hidden || (pal.classList.contains('sk-sec') && !pal.classList.contains('tabon')))) continue;
         adopted[i].sync();
       }
     }, 150);
@@ -763,6 +783,7 @@
     kit.setSectionHidden = function (id, hide) {
       var S = secById[id]; if (!S) return;
       S.hidden = !!hide; S.rail.hidden = S.hidden; S.tab.hidden = S.hidden;
+      adopted.forEach(function (a) { if (a.sec === S && a.mirrors.length) a.sync(); });
       if (hide && st.open[id]) closeSection(S);
       if (hide && document.body.classList.contains('tabbed') && S.psec.classList.contains('tabon')) showTab(null);
     };
@@ -782,14 +803,51 @@
       var i = st.stars.indexOf(id);
       if (i >= 0) st.stars.splice(i, 1); else st.stars.push(id);
       persist(); buildStrip(); if (params[id]) params[id].render();
+      if (aById[id]) aById[id].sync();
+    }
+    // a strip copy of an adopted toggle, list or color; it drives the app's own control
+    function mirrorCell(a) {
+      var ctrl = a.ctrl, c, sync, m;
+      if (ctrl.type === 'checkbox') {
+        c = el('div', 'sk-cell sk-tog', starBtn() + '<span class="sk-lab">' + esc(a.lab || (a.sec && a.sec.def.title) || '') + '</span><span class="sk-dot"></span>');
+        c.addEventListener('click', function (e) { if (e.target.closest('.sk-star')) return; if (!ctrl.disabled) ctrl.click(); a.sync(); kit.commit(); });
+        sync = function () { c.classList.toggle('is-on', ctrl.checked); c.classList.toggle('sk-off', ctrl.disabled); };
+      } else if (ctrl.tagName === 'SELECT') {
+        c = el('div', 'sk-cell sk-pick', starBtn() + '<span class="sk-lab">' + esc(a.lab || (a.sec && a.sec.def.title) || '') + '</span><span class="sk-val"></span>' + icon('chev', 'sk-chev'));
+        var sel = document.createElement('select'); sel.className = 'sk-sel'; sel.innerHTML = ctrl.innerHTML; c.appendChild(sel);
+        var sv = c.querySelector('.sk-val');
+        sel.addEventListener('change', function () { ctrl.value = sel.value; ctrl.dispatchEvent(new Event('change', { bubbles: true })); a.sync(); kit.commit(); });
+        sync = function () { if (sel.options.length !== ctrl.options.length) sel.innerHTML = ctrl.innerHTML; sel.value = ctrl.value; var o = ctrl.options[ctrl.selectedIndex]; sv.textContent = o ? txt(o) : ''; c.classList.toggle('sk-off', ctrl.disabled); };
+      } else {
+        c = el('div', 'sk-cell sk-colc', starBtn() + '<span class="sk-lab">' + esc(a.lab || (a.sec && a.sec.def.title) || '') + '</span><span class="sk-sw" data-theme-keep></span>');
+        var ci = document.createElement('input'); ci.type = 'color'; ci.className = 'sk-colin'; c.appendChild(ci);
+        var sw = c.querySelector('.sk-sw');
+        ci.addEventListener('input', function () { ctrl.value = ci.value; ctrl.dispatchEvent(new Event('input', { bubbles: true })); a.sync(); });
+        ci.addEventListener('change', function () { ctrl.dispatchEvent(new Event('change', { bubbles: true })); kit.commit(); });
+        sync = function () { if (document.activeElement !== ci) ci.value = ctrl.value; sw.style.background = ctrl.value; };
+      }
+      c.classList.add('sk-starred');
+      var sb = c.querySelector('.sk-star');
+      sb.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      sb.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); toggleStar(a.id); });
+      m = { el: c, sync: sync }; a.mirrors.push(m); sync();
+      return c;
     }
     function buildStrip() {
-      var can = order.some(function (p) { return p.type !== 'button'; });
+      var can = order.some(function (p) { return p.type !== 'button'; }) || adopted.length > 0;
+      adopted.forEach(function (a) { a.mirrors = []; });
       stripB.hidden = !can;
       strip.innerHTML = ''; strip.hidden = !st.strip || !can;
-      var ids = st.stars.filter(function (id) { return params[id]; });
+      var ids = st.stars.filter(function (id) { return params[id] || aById[id]; });
       if (!ids.length) { strip.appendChild(el('div', 'sk-strip-hint', icon('star') + 'Star a setting (☆ at the left of any field) to keep it here on the view')); return; }
-      ids.forEach(function (id) { var c = makeCell(params[id]); c.title = params[id].sec.def.title + ' › ' + c.title; strip.appendChild(c); });
+      ids.forEach(function (id) {
+        var a = aById[id], c, sec;
+        if (a && !a.p) { c = mirrorCell(a); sec = a.sec; c.title = a.lab; }
+        else { c = makeCell(params[id]); sec = params[id].sec; if (a) a.mirrors.push({ el: c, sync: function () {} }); }
+        if (sec && sec.def) c.title = sec.def.title + ' › ' + (c.title || '');
+        strip.appendChild(c);
+        if (a) c.hidden = a.cell.hidden || !!(a.sec && a.sec.hidden);
+      });
     }
 
     /* ---------- top bar ---------- */
@@ -1195,7 +1253,7 @@
     // nothing to undo or reset: hide those buttons (apps converted with el sections and no hooks)
     if (!order.length && !opts.state && !H) { undoB.hidden = true; redoB.hidden = true; }
     if (!order.length && !A.reset) resetB.hidden = true;
-    buildStrip(); syncFoot(); kit.commit(); mode();
+    stripReady = true; buildStrip(); syncFoot(); kit.commit(); mode();
     if (!Object.keys(st.open).length && secs.length && !st.seen && !mq.matches) { st.seen = true; openSection(secs[0], false); }
     persist();
     return kit;
