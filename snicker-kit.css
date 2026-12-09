@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.css v0.4.2 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.css v0.4.3 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  * Pairs with snicker-kit.js. Colors are plain hex/rgba so snicker-ui.js themes remap them.
  */
@@ -209,7 +209,7 @@ body.sk-scrubbing, body.sk-scrubbing * { cursor: ew-resize !important; }
 .sk-star .sk-i { width: 12px; height: 12px; stroke-width: 1.3; }
 .sk-cell:hover .sk-star { opacity: 1; color: var(--sk-dim); }
 .sk-star:hover { color: var(--sk-accent); }
-.sk-starred .sk-star { opacity: 1; color: var(--sk-accent); }
+.sk-starred .sk-star, .sk-cell.sk-starred:hover .sk-star { opacity: 1; color: var(--sk-accent); }
 .sk-starred .sk-star .sk-i { fill: currentColor; }
 .sk-edit {
   position: absolute; inset: 0; z-index: 3; width: 100%; padding: 0 8px 0 18px; text-align: right;
