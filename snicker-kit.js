@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.4.4 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.4.5 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -51,7 +51,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.4.4';
+  var VERSION = '0.4.5';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -516,8 +516,17 @@
       if (ctrl.dataset.label) return ctrl.dataset.label;
       if (ctrl.type === 'checkbox') { var lb = ctrl.closest('label'); if (lb) return txt(lb); }
       if (ctrl.id) { var f = document.querySelector('label[for="' + ctrl.id + '"]'); if (f) return txt(f); }
+      // a label placed right before the control names it (… <label>Bg</label><input type=color>)
+      var ps = ctrl.previousElementSibling;
+      if (ps && ps.tagName === 'LABEL' && !ps.querySelector('input, select') && labTxt(ps)) return labTxt(ps);
+      // <label>Space<select>…</select></label> (as the row, or inside one): the label's own text
+      var wl = ctrl.parentElement && ctrl.parentElement.tagName === 'LABEL' ? ctrl.parentElement : (row && row.tagName === 'LABEL' ? row : null);
+      if (wl) {
+        var own = [].filter.call(wl.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join(' ').replace(/\s+/g, ' ').trim();
+        if (own) return own;
+      }
       if (row) {
-        var l = row.querySelector('.lab, label:not(:has(input)):not(:has(select))'); if (l && labTxt(l)) return labTxt(l);
+        var l = row.querySelector('.lab, .lbl, label:not(:has(input)):not(:has(select))'); if (l && labTxt(l)) return labTxt(l);
         // otherwise the first bit of text in the row that is not the value or a control
         var all = row.querySelectorAll('span, div, b, strong, em, p');
         for (var i = 0; i < all.length; i++) {
@@ -531,7 +540,13 @@
     function rowOf(ctrl, root) {
       if (ctrl.type === 'checkbox') { var lb = ctrl.closest('label'); if (lb && root.contains(lb)) return lb; }
       var r = ctrl.closest(ROWSEL);
-      return r && root.contains(r) && r !== root ? r : null;
+      if (r && root.contains(r) && r !== root) return r;
+      // no known row class: a small wrapper that holds just this control and its label / readout counts as its row
+      // (e.g. <div class="sl"><label>Hue</label><input type=range><output></output></div>, or <label>Space<select></select></label>)
+      var p = ctrl.parentElement;
+      if (p && p !== root && root.contains(p) && p.children.length <= 4 && p.querySelectorAll(CTRL).length === 1 &&
+          (p.tagName === 'LABEL' || p.querySelector('label, output, .val'))) return p;
+      return null;
     }
     // a stable id per adopted control (its own id, else its place in the section), so stars survive reloads
     function adoptKey(ctrl) {
@@ -547,12 +562,12 @@
       ctrl.dataset.skDone = '1';
       if (ctrl.type === 'range') {
         // a value shown inside the label (e.g. <b id="xV">) is not part of the label
-        var vEl0 = (row && row.querySelector('.val')) || (ctrl.id && document.getElementById(ctrl.id + 'V'));
+        var vEl0 = (row && row.querySelector('.val, output, input[type=number]')) || (ctrl.id && document.getElementById(ctrl.id + 'V'));
         var vT = vEl0 ? txt(vEl0) : '';
         if (vT && lab.slice(-vT.length) === vT) lab = lab.slice(0, -vT.length).trim();
         var mn = parseFloat(ctrl.min), mx = parseFloat(ctrl.max), stp = parseFloat(ctrl.step);
         if (!isFinite(mn)) mn = 0; if (!isFinite(mx)) mx = 100; if (!isFinite(stp) || !(stp > 0)) stp = 1;
-        var valEl = (row && row.querySelector('.val')) || (ctrl.id && document.getElementById(ctrl.id + 'V')) || null;
+        var valEl = (row && row.querySelector('.val, output, input[type=number]')) || (ctrl.id && document.getElementById(ctrl.id + 'V')) || null;
         p = new Param({ id: key, label: lab, min: mn, max: mx, step: stp, int: stp >= 1 && Math.round(stp) === stp, soft: false,
           fmt: function (v) { var t = valEl ? (valEl.tagName === 'INPUT' ? valEl.value : txt(valEl)) : ''; return t !== '' ? t : String(+(+v).toFixed(4)) + (ctrl.dataset.unit || ''); } }, curSec);
         p.internal = true; p.adopt = ctrl; p.value = p.coerce(+ctrl.value);
@@ -614,6 +629,8 @@
         var rl = row ? labelOf(ctrl, row) : labelOf(ctrl, null);
         var anchor = row || ctrl, par = anchor.parentNode, mark = document.createComment('sk'), lastCell = null;
         par.insertBefore(mark, anchor);   // the control may move into its cell, so insert before a fixed marker
+        // fields already made inside this row (e.g. its on/off toggle, adopted on its own label) move out with it
+        if (row) [].forEach.call(row.querySelectorAll('.sk-cell'), function (c) { par.insertBefore(c, mark); });
         group.forEach(function (x, j) {
           var lab = j === 0 ? rl : (x.dataset.label || labelOf(x, null) || (x.type === 'range' ? 'Amount' : ''));
           if (x.type === 'checkbox' && row && row.tagName !== 'LABEL') lab = x.dataset.label || txt(x.closest('label')) || lab;
@@ -627,6 +644,7 @@
         if (row) {
           var rb = Array.prototype.filter.call(row.querySelectorAll(ROWEXTRA), function (b) {
             if (b.closest('.sk-cell') || b.closest('[data-sk="keep"]') || b.classList.contains('val')) return false;   // .val = the control's own readout
+            if (b.type === 'number' && row.querySelector('input[type=range]')) return false;   // a slider's number box is its readout (the field edits it)
             if (b.tagName === 'LABEL') { var f = document.getElementById(b.htmlFor); return !!(f && f.type === 'file'); }   // a file button
             return true;
           });
