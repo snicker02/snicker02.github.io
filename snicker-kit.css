@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.css v0.4.8 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.css v0.4.9 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  * Pairs with snicker-kit.js. Colors are plain hex/rgba so snicker-ui.js themes remap them.
  */
@@ -418,3 +418,6 @@ body.sk.tabbed .sk-panel .sk-grid { --cols: 2; }
   .sk-star { width: 22px; }
   .sk-cell { padding-left: 22px; }
 }
+
+/* the credit line under the rail's buttons */
+.sk-credit { padding: 8px 10px 2px; font-size: 10.5px; line-height: 1.35; color: var(--sk-dim); }

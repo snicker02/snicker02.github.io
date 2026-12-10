@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.4.8 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.4.9 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -18,7 +18,8 @@
  *     actions: { open, random, reset, shelf },
  *     export: { render(w, h, mime, quality) -> Promise<Blob>, maxSize },   // standard Export panel in the top bar
  *     presets: [{ name, values }],
- *     onChange(id, value, values) {}
+ *     onChange(id, value, values) {},
+ *     credit: 'Created with help from Claude AI'   // the line under the rail's buttons; false hides it
  *   });
  *   kit.values  kit.get(id)  kit.set(id, v)  kit.setAll(obj)  kit.commit()  kit.randomize([sectionIds])
  *   kit.reset()  kit.toast(msg)  kit.view  kit.openSection(id)  kit.setSectionHidden(id, bool)  kit.exportNow()
@@ -51,7 +52,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.4.8';
+  var VERSION = '0.4.9';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -737,6 +738,8 @@
     ghostB.insertAdjacentHTML('beforeend', '<i class="sk-sw-on"></i>');
     footBtn('tidy', 'Arrange palettes', 'Line up every open palette side by side along the top of the view, so none overlap', tidy);
     footBtn('closeall', 'Close all', 'Close every palette, pinned ones too', function () { secs.forEach(function (S) { if (st.open[S.id]) closeSection(S); }); });
+    // every app's credit line, under the rail's buttons (opts.credit: false hides it, a string replaces it)
+    if (opts.credit !== false) foot.appendChild(el('div', 'sk-credit', esc(typeof opts.credit === 'string' ? opts.credit : 'Created with help from Claude AI')));
     rail.appendChild(foot);
     function syncFoot() { stripB.classList.toggle('sel', !!st.strip); ghostB.classList.toggle('sel', !!st.ghost); }
 
