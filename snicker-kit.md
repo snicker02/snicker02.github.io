@@ -26,6 +26,7 @@ Test every change on the test bench first: **/Deigma/** (not an app; `?kit=local
 
 ## Changelog
 
+- 0.4.9: every app shows "Created with help from Claude AI" under the rail's buttons (below Close all). `credit: false` hides it; a string replaces the text.
 - 0.4.8: search finds more. Abbreviations match ("var." finds "variation", "prob." finds "probability"); UK and US spellings find each other (colour / color, grey / gray, centre / center); labels, headings and buttons the kit leaves as they are (custom pickers, lists, tables) are searchable and jump to their palette; a section's name brings up an Open row for it. Settings whose own name matches come before ones found through their section's name.
 - 0.4.1: the Export panel always has width × height and a preset list (Campfire's). Apps with a fixed shape link width and height, and the presets keep the shape: full / 50% / 2× of the picture, or the long edge.
 - 0.4.0: adopt existing panel markup (`el` sections); app history, preset and export hooks; square / full-resolution sizes and extra buttons in the Export panel; search finds adopted fields; one history step per drag; more icons.
