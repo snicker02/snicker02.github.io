@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.4.7 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.4.8 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -51,7 +51,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.4.7';
+  var VERSION = '0.4.8';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -1147,15 +1147,33 @@
 
     /* ---------- search ---------- */
     var q = sbox.querySelector('.sk-q'), results = null, firstHit = null;
+    // every query word must match: inside a word of the text, at the start of one, or as an abbreviation the text uses
+    // ("var." matches "variation", "prob." matches "probability")
+    function matches(text, words) {
+      var hay = norm(String(text).toLowerCase()), toks = hay.split(/[^a-z0-9.°×]+/);
+      return words.every(function (w) {
+        w = norm(w);
+        if (hay.indexOf(w) >= 0) return true;
+        for (var i = 0; i < toks.length; i++) {
+          var t = toks[i];
+          if (t.length > 2 && t.charAt(t.length - 1) === '.' && w.indexOf(t.slice(0, -1)) === 0) return true;
+        }
+        return false;
+      });
+    }
+    // UK and US spellings find each other
+    function norm(s) { return s.replace(/colour/g, 'color').replace(/grey/g, 'gray').replace(/centre/g, 'center').replace(/metre/g, 'meter'); }
+    var LEGACY_TEXT = 'label, .lab, .lbl, .name, h2, h3, h4, legend, summary, .sub, .sub2, .head, .hd, button:not([class*="sk-"]), a.button';
     function closeResults() { if (results) { results.remove(); results = null; } }
     function runSearch() {
       var s = q.value.trim().toLowerCase(); closeResults(); firstHit = null;
       if (!s) return;
       var words = s.split(/\s+/);
       var hits = order.filter(function (p) {
-        var hay = (p.def.label + ' ' + p.sec.def.title + ' ' + (p.def.keys || '')).toLowerCase();
-        return words.every(function (w) { return hay.indexOf(w) >= 0; });
-      }).slice(0, 14);
+        return matches(p.def.label + ' ' + p.sec.def.title + ' ' + (p.def.keys || ''), words);
+      });
+      var own = function (t) { return matches(t, words) ? 0 : 1; };   // a setting whose own name matches comes before one found by its section
+      hits.sort(function (a, b) { return own(a.def.label) - own(b.def.label); }); hits = hits.slice(0, 14);
       results = el('div', 'sk-results');
       if (!hits.length) results.appendChild(el('div', 'sk-none', 'No setting matches “' + esc(q.value.trim()) + '”'));
       hits.forEach(function (p) {
@@ -1172,9 +1190,9 @@
       var aHits = adopted.filter(function (a) {
         if (!a.cell.isConnected || a.cell.hidden || !a.lab) return false;
         var S = secOf(a.cell); if (!S || S.hidden) return false;
-        var hay = (a.lab + ' ' + S.def.title).toLowerCase();
-        return words.every(function (w) { return hay.indexOf(w) >= 0; });
-      }).slice(0, Math.max(0, 14 - hits.length));
+        return matches(a.lab + ' ' + S.def.title, words);
+      });
+      aHits.sort(function (a, b) { return own(a.lab) - own(b.lab); }); aHits = aHits.slice(0, Math.max(0, 14 - hits.length));
       if (aHits.length && results.firstChild && results.firstChild.className === 'sk-none') results.innerHTML = '';
       aHits.forEach(function (a) {
         var S = secOf(a.cell), row = el('div', 'sk-rrow');
@@ -1185,6 +1203,36 @@
         else { var go = el('div', 'sk-cell sk-btn sk-nostar', '<span>' + esc(a.lab) + '</span>'); go.onclick = function () { revealCell(S, a.cell); }; g.appendChild(go); }
         row.appendChild(sb); row.appendChild(g); results.appendChild(row);
         if (!firstHit) firstHit = { sec: S, cell: a.cell };
+      });
+      // labels, headings and buttons the kit left as they were (custom pickers, lists, tables), and the sections themselves
+      var room = Math.max(2, 14 - hits.length - aHits.length), seen = {};
+      hits.forEach(function (p) { seen[p.def.label.toLowerCase()] = 1; }); aHits.forEach(function (a) { seen[a.lab.toLowerCase()] = 1; });
+      var more = [];
+      secs.forEach(function (S) {
+        if (S.hidden) return;
+        if (matches(S.def.title, words)) more.push({ S: S, txt: S.def.title, kind: 'section' });
+        if (!S.body) return;
+        S.body.querySelectorAll(LEGACY_TEXT).forEach(function (n) {
+          if (n.closest('.sk-cell')) return;
+          for (var up = n; up && up !== S.body; up = up.parentElement) if (up.hidden || (up.style && up.style.display === 'none')) return;   // hidden inside the section (closed palettes don't count)
+          var t = (n.getAttribute('aria-label') || n.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!t || t.length > 60 || seen[t.toLowerCase()]) return;
+          if (!/[a-z]{2}/i.test(t) || !matches(t, words)) return;   // its own words must match (a section's name alone brings up the section)
+          seen[t.toLowerCase()] = 1; more.push({ S: S, txt: t, node: n.closest('.row, .btnrow, .sk-btnrow') || n, kind: /^(BUTTON|A)$/.test(n.tagName) ? 'button' : 'label' });
+        });
+      });
+      if (more.length && results.firstChild && results.firstChild.className === 'sk-none') results.innerHTML = '';
+      more.sort(function (a, b) { return (a.kind === 'section' ? 0 : 1 + own(a.txt)) - (b.kind === 'section' ? 0 : 1 + own(b.txt)); });
+      more.slice(0, room).forEach(function (m, i) {
+        var row = el('div', 'sk-rrow');
+        var sb = el('button', 'sk-rsec', icon(m.S.def.icon) + esc(m.S.def.title)); sb.type = 'button'; sb.title = 'Open ' + m.S.def.title;
+        var go = function () { if (m.node) revealCell(m.S, m.node); else { closeResults(); q.value = ''; q.blur(); if (document.body.classList.contains('tabbed')) showTab(m.S.id); else openSection(m.S, false); } };
+        sb.onclick = go;
+        var g = el('div', 'sk-grid'); g.style.setProperty('--cols', 1);
+        var b = el('div', 'sk-cell sk-btn sk-nostar', '<span>' + esc(m.kind === 'section' ? 'Open ' + m.txt : m.txt) + '</span>'); b.onclick = go; g.appendChild(b);
+        row.appendChild(sb); row.appendChild(g);
+        if (m.kind === 'section') results.insertBefore(row, results.firstChild); else results.appendChild(row);
+        if (!firstHit || m.kind === 'section') firstHit = m.node ? { sec: m.S, cell: m.node } : { sec: m.S, cell: null };
       });
       sbox.appendChild(results);
     }
