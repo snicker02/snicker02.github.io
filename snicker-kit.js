@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.4.6 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.4.7 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -51,7 +51,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.4.6';
+  var VERSION = '0.4.7';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -545,7 +545,7 @@
       // (e.g. <div class="sl"><label>Hue</label><input type=range><output></output></div>, or <label>Space<select></select></label>)
       var p = ctrl.parentElement;
       if (p && p !== root && root.contains(p) && p.children.length <= 4 && p.querySelectorAll(CTRL).length === 1 &&
-          (p.tagName === 'LABEL' || p.querySelector('label, output, .val'))) return p;
+          (p.tagName === 'LABEL' || p.querySelector('label, output, .val, .lbl'))) return p;
       return null;
     }
     // a stable id per adopted control (its own id, else its place in the section), so stars survive reloads
