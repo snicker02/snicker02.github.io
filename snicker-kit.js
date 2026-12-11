@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.4.9 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.4.10 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -52,7 +52,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.4.9';
+  var VERSION = '0.4.10';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -903,6 +903,40 @@
       });
     }
 
+    /* ---------- sideways scrolling (narrow windows) ---------- */
+    function hscroll(bar) {
+      function edges() {
+        var max = bar.scrollWidth - bar.clientWidth;
+        bar.classList.toggle('sk-more-l', max > 1 && bar.scrollLeft > 1);
+        bar.classList.toggle('sk-more-r', max > 1 && bar.scrollLeft < max - 1);
+      }
+      bar.addEventListener('wheel', function (e) {   // a mouse wheel scrolls it sideways
+        if (bar.scrollWidth <= bar.clientWidth + 1 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (e.target.closest && e.target.closest('.sk-q, .sk-results, select')) return;
+        bar.scrollLeft += e.deltaY; e.preventDefault();
+      }, { passive: false });
+      var drag = null;   // drag it with the mouse; a drag doesn't click what it started on
+      bar.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0 || bar.scrollWidth <= bar.clientWidth + 1 || e.target.closest('.sk-q, input, select')) return;
+        drag = { x: e.clientX, s: bar.scrollLeft, moved: false };
+      });
+      addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var dx = e.clientX - drag.x;
+        if (!drag.moved && Math.abs(dx) > 5) drag.moved = true;
+        if (drag.moved) bar.scrollLeft = drag.s - dx;
+      });
+      addEventListener('pointerup', function () {
+        if (drag && drag.moved) bar.addEventListener('click', function stop(ev) { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
+        drag = null;
+      });
+      bar.addEventListener('scroll', edges);
+      addEventListener('resize', edges);
+      if (window.ResizeObserver) new ResizeObserver(edges).observe(bar);
+      setTimeout(edges, 0);
+    }
+    hscroll(top); hscroll(tabbar);
+
     /* ---------- top bar ---------- */
     var menuEl = null;
     function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
@@ -934,6 +968,15 @@
 
     top.appendChild(el('div', 'sk-brand', '<span class="sk-app">' + esc(app) + '</span>' + (opts.version ? '<span class="sk-ver">v' + esc(opts.version) + '</span>' : '')));
     var themeSlot = el('span', 'sk-theme'); themeSlot.setAttribute('data-snicker-theme', ''); themeSlot.title = 'UI theme'; top.appendChild(themeSlot);
+    // snicker-ui's theme menu hangs below its button; the top bar scrolls sideways (and so clips), so pin the menu to the page
+    function placeTheme() {
+      var m = themeSlot.querySelector('.menu'), b = themeSlot.querySelector('button');
+      if (!m || !b) return;
+      var r = b.getBoundingClientRect();
+      m.style.position = 'fixed'; m.style.top = (r.bottom + 4) + 'px'; m.style.left = Math.max(6, r.left) + 'px'; m.style.bottom = 'auto'; m.style.zIndex = 80;
+    }
+    themeSlot.addEventListener('click', function () { setTimeout(placeTheme, 0); });
+    top.addEventListener('scroll', placeTheme);
     sep();
     // File group: Open · Presets · Export
     if (A.open) tb('open', 'Open', 'Open a file', function () { A.open(kit); });
@@ -1237,8 +1280,19 @@
         if (m.kind === 'section') results.insertBefore(row, results.firstChild); else results.appendChild(row);
         if (!firstHit || m.kind === 'section') firstHit = m.node ? { sec: m.S, cell: m.node } : { sec: m.S, cell: null };
       });
-      sbox.appendChild(results);
+      document.body.appendChild(results);   // outside the top bar, which scrolls and so would clip it
+      placeResults();
     }
+    // the top bar scrolls sideways when the window is narrow, which would clip anything hanging below it
+    function placeResults() {
+      if (!results) return;
+      var r = q.getBoundingClientRect(), w = Math.min(Math.max(r.width, 380), innerWidth - 12);
+      results.style.top = (r.bottom + 4) + 'px';
+      results.style.left = Math.max(6, Math.min(r.left, innerWidth - w - 6)) + 'px';
+      results.style.width = w + 'px';
+    }
+    addEventListener('resize', placeResults);
+    top.addEventListener('scroll', placeResults);
     function revealCell(S, cell) {
       closeResults(); q.value = ''; q.blur();
       if (document.body.classList.contains('tabbed')) showTab(S.id); else openSection(S, false);
@@ -1259,7 +1313,7 @@
       if (e.key === 'Escape') { q.value = ''; closeResults(); q.blur(); }
       else if (e.key === 'Enter' && firstHit) reveal(firstHit);
     });
-    document.addEventListener('pointerdown', function (e) { if (results && !sbox.contains(e.target)) closeResults(); }, true);
+    document.addEventListener('pointerdown', function (e) { if (results && !sbox.contains(e.target) && !results.contains(e.target)) closeResults(); }, true);
 
     /* ---------- help ---------- */
     var helpEl = null;
