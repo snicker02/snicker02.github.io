@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.css v0.4.9 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.css v0.4.10 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  * Pairs with snicker-kit.js. Colors are plain hex/rgba so snicker-ui.js themes remap them.
  */
@@ -52,7 +52,11 @@ body.sk {
   flex: none; height: var(--sk-top-h); display: flex; align-items: center; gap: 2px;
   padding: 0 8px; background: var(--sk-panel); border-bottom: 1px solid var(--sk-line);
   position: relative; z-index: 30; white-space: nowrap;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;   /* narrow windows: scroll sideways (wheel, drag) */
 }
+.sk-top::-webkit-scrollbar { display: none; }
+.sk-top > * { flex-shrink: 0; }
+.sk-top > .sk-search { flex-shrink: 1; }
 .sk-brand { display: flex; align-items: baseline; gap: 6px; padding: 0 10px 0 4px; }
 .sk-app { font-weight: 650; font-size: 13.5px; letter-spacing: .2px; }
 .sk-ver { color: var(--sk-faint); font: var(--sk-fs-s) var(--sk-mono); }
@@ -94,7 +98,7 @@ body.sk {
 .sk-search > .sk-i { position: absolute; left: 9px; top: 6.5px; color: var(--sk-dim); pointer-events: none; }
 .sk-search > .sk-kbd { position: absolute; right: 9px; top: 7px; pointer-events: none; }
 .sk-results {
-  position: absolute; left: 0; top: 34px; width: max(100%, 380px); z-index: 50; padding: 6px;
+  position: fixed; left: 0; top: 34px; width: 380px; z-index: 70; padding: 6px;
   background: var(--sk-glass); border: 1px solid var(--sk-line); border-radius: var(--sk-r2);
   box-shadow: 0 12px 32px var(--sk-shadow); backdrop-filter: blur(8px);
   transition: background .12s, border-color .12s, box-shadow .12s;
@@ -421,3 +425,13 @@ body.sk.tabbed .sk-panel .sk-grid { --cols: 2; }
 
 /* the credit line under the rail's buttons */
 .sk-credit { padding: 8px 10px 2px; font-size: 10.5px; line-height: 1.35; color: var(--sk-dim); }
+
+/* the top bar and phone tab bar fade at an edge that has more past it (sticky shades, not a mask: a mask would also
+   hide the search results and theme menu that hang from the top bar) */
+.sk-top::before, .sk-top::after, body.sk.tabbed .sk-tabbar::before, body.sk.tabbed .sk-tabbar::after {
+  content: ''; position: sticky; flex: none; width: 32px; align-self: stretch; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .15s;
+}
+.sk-top::before, body.sk.tabbed .sk-tabbar::before { left: 0; margin-right: -32px; background: linear-gradient(90deg, var(--sk-panel), transparent); }
+.sk-top::after, body.sk.tabbed .sk-tabbar::after { right: 0; margin-left: -32px; background: linear-gradient(270deg, var(--sk-panel), transparent); }
+.sk-top.sk-more-l::before, .sk-top.sk-more-r::after,
+body.sk.tabbed .sk-tabbar.sk-more-l::before, body.sk.tabbed .sk-tabbar.sk-more-r::after { opacity: 1; }
