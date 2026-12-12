@@ -44,6 +44,7 @@
     {"name": "Mazecraft", "url": "/Mazecraft/", "category": "minecraft", "accepts": [], "produces": [], "shelf": false},
     {"name": "Imagecraft", "url": "/Imagecraft/", "category": "minecraft", "accepts": [], "produces": [], "shelf": false, "description": "Turn any photo into a Minecraft Bedrock block build: pixelize to a block grid, match palettes in 3D, and export .mcpack or .obj."},
     {"name": "IFScraft", "url": "/IFScraft/", "category": "minecraft", "accepts": [], "produces": [], "shelf": false},
+    {"name": "Pyxis", "url": "/Pyxis/", "category": "fractals", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Mandelbox family explorer", "becomes": "Environment"},
     {"name": "Eidos", "url": "/Eidos/", "category": "fractals", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Kaleidoscopic IFS explorer", "becomes": "Environment"},
     {"name": "Galaktos", "url": "/Galaktos/", "category": "flow-image", "accepts": [], "produces": ["image"], "shelf": true, "description": "Audio-reactive feedback visualizer"},
     {"name": "Phantasma", "url": "/Phantasma/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Optical illusion lab", "becomes": "The photo"},
