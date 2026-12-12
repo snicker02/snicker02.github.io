@@ -33,7 +33,8 @@ const W = 800, H = 600;                 // card thumbnails are 4:3
 const VIEW = { width: 1280, height: 960 };
 mkdirSync(AUTO, { recursive: true }); mkdirSync(MANUAL, { recursive: true });
 
-const apps = JSON.parse(readFileSync(join(ROOT, 'apps.json'), 'utf8')).apps.filter(a => a.url);
+const MAN = JSON.parse(readFileSync(join(ROOT, 'apps.json'), 'utf8'));
+const apps = MAN.apps.filter(a => a.url && !(MAN.hidden || []).includes(a.name));
 const args = process.argv.slice(2).filter(Boolean), ALL = args.includes('--all');
 const only = args.filter(x => x !== '--all').join(',') ? new Set(args.filter(x => x !== '--all').join(',').split(',').map(x => x.trim()).filter(Boolean)) : null;
 const hash = buf => createHash('sha1').update(buf).digest('hex').slice(0, 8);

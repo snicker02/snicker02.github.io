@@ -425,6 +425,7 @@
     FLOW_IMAGE_NAMES.forEach(n => CATEGORY.set(n, "flow-image"));
     MINECRAFT_NAMES.forEach(n => CATEGORY.set(n, "minecraft"));
     const MANIFEST = new Map();          // name -> apps.json entry
+    const HIDDEN = new Set(["Deigma"]);   // never shown on the index or shelf; apps.json "hidden" adds to this
     let SHELF_TARGETS = [];              // apps that can receive a shelf image
     let SHELF_FLAME_TARGETS = [];        // apps that can open a shelf flame
     let SHELF_APPS = [];                 // every app with the shelf wired in
@@ -623,6 +624,7 @@
       }
       const f = searchQuery.trim().toLowerCase();
       const filtered = sortList(repos.filter(r => {
+        if (HIDDEN.has(r.name)) return false;
         if (!matchesCat(r, activeCat)) return false;
         if (!f) return true;
         return (r.name + " " + getDesc(r) + " " + (r.language || "")).toLowerCase().includes(f);
@@ -786,6 +788,8 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const m = await res.json();
         CATEGORY.clear(); MANIFEST.clear();
+        (m.hidden || []).forEach(n => HIDDEN.add(n));
+        m.apps = (m.apps || []).filter(a => !HIDDEN.has(a.name));
         (m.apps || []).forEach(a => { MANIFEST.set(a.name, a); if (a.category) CATEGORY.set(a.name, a.category); });
         SHELF_TARGETS = (m.apps || []).filter(a => a.shelf && (a.accepts || []).includes("image"));
         SHELF_FLAME_TARGETS = (m.apps || []).filter(a => a.shelf && (a.accepts || []).includes("flame"));
