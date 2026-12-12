@@ -230,7 +230,7 @@
     if (!appsP) {
       appsP = fetch(MANIFEST_URL, { cache: 'no-cache' })
         .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
-        .then(m => (m.apps || []).map(a => Object.assign({}, a, { href: new URL(a.url || ('/' + a.name + '/'), BASE + '/').href })))
+        .then(m => (m.apps || []).filter(a => (m.hidden || []).indexOf(a.name) < 0).map(a => Object.assign({}, a, { href: new URL(a.url || ('/' + a.name + '/'), BASE + '/').href })))
         .catch(e => { appsP = null; console.warn('[shelf] manifest unavailable:', e.message); return []; });
     }
     return appsP;

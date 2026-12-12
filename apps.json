@@ -1,6 +1,8 @@
 {
   "version": 1,
   "about": "App registry for snicker02.github.io. category drives the index tabs; shelf:true means the app has the shared shelf (shared/bridge.js) wired in and can receive ?shelf=<id>. accepts/produces describe what it can take in and hand out: image, video, flame (JWildfire / Campfire .flame XML). becomes: what a shelf item turns into in that app (shown in the Shelf tab).",
+  "hidden": ["Deigma"],
+  "hidden_about": "Repo names never shown on the index, in the shelf, or as shelf targets in apps (dev/test repos).",
   "categories": {"fractals": "3D & Fractals", "flow-image": "Flow & Image", "minecraft": "Minecraft"},
   "apps": [
     {"name": "Kosmema", "url": "/Kosmema/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Decorative shape sketching: stamps, webs, photo mosaics", "becomes": "Photo to sketch over"},
