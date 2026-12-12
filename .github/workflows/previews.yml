@@ -1,0 +1,63 @@
+name: App previews
+
+# Screenshots every live app listed in apps.json into previews/ so the index shows real thumbnails.
+# Automatic runs (weekly, and when apps.json changes) only shoot apps that have no preview yet.
+# To re-shoot: Actions tab -> App previews -> Run workflow, then tick "all" or name the apps.
+
+on:
+  schedule:
+    - cron: "17 7 * * 1"          # Mondays 07:17 UTC
+  push:
+    branches: [main]
+    paths: ["apps.json", "tools/previews.mjs"]
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: "Re-shoot only these apps (comma-separated names)"
+        required: false
+        default: ""
+      all:
+        description: "Re-shoot every app"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: previews
+  cancel-in-progress: true
+
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright (tooling only; not used by the apps)
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Wait for Pages to publish this commit
+        if: github.event_name == 'push'
+        run: sleep 90
+
+      - name: Take screenshots
+        env:
+          BASE: https://snicker02.github.io
+        run: node tools/previews.mjs ${{ github.event.inputs.all == 'true' && '--all' || '' }} "${{ github.event.inputs.apps }}"
+
+      - name: Commit changed previews
+        run: |
+          git add previews
+          if git diff --cached --quiet; then echo "No preview changes."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update app previews [skip ci]"
+          git push

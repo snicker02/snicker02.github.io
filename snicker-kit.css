@@ -364,6 +364,7 @@ details.sk-legacy > :not(summary) + :not(summary) { margin-top: var(--sk-gap); }
 /* ---------- clean view ---------- */
 body.sk-clean .sk-top, body.sk-clean .sk-rail, body.sk-clean .sk-pals, body.sk-clean .sk-strip { display: none; }
 body.sk-clean .sk-main { grid-template-columns: 0 minmax(0, 1fr); }
+body.sk-clean .sk-stage { grid-column: 2; }   /* the rail is display:none, so without this the stage auto-places into the 0-wide column */
 
 /* ---------- help + toast ---------- */
 .sk-help-wrap { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(0,0,0,.5); }

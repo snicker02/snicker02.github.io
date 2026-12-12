@@ -121,7 +121,10 @@
     .thumb-wrap canvas {
       display: block; width: 100%; height: 100%; transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .card:hover .thumb-wrap canvas { transform: scale(1.03); }
+    .thumb-wrap img.thumb-img {
+      display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card:hover .thumb-wrap canvas, .card:hover .thumb-wrap img.thumb-img { transform: scale(1.03); }
     .thumb-preview-btn {
       position: absolute; top: 12px; right: 12px; z-index: 2;
       width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
@@ -645,7 +648,9 @@
         return '<article class="card' + (shelfOk ? ' shelf-ok' : '') + '" data-name="' + esc(r.name) + '">' +
           '<div class="thumb-wrap">' +
             '<a href="' + esc(primary) + '" target="_blank" rel="noopener" class="thumb-link" aria-label="Open ' + esc(r.name) + '">' +
-              '<canvas data-name="' + esc(r.name) + '"></canvas>' +
+              (PREVIEWS[r.name]
+                ? '<img class="thumb-img" src="previews/' + esc(PREVIEWS[r.name]) + '" alt="' + esc(r.name) + ' screenshot" loading="lazy" decoding="async" data-fallback="' + esc(r.name) + '">'
+                : '<canvas data-name="' + esc(r.name) + '"></canvas>') +
             '</a>' +
             '<button type="button" class="thumb-preview-btn" data-preview="' + idx + '" title="Preview ' + esc(r.name) + '" aria-label="Preview ' + esc(r.name) + '">' +
               '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>' +
@@ -675,6 +680,18 @@
         const ctx = cv.getContext("2d");
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         drawThumb(ctx, cv.getAttribute("data-name"), 400, 300);
+      });
+
+      // a screenshot that fails to load falls back to the generated thumbnail
+      grid.querySelectorAll("img[data-fallback]").forEach(img => {
+        img.addEventListener("error", () => {
+          const cv = document.createElement("canvas");
+          cv.width = 400 * dpr; cv.height = 300 * dpr;
+          const ctx = cv.getContext("2d");
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawThumb(ctx, img.getAttribute("data-fallback"), 400, 300);
+          img.replaceWith(cv);
+        }, { once: true });
       });
 
       grid.querySelectorAll("button[data-preview]").forEach(btn => {
@@ -750,6 +767,17 @@
       }
     }
     document.getElementById("syncBtn").addEventListener("click", syncGitHub);
+
+    /* ── real app screenshots (previews/index.json, made by tools/previews.mjs) ── */
+    let PREVIEWS = {};                   // name -> "auto/<Name>.webp?v=hash" | "manual/<file>?v=hash"
+    async function loadPreviews() {
+      try {
+        const res = await fetch("previews/index.json", { cache: "no-cache" });
+        if (!res.ok) return;
+        PREVIEWS = await res.json();
+        render();
+      } catch (err) { /* no previews yet — generated thumbnails stay */ }
+    }
 
     /* ── app manifest (apps.json) ─────────────────────────────────────── */
     async function loadManifest() {
@@ -944,6 +972,7 @@
     if (activeCat !== "all") setCat(activeCat);
     render();
     loadManifest();
+    loadPreviews();
     syncGitHub();
   </script>
 </body>
