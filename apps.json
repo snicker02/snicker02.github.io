@@ -13,6 +13,7 @@
     {"name": "Scrawlery", "url": "/Scrawlery/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Image to flow-field line art", "becomes": "Source image"},
     {"name": "Petri", "url": "/Petri/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Reaction-diffusion seeded from images", "becomes": "Image chemistry seed"},
     {"name": "Strata", "url": "/Strata/", "category": "flow-image", "accepts": [], "produces": ["image"], "shelf": true, "description": "Procedural texture lab"},
+    {"name": "Greeb", "url": "/Greeb/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Procedural greeble and displacement maps: height, normal, albedo, emissive", "becomes": "Custom decal stamp"},
     {"name": "FlowFieldsPlotter", "url": "/FlowFieldsPlotter/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Flow-field pen-plotter line art", "becomes": "The field's source image"},
     {"name": "Aperture-Bench", "url": "/Aperture-Bench/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Client-side image adjustment bench", "becomes": "Image to adjust"},
     {"name": "FlowFields3D", "url": "/FlowFields3D/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "3D streamline ribbons", "becomes": "Image driving the field"},
