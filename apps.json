@@ -19,6 +19,7 @@
     {"name": "FlowFields3D", "url": "/FlowFields3D/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "3D streamline ribbons", "becomes": "Image driving the field"},
     {"name": "Ekphrasis", "url": "/Ekphrasis/", "category": "flow-image", "accepts": ["image", "video"], "produces": [], "shelf": true, "description": "Music from images and video", "becomes": "Source it composes music from"},
     {"name": "MeltMixPix", "url": "/MeltMixPix/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Image melt / mix / tile effects", "becomes": "Source image"},
+    {"name": "MotionStudio", "url": "/MotionStudio/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Seamless photo animation loops: flow warp, depth parallax, puppet pins", "becomes": "Photo to animate"},
     {"name": "MeltMixPix-testing", "url": "/MeltMixPix-testing/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": false},
     {"name": "Evolved-art", "category": "flow-image"},
     {"name": "Gnarl-Studio", "url": "/Gnarl-Studio/", "category": "fractals", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Solid 3D gnarl / mandala raymarcher", "becomes": "Image source"},
