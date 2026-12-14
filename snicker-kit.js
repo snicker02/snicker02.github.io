@@ -52,7 +52,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.4.10';
+  var VERSION = '0.5.0';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -207,7 +207,7 @@
     var meta = document.querySelector('meta[name="application-name"]');
     var app = opts.app || (meta && meta.content) || document.title || 'App';
     var slug = app.replace(/\s+/g, '');
-    var KEY = slug + '.kit', TABKEY = slug + '.tab';
+    var KEY = slug + '.kit', TABKEY = slug + '.tab', SPLITKEY = slug + '.split';
     var A = opts.actions || {};
     var st = load(KEY, null) || {};
     st.open = st.open || {}; st.pos = st.pos || {}; st.stars = st.stars || [];
@@ -230,8 +230,14 @@
     var strip = el('div', 'sk-strip');
     var tabbar = el('div', 'sk-tabbar');
     var panel = el('div', 'sk-panel');
+    // phone splitter between the view and the tools: drag it, or tap an arrow to snap
+    var split = el('div', 'sk-split',
+      '<button type="button" class="sk-sp-btn sk-sp-less" data-d="-1" aria-label="Bigger tools"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>' +
+      '<span class="sk-sp-grip" aria-hidden="true"></span>' +
+      '<button type="button" class="sk-sp-btn sk-sp-more" data-d="1" aria-label="Bigger view"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>');
+    split.setAttribute('role', 'separator');
     stage.appendChild(view); stage.appendChild(pals); stage.appendChild(strip);
-    main.appendChild(rail); main.appendChild(stage); main.appendChild(tabbar); main.appendChild(panel);
+    main.appendChild(rail); main.appendChild(stage); main.appendChild(split); main.appendChild(tabbar); main.appendChild(panel);
     document.body.insertBefore(main, document.body.firstChild);
     document.body.insertBefore(top, main);
     if (opts.viewer) view.appendChild(opts.viewer);
@@ -719,7 +725,7 @@
       S.psec = el('div', 'sk-sec'); S.psec.dataset.sec = sd.id;
       panel.appendChild(S.psec);
       S.tab = el('button', '', esc(sd.title)); S.tab.type = 'button';
-      S.tab.addEventListener('click', function () { showTab(S.id); });
+      S.tab.addEventListener('click', function () { showTab(S.id); splitRevealTools(); });
       tabbar.appendChild(S.tab);
       bindPalette(S);
       secs.push(S); secById[S.id] = S;
@@ -1382,14 +1388,110 @@
       if (dg) { var S = secs.filter(function (o) { return !o.hidden; })[+dg[1] - 1]; if (S) { e.preventDefault(); toggleSection(S, e.shiftKey); } }
     });
 
+    /* ---------- phone splitter: view / tools ---------- */
+    // One number per orientation: v = the view's size along the split axis (height in portrait,
+    // width in landscape). Three snap points: tools big, middle (default), view big (tools tucked away).
+    // Drag anywhere in between; the arrows step to the next snap point. Saved per app and orientation.
+    var spSaved = load(SPLITKEY, null) || {};
+    var spCur = null;                                    // { o: 'port'|'land', v: px }
+    var LANDQ = matchMedia('(orientation: landscape)');
+    function spOrient() { return LANDQ.matches ? 'land' : 'port'; }
+    function spAvail(o) {
+      return o === 'land' ? main.clientWidth - split.offsetWidth
+                          : main.clientHeight - split.offsetHeight - tabbar.offsetHeight;
+    }
+    function spSnaps(o, av) {
+      var mid = o === 'land' ? av - Math.min(300, Math.round(av * 0.5)) : Math.min(av - 90, Math.max(140, Math.round(innerHeight * 0.48)));
+      var lo = o === 'land' ? Math.round(av * 0.4) : Math.max(90, Math.round(av * 0.22));
+      return { tools: Math.min(lo, mid), mid: mid, view: av };
+    }
+    function spApply(v, o) {
+      var av = spAvail(o), lo = o === 'land' ? Math.round(av * 0.3) : 70;
+      v = Math.round(Math.max(Math.min(lo, av), Math.min(av, v)));
+      spCur = { o: o, v: v };
+      if (o === 'land') { main.style.gridTemplateColumns = 'minmax(0, 1fr) auto ' + (av - v) + 'px'; main.style.gridTemplateRows = ''; }
+      else { main.style.gridTemplateRows = v + 'px auto auto minmax(0, 1fr)'; main.style.gridTemplateColumns = ''; }
+      var sn = spSnaps(o, av);
+      document.body.classList.toggle('sk-tools-off', av - v < 24);
+      split.querySelector('.sk-sp-less').disabled = v <= sn.tools + 4;
+      split.querySelector('.sk-sp-more').disabled = v >= sn.view - 4;
+      split.setAttribute('aria-orientation', o === 'land' ? 'vertical' : 'horizontal');
+    }
+    function spSave(name) {
+      var o = spCur.o, av = spAvail(o);
+      spSaved[o] = { s: name || null, f: av > 0 ? spCur.v / av : 0.5 };
+      save(SPLITKEY, spSaved);
+    }
+    function spRestore() {
+      if (!document.body.classList.contains('tabbed')) return;
+      var o = spOrient(), av = spAvail(o), sn = spSnaps(o, av), r = spSaved[o];
+      spApply(r && r.s && sn[r.s] != null ? sn[r.s] : r && r.f != null ? r.f * av : sn.mid, o);
+    }
+    function spStep(d) {
+      if (!spCur) return;
+      var o = spCur.o, sn = spSnaps(o, spAvail(o)), names = ['tools', 'mid', 'view'], pick = null;
+      if (d > 0) { for (var i = 0; i < 3; i++) if (sn[names[i]] > spCur.v + 4) { pick = names[i]; break; } }
+      else { for (var j = 2; j >= 0; j--) if (sn[names[j]] < spCur.v - 4) { pick = names[j]; break; } }
+      if (!pick) return;
+      main.classList.add('sk-sp-anim');
+      spApply(sn[pick], o); spSave(pick);
+      setTimeout(function () { main.classList.remove('sk-sp-anim'); }, 260);
+    }
+    function splitRevealTools() {                        // tapping a tab while the tools are tucked away brings them back
+      if (spCur && document.body.classList.contains('sk-tools-off')) { var o = spCur.o; spApply(spSnaps(o, spAvail(o)).mid, o); spSave('mid'); }
+    }
+    kit.split = function (name) { if (spCur) { var o = spCur.o, sn = spSnaps(o, spAvail(o)); if (sn[name] != null) { spApply(sn[name], o); spSave(name); } } };
+    split.querySelectorAll('.sk-sp-btn').forEach(function (b) {
+      b.addEventListener('click', function (e) { e.stopPropagation(); spStep(+b.dataset.d); });
+    });
+    (function () {
+      var drag = null, lastTap = 0, raf = 0, pend = null;
+      split.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('.sk-sp-btn') || !spCur) return;
+        e.preventDefault();
+        var o = spCur.o;
+        drag = { id: e.pointerId, o: o, p0: o === 'land' ? e.clientX : e.clientY, v0: spCur.v, moved: false };
+        split.setPointerCapture(e.pointerId); split.classList.add('sk-sp-drag');
+      });
+      split.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dp = (drag.o === 'land' ? e.clientX : e.clientY) - drag.p0;
+        if (Math.abs(dp) > 3) drag.moved = true;
+        pend = drag.v0 + dp;
+        if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (drag && pend != null) spApply(pend, drag.o); });
+      });
+      function end(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        split.classList.remove('sk-sp-drag');
+        var o = drag.o, moved = drag.moved; drag = null;
+        if (moved) {
+          var sn = spSnaps(o, spAvail(o)), name = null;
+          for (var k in sn) if (Math.abs(sn[k] - spCur.v) < 18) name = k;     // land near a snap point -> snap to it
+          if (name) spApply(sn[name], o);
+          spSave(name);
+        } else if (e.type === 'pointerup') {
+          var now = Date.now();
+          if (now - lastTap < 350) { lastTap = 0; kit.split('mid'); } else lastTap = now;   // double-tap the bar: back to middle
+        }
+      }
+      split.addEventListener('pointerup', end);
+      split.addEventListener('pointercancel', end);
+    })();
+    var spT = 0;
+    addEventListener('resize', function () { clearTimeout(spT); spT = setTimeout(spRestore, 80); });
+    if (LANDQ.addEventListener) LANDQ.addEventListener('change', function () { setTimeout(spRestore, 60); }); else LANDQ.addListener(function () { setTimeout(spRestore, 60); });
+
     /* ---------- mode switching + resize ---------- */
     var mq = matchMedia(PHONE_Q);
     function mode() {
       var phone = mq.matches;
       document.body.classList.toggle('tabbed', phone);
       secs.forEach(function (S) { (phone ? S.psec : S.palBody).appendChild(S.body); });
-      if (phone) { closeMenu(); showTab(loadRaw(TABKEY)); }
-      else secs.forEach(function (S) { if (st.open[S.id] && !S.hidden) { S.pal.hidden = false; fit(S); var p = st.pos[S.id] || autoPos(S); place(S, p.x, p.y); } else S.pal.hidden = true; });
+      if (phone) { closeMenu(); showTab(loadRaw(TABKEY)); requestAnimationFrame(spRestore); }
+      else {
+        main.style.gridTemplateRows = ''; main.style.gridTemplateColumns = ''; document.body.classList.remove('sk-tools-off'); spCur = null;
+        secs.forEach(function (S) { if (st.open[S.id] && !S.hidden) { S.pal.hidden = false; fit(S); var p = st.pos[S.id] || autoPos(S); place(S, p.x, p.y); } else S.pal.hidden = true; });
+      }
       syncRail();
     }
     if (mq.addEventListener) mq.addEventListener('change', mode); else mq.addListener(mode);
