@@ -52,7 +52,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.5.1';
+  var VERSION = '0.5.2';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -718,6 +718,7 @@
         '<button class="sk-ib sk-x" type="button" title="Close (Esc)">' + icon('close') + '</button></div><div class="sk-pal-body"></div>');
       S.pal.hidden = true; S.pal.dataset.sec = sd.id;
       S.palBody = S.pal.lastChild; S.palBody.appendChild(S.body);
+      if (window.ResizeObserver) new ResizeObserver(function () { refitSoon(); }).observe(S.body);   // contents that grow later (lists, loaded pictures) still fit
       pals.appendChild(S.pal);
       S.rail = el('button', 'sk-ri', icon(sd.icon) + '<span>' + esc(sd.title) + '</span>' + (i < 9 ? '<kbd class="sk-kbd">' + (i + 1) + '</kbd>' : ''));
       S.rail.type = 'button';
@@ -775,7 +776,10 @@
         if (S.pal.offsetHeight <= b.h - 16 || cols >= 4 || S.pal.offsetWidth + 160 > b.w) break;
       }
       if (S.pal.offsetHeight > b.h - 16) {
-        S.pal.classList.add('overflow'); S.palBody.style.maxHeight = Math.max(80, b.h - 16 - 30) + 'px';
+        // too tall for the view: the body scrolls. The body is zoomed by Text size, so its max-height is in zoomed units.
+        var head = S.pal.getBoundingClientRect().height - S.palBody.getBoundingClientRect().height;
+        S.pal.classList.add('overflow');
+        S.palBody.style.maxHeight = Math.max(80, (b.h - 16 - head) / (+st.ui || 1)) + 'px';
       }
     }
     function clampPos(S, x, y) {
@@ -1035,7 +1039,7 @@
       st.ui = v; persist();
       document.documentElement.style.setProperty('--sk-ui', v);
       if (typeof textVal !== 'undefined' && textVal) textVal.textContent = Math.round(v * 100) + '%';
-      setTimeout(function () { dispatchEvent(new Event('resize')); placeResults && placeResults(); }, 0);
+      setTimeout(function () { dispatchEvent(new Event('resize')); placeResults && placeResults(); refitSoon(); }, 0);
     }
     function stepText(d) {
       var v = uiScale(), i = 0;
