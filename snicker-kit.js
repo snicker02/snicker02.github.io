@@ -52,7 +52,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.5.0';
+  var VERSION = '0.5.1';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -94,6 +94,7 @@
     batch: '<rect x="4.5" y="1.5" width="10" height="10" rx="1.2"/><path d="M1.5 4.5v10h10"/>',
     bw: '<circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 010 12z" fill="currentColor"/>',
     detail: '<circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4.5 4.5M4.5 6.5h4M6.5 4.5v4"/>',
+    rail: '<rect x="1.8" y="2.5" width="12.4" height="11" rx="1.6"/><path d="M5.8 2.5v11"/>',
     chev: '<path d="M4 6l4 4 4-4"/>',
     dot: '<circle cx="8" cy="8" r="2.2"/>'
   };
@@ -744,6 +745,12 @@
     ghostB.insertAdjacentHTML('beforeend', '<i class="sk-sw-on"></i>');
     footBtn('tidy', 'Arrange palettes', 'Line up every open palette side by side along the top of the view, so none overlap', tidy);
     footBtn('closeall', 'Close all', 'Close every palette, pinned ones too', function () { secs.forEach(function (S) { if (st.open[S.id]) closeSection(S); }); });
+    var textRow = el('div', 'sk-ri sk-textsize', '<span class="sk-ts-l" title="Text size of the controls">Text</span>');
+    var tMinus = el('button', 'sk-ts-b', 'A−'), textVal = el('span', 'sk-ts-v', '100%'), tPlus = el('button', 'sk-ts-b', 'A+');
+    tMinus.type = tPlus.type = 'button'; tMinus.title = 'Smaller text in the controls'; tPlus.title = 'Larger text in the controls';
+    textVal.title = 'Back to normal size'; textVal.onclick = function () { setText(1); };
+    tMinus.onclick = function () { stepText(-1); }; tPlus.onclick = function () { stepText(1); };
+    textRow.appendChild(tMinus); textRow.appendChild(textVal); textRow.appendChild(tPlus); foot.appendChild(textRow);
     // every app's credit line, under the rail's buttons (opts.credit: false hides it, a string replaces it)
     if (opts.credit !== false) foot.appendChild(el('div', 'sk-credit', esc(typeof opts.credit === 'string' ? opts.credit : 'Created with help from Claude AI')));
     rail.appendChild(foot);
@@ -960,6 +967,7 @@
       document.body.appendChild(m);
       var r = btn.getBoundingClientRect();
       m.style.top = (r.bottom + 4) + 'px';
+      m.style.maxHeight = Math.max(120, innerHeight - r.bottom - 12) + 'px'; m.style.overflowY = 'auto';   // long menus (big text) scroll
       m.style.left = Math.min(r.left, innerWidth - m.offsetWidth - 6) + 'px';
       menuEl = m;
     }
@@ -972,8 +980,19 @@
     }
     function sep() { top.appendChild(el('div', 'sk-sep')); }
 
+    // hide / show the left sections bar (remembered per app); while it's hidden a Sections menu in the top bar opens palettes
+    var railB = tb('rail', '', 'Hide or show the sections bar on the left', function () { setRail(st.rail === false); });
+    railB.classList.add('sk-railbtn');
     top.appendChild(el('div', 'sk-brand', '<span class="sk-app">' + esc(app) + '</span>' + (opts.version ? '<span class="sk-ver">v' + esc(opts.version) + '</span>' : '')));
     var themeSlot = el('span', 'sk-theme'); themeSlot.setAttribute('data-snicker-theme', ''); themeSlot.title = 'UI theme'; top.appendChild(themeSlot);
+    // snicker-ui builds its picker when the page loads; if that came before the kit, it floats at the bottom-left. Move it here.
+    function adoptTheme() {
+      var r = document.getElementById('snicker-theme');
+      if (r && r.parentElement !== themeSlot) { r.classList.add('slot'); themeSlot.appendChild(r); }
+    }
+    adoptTheme();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(adoptTheme, 0); });
+    addEventListener('load', adoptTheme);
     // snicker-ui's theme menu hangs below its button; the top bar scrolls sideways (and so clips), so pin the menu to the page
     function placeTheme() {
       var m = themeSlot.querySelector('.menu'), b = themeSlot.querySelector('button');
@@ -981,8 +1000,49 @@
       var r = b.getBoundingClientRect();
       m.style.position = 'fixed'; m.style.top = (r.bottom + 4) + 'px'; m.style.left = Math.max(6, r.left) + 'px'; m.style.bottom = 'auto'; m.style.zIndex = 80;
     }
-    themeSlot.addEventListener('click', function () { setTimeout(placeTheme, 0); });
+    // snicker-ui stops its button's click, so watch for its "open" class. While the menu is open the top bar sits
+    // above the palettes (they climb in z as they're brought forward), or the menu would open behind them.
+    function themeOpen() { var r = themeSlot.querySelector('#snicker-theme'); return !!(r && r.classList.contains('open')); }
+    function syncTheme() { if (themeOpen()) { placeTheme(); top.classList.add('sk-top-front'); } else top.classList.remove('sk-top-front'); }
+    if (window.MutationObserver) new MutationObserver(syncTheme).observe(themeSlot, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true });
+    themeSlot.addEventListener('click', function () { setTimeout(syncTheme, 0); }, true);
     top.addEventListener('scroll', placeTheme);
+    var secMenuB = tb('layers', 'Sections', 'Open a section (the sections bar is hidden)', function (b) {
+      var items = secs.filter(function (S) { return !S.hidden; }).map(function (S, i) {
+        return { icon: S.def.icon, label: S.def.title + (st.open[S.id] ? '  ✓' : ''), key: i < 9 ? String(i + 1) : '', run: function () { toggleSection(S, true); } };
+      });
+      items.push('-', { icon: 'rail', label: 'Show the sections bar', run: function () { setRail(true); } },
+        { icon: 'tidy', label: 'Arrange palettes', run: tidy },
+        { icon: 'closeall', label: 'Close all palettes', run: function () { secs.forEach(function (S) { if (st.open[S.id]) closeSection(S); }); } },
+        '-', { head: 'Text size ' + Math.round(uiScale() * 100) + '%' },
+        { icon: 'up', label: 'Larger text', run: function () { stepText(1); } },
+        { icon: 'dot', label: 'Normal text', run: function () { setText(1); } },
+        { icon: 'chev', label: 'Smaller text', run: function () { stepText(-1); } });
+      menu(b, items);
+    }, true);
+    secMenuB.classList.add('sk-secmenu');
+    function setRail(on) {
+      st.rail = on ? true : false; persist();
+      document.body.classList.toggle('sk-norail', !on);
+      railB.classList.toggle('sel', !on);
+      railB.title = on ? 'Hide the sections bar on the left' : 'Show the sections bar on the left';
+      setTimeout(function () { dispatchEvent(new Event('resize')); }, 0);   // the view got wider or narrower
+    }
+    // UI text size: everything the kit draws (top bar, rail, palettes, menus, strip, tabs) scales together; the picture doesn't
+    var TEXT_STEPS = [0.85, 1, 1.15, 1.3, 1.5, 1.75];
+    function uiScale() { return +st.ui || 1; }
+    function setText(v) {
+      st.ui = v; persist();
+      document.documentElement.style.setProperty('--sk-ui', v);
+      if (typeof textVal !== 'undefined' && textVal) textVal.textContent = Math.round(v * 100) + '%';
+      setTimeout(function () { dispatchEvent(new Event('resize')); placeResults && placeResults(); }, 0);
+    }
+    function stepText(d) {
+      var v = uiScale(), i = 0;
+      for (var j = 0; j < TEXT_STEPS.length; j++) if (Math.abs(TEXT_STEPS[j] - v) < Math.abs(TEXT_STEPS[i] - v)) i = j;
+      setText(TEXT_STEPS[Math.max(0, Math.min(TEXT_STEPS.length - 1, i + d))]);
+    }
+    setText(uiScale()); setRail(st.rail !== false);   // the saved text size and sections-bar state
     sep();
     // File group: Open · Presets · Export
     if (A.open) tb('open', 'Open', 'Open a file', function () { A.open(kit); });
@@ -1292,7 +1352,7 @@
     // the top bar scrolls sideways when the window is narrow, which would clip anything hanging below it
     function placeResults() {
       if (!results) return;
-      var r = q.getBoundingClientRect(), w = Math.min(Math.max(r.width, 380), innerWidth - 12);
+      var r = q.getBoundingClientRect(), w = Math.min(Math.max(r.width, 380 * uiScale()), innerWidth - 12);
       results.style.top = (r.bottom + 4) + 'px';
       results.style.left = Math.max(6, Math.min(r.left, innerWidth - w - 6)) + 'px';
       results.style.width = w + 'px';
