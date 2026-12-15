@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.css v0.5.0 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.css v0.5.1 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  * Pairs with snicker-kit.js. Colors are plain hex/rgba so snicker-ui.js themes remap them.
  */
@@ -15,7 +15,8 @@
   --sk-cell-h: 26px;
   --sk-gap: 3px;
   --sk-top-h: 40px;
-  --sk-rail-w: 172px;
+  --sk-ui: 1;               /* UI text size (Text size in the rail); the picture is never scaled */
+  --sk-rail-w: calc(172px * var(--sk-ui));
   --sk-col-w: 152px;
 
   --sk-bg: #0e0f11;
@@ -152,7 +153,7 @@ body.sk {
 
 /* ---------- palettes ---------- */
 .sk-pal {
-  position: absolute; pointer-events: auto; width: calc(var(--cols, 2) * var(--sk-col-w) + 20px);
+  position: absolute; pointer-events: auto; width: calc((var(--cols, 2) * var(--sk-col-w) + 20px) * var(--sk-ui));
   background: var(--sk-glass); border: 1px solid var(--sk-line); border-radius: var(--sk-r2);
   box-shadow: 0 14px 36px var(--sk-shadow); backdrop-filter: blur(8px);
   transition: background .12s, border-color .12s, box-shadow .12s, opacity .12s;
@@ -468,3 +469,25 @@ body.sk.tabbed.sk-tools-off .sk-panel { padding: 0; overflow: hidden; }
 .sk-top::after, body.sk.tabbed .sk-tabbar::after { right: 0; margin-left: -32px; background: linear-gradient(270deg, var(--sk-panel), transparent); }
 .sk-top.sk-more-l::before, .sk-top.sk-more-r::after,
 body.sk.tabbed .sk-tabbar.sk-more-l::before, body.sk.tabbed .sk-tabbar.sk-more-r::after { opacity: 1; }
+
+/* ---------- 0.5.1: UI text size, hiding the sections bar, theme menu in front ---------- */
+/* Text size zooms what the kit draws. Boxes the kit positions (palettes, menus, the Export panel, search results) keep
+   their place; their contents zoom, and their widths scale with --sk-ui. */
+.sk-top, .sk-rail > *, .sk-pal > *, .sk-strip > *, .sk-menu > *, .sk-xp > *, .sk-results > *, .sk-help,
+body.sk.tabbed .sk-tabbar > *, body.sk.tabbed .sk-panel > *, body.sk.tabbed .sk-split { zoom: var(--sk-ui); }
+.sk-xp { width: calc(360px * var(--sk-ui)); }
+.sk-top.sk-top-front { z-index: 100000; }   /* theme menu open: above every palette */
+.sk-railbtn { margin-right: 2px; }
+.sk-railbtn.sel { color: var(--sk-accent); }
+.sk-top .sk-secmenu { display: none; }
+body.sk-norail .sk-top .sk-secmenu { display: inline-flex; }
+body.sk-norail:not(.tabbed) .sk-rail { display: none; }
+body.sk-norail:not(.tabbed) .sk-main { grid-template-columns: 0 minmax(0, 1fr); }
+body.sk-norail:not(.tabbed) .sk-stage { grid-column: 2; }
+body.sk.tabbed .sk-railbtn, body.sk.tabbed .sk-secmenu { display: none !important; }   /* phones have the tab bar */
+.sk-ri.sk-textsize { cursor: default; gap: 4px; }
+.sk-ri.sk-textsize:hover { background: none; }
+.sk-ts-l { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sk-ts-b { flex: none; height: 20px; min-width: 26px; padding: 0 4px; border: 1px solid var(--sk-line); border-radius: 5px; background: var(--sk-raised); color: var(--sk-text); font: inherit; font-size: 11px; cursor: pointer; }
+.sk-ts-b:hover { background: var(--sk-hover); }
+.sk-ts-v { flex: none; min-width: 34px; text-align: center; font-family: var(--sk-mono); font-size: 10.5px; color: var(--sk-dim); cursor: pointer; }
