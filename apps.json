@@ -55,6 +55,6 @@
     {"name": "Chysis", "url": "/Chysis/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Acrylic paint-pour simulator", "becomes": "Paint palette"},
     {"name": "Nephele", "url": "/Nephele/", "category": "flow-image", "accepts": ["image", "flame"], "produces": ["image"], "shelf": true, "description": "IFS-driven fluid painting: painted nebulas and flowing gnarls", "becomes": "Wet paint on the board (a flame becomes its IFS)"},
     {"name": "GridMorphosis", "url": "/GridMorphosis/", "category": "flow-image", "accepts": [], "produces": ["image"], "shelf": true, "description": "Morphing tessellations: tile edges bend into 31 interlocking profiles"},
-    {"name": "pinax", "url": "/pinax/", "category": "flow-image", "accepts": [], "produces": [], "shelf": false, "description": "Paint by numbers from your own pictures: pick every colour yourself"}
+    {"name": "Pinax", "url": "/Pinax/", "category": "flow-image", "accepts": [], "produces": [], "shelf": false, "description": "Paint by numbers from your own pictures: pick every colour yourself"}
   ]
 }
