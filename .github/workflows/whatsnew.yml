@@ -1,0 +1,46 @@
+name: What's new
+
+# Rebuilds whatsnew.json for the "What's new" strip on the index:
+# for every live app in apps.json, its newest commit date plus its README changelog
+# (or merged PR titles / commit messages when it has no changelog). See tools/whatsnew.mjs.
+
+on:
+  schedule:
+    - cron: "41 9 * * *"           # daily, 09:41 UTC
+  push:
+    branches: [main]
+    paths: ["apps.json", "tools/whatsnew.mjs"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: whatsnew
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build whatsnew.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/whatsnew.mjs
+
+      - name: Commit if changed
+        run: |
+          git add whatsnew.json
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update what's new [skip ci]"
+          git pull --rebase --autostash
+          git push

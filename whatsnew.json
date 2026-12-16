@@ -1,0 +1,519 @@
+{
+ "generated": "2026-12-16T15:31:40.610Z",
+ "apps": [
+  {
+   "name": "Databender",
+   "url": "/Databender/",
+   "updated": "2026-12-16T15:14:13Z",
+   "version": "3.3.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Databender#changelog",
+   "changes": [
+    {
+     "version": "3.3.0",
+     "text": "",
+     "items": [
+      "New **Mask** section: brush (paint / erase, size, hardness), select by color (eyedropper), brightness, hue, saturation or edges, combine, feather, invert, and a rubylith overlay. Each step keeps its own mask, recipes and undo include it, and editing a step lets you paint its effect in or out live.",
+      "Effects now blend by soft mask weight; the rectangle selection still works and intersects with the mask.",
+      "Tests: `test/mask_browser_test.py` (real strokes, eyedropper, undo, step editing, recipes, phone touch)."
+     ]
+    },
+    {
+     "version": "3.2.0",
+     "text": "",
+     "items": [
+      "New **Mosh** section. **Datamosh** moved here and gained motion types — Bloom (out of bright areas), Contour (along edges), Radial / spiral, Directional — plus Angle (rotates any of them), Refresh (I-frame blocks reset the smear), Residual (ghost outlines of the source leak back in), a Smooth (non-blocky) motion…",
+      "New **Flow melt**: datamosh per pixel, dragged along a curl-noise, edge, brightness-bloom, vortex or wind field.",
+      "New **Block trails**: blocks stamped along a path like a window dragged across a frozen desktop."
+     ]
+    },
+    {
+     "version": "3.1.1",
+     "text": "",
+     "items": [
+      "Fix: rows of choice buttons (Axis, Fill, Overflow, Style, …) ran past the edge of their card in the palettes, hiding the last options. They now wrap onto a second line when the column is narrow.",
+      "On phones held sideways, effect cards go one per row so labels aren't cut off.",
+      "New `test/overflow_test.py` opens every palette (1440×900, 1280×800) and every phone tab (390×844, 844×390) and fails if any control is cut off."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Phantasma",
+   "url": "/Phantasma/",
+   "updated": "2026-12-16T04:46:30Z",
+   "version": "2.0.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Phantasma#changelog",
+   "changes": [
+    {
+     "version": "2.0.1",
+     "text": "Survives GPU context loss: the renderer and any loaded photo come back when the browser restores the context (common on phones after switching apps).",
+     "items": []
+    },
+    {
+     "version": "2.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the view (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app buttons,…",
+     "items": []
+    },
+    {
+     "version": "1.5.0",
+     "text": "**⇄ Shelf** in the top bar. You can send the view to other snicker02 apps, and load a shelf image as the photo.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "FlowFields3D",
+   "url": "/FlowFields3D/",
+   "updated": "2026-12-16T04:45:00Z",
+   "version": "2.0.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/FlowFields3D#changelog",
+   "changes": [
+    {
+     "version": "2.0.1",
+     "text": "Survives GPU context loss: the renderer rebuilds, re-uploads the ribbons and any image texture, and restarts refinement when the browser restores the context (common on phones after switching apps).",
+     "items": []
+    },
+    {
+     "version": "2.0.0",
+     "text": "Shared desktop controls (snicker-kit); the app's own phone tabs (`src/ui/tabs.js`) are replaced by the kit's. Long labels get full-width fields. Export menu replaces the PNG button and the PNG size fields (the `p` key still uses them).",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Painterly",
+   "url": "/Painterly/",
+   "updated": "2026-12-16T04:44:32Z",
+   "version": "2.0.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Painterly#changelog",
+   "changes": [
+    {
+     "version": "2.0.1",
+     "text": "",
+     "items": [
+      "Survives GPU context loss: programs, buffers and targets are rebuilt, the photo re-uploaded and the painting redrawn when the browser restores the context (common on phones after switching apps). Settings and the stroke seed are kept."
+     ]
+    },
+    {
+     "version": "2.0.0",
+     "text": "",
+     "items": [
+      "Desktop runs on snicker-kit, the shared snicker02 control system loaded from the site root: a section rail on the left, floating palettes that keep the painting visible, compact scrub fields, starred settings, and search.",
+      "Top bar: Theme, Open, Presets, Export, Undo/Redo, Random, Reset, Apply, Shelf, Fullscreen, Help.",
+      "Export picks any width × height or a size preset (shape kept or free), as PNG, JPG or WebP.",
+      "Phones use the kit's docked view with tabs; the app's own phone-tab code is gone."
+     ]
+    },
+    {
+     "version": "1.3.0",
+     "text": "",
+     "items": [
+      "Adds the **⇄ Shelf** header button. You can load photos from the image shelf that all snicker02 apps share, and send paintings to other apps."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Strata",
+   "url": "/Strata/",
+   "updated": "2026-12-16T04:44:19Z",
+   "version": "2.0.2",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Strata#changelog",
+   "changes": [
+    {
+     "version": "2.0.2",
+     "text": "Survives GPU context loss: the program and gradient texture are rebuilt and the texture redrawn when the browser restores the context (common on phones after switching apps).",
+     "items": []
+    },
+    {
+     "version": "2.0.1",
+     "text": "Export panel has width × height and square size presets (512 to 4096, or any size you type).",
+     "items": []
+    },
+    {
+     "version": "2.0.0",
+     "text": "Desktop now uses snicker-kit, the shared snicker02 controls. Floating palettes in place of the fixed side columns, compact drag fields, Undo / Redo for the whole document, Presets and Export in the standard top bar. Old .json saves still load.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Ekphrasis",
+   "url": "/Ekphrasis/",
+   "updated": "2026-12-16T04:43:13Z",
+   "version": "2.0.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Ekphrasis#changelog",
+   "changes": [
+    {
+     "version": "2.0.1",
+     "text": "Survives GPU context loss: the live view's renderer rebuilds its programs and targets and re-uploads the picture when the browser restores the context (common on phones after switching apps).",
+     "items": []
+    },
+    {
+     "version": "2.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the view (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app buttons,…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Pleroma",
+   "url": "/Pleroma/",
+   "updated": "2026-12-16T04:42:58Z",
+   "version": "2.0.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Pleroma#changelog",
+   "changes": [
+    {
+     "version": "2.0.1",
+     "text": "Survives GPU context loss: a fresh renderer gets the meshes, palette atlas and lattice back when the browser restores the context (common on phones after switching apps).",
+     "items": []
+    },
+    {
+     "version": "2.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the view (compact fields, starred settings, search), and a standard top bar (Theme, Open, Export at any width × height as PNG, JPG or WebP,…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Galaktos",
+   "url": "/Galaktos/",
+   "updated": "2026-12-16T04:42:43Z",
+   "version": "3.0.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Galaktos#changelog",
+   "changes": [
+    {
+     "version": "3.0.1",
+     "text": "Survives GPU context loss: the renderer rebuilds itself when the browser hands the context back (common on phones after switching apps), instead of leaving a dead canvas.",
+     "items": []
+    },
+    {
+     "version": "3.0.0",
+     "text": "Shared desktop controls (snicker-kit): a section rail with one floating palette per page on desktop, the kit's docked view and tabs on phones (`ui/layout.js` stands down when the kit loads). ∿ sits inside each field and opens its route row underneath. Top bar: Export (PNG/JPG/WebP at any size, from the current…",
+     "items": []
+    },
+    {
+     "version": "2.4.0",
+     "text": "Iris gradients: pick, roll and save palettes through the shared snicker02 gradient library.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Catoptron3D",
+   "url": "/Catoptron3D/",
+   "updated": "2026-12-16T04:39:35Z",
+   "version": null,
+   "source": "pulls",
+   "history": "https://github.com/snicker02/Catoptron3D/pulls?q=is%3Apr+is%3Amerged",
+   "changes": [
+    {
+     "version": null,
+     "text": "Recover from WebGL context loss (2.0.1)",
+     "items": [],
+     "date": "2026-12-16",
+     "link": "https://github.com/snicker02/Catoptron3D/pull/9"
+    },
+    {
+     "version": null,
+     "text": "Catoptron3D 2.0.0: shared desktop controls (snicker-kit)",
+     "items": [],
+     "date": "2026-12-10",
+     "link": "https://github.com/snicker02/Catoptron3D/pull/8"
+    },
+    {
+     "version": null,
+     "text": "Shared UI themes + timestamped image export names",
+     "items": [],
+     "date": "2026-11-30",
+     "link": "https://github.com/snicker02/Catoptron3D/pull/7"
+    }
+   ]
+  },
+  {
+   "name": "Catoptron",
+   "url": "/Catoptron/",
+   "updated": "2026-12-16T04:39:18Z",
+   "version": "2.0.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Catoptron#changelog",
+   "changes": [
+    {
+     "version": "2.0.1",
+     "text": "Survives GPU context loss: every program, the source texture and the render targets are rebuilt when the browser restores the context (common on phones after switching apps). The fold stack, settings and drawing are kept; feedback, fluid and CA trails start fresh.",
+     "items": []
+    },
+    {
+     "version": "2.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the artwork (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Aperture-Bench",
+   "url": "/Aperture-Bench/",
+   "updated": "2026-12-15T00:38:21Z",
+   "version": "2.1.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Aperture-Bench#changelog",
+   "changes": [
+    {
+     "version": "2.1.1",
+     "text": "Survives GPU context loss: the program and every texture (photo with healed spots, local-adjustment masks, curves, LUT) are rebuilt from what is kept in memory when the browser restores the context (common on phones after switching apps).",
+     "items": []
+    },
+    {
+     "version": "2.1.0",
+     "text": "**Resize & upscale**: enlarging (Export width × height, or the new Batch size option, 1.5-4×) now uses Lanczos resampling with an optional Detail sharpen, so bigger pictures keep crisp edges instead of going soft. A Soft (browser smoothing) method is still there. Shrinking uses the same filter.",
+     "items": []
+    },
+    {
+     "version": "2.0.1",
+     "text": "Export panel has width × height and presets that keep the picture's shape (full resolution, 2×, 50%, 25%, long edge); the render is resized to that size.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "MeltMixPix",
+   "url": "/MeltMixPix/",
+   "updated": "2026-12-14T22:53:37Z",
+   "version": "2.0.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/MeltMixPix#changelog",
+   "changes": [
+    {
+     "version": "2.0.0",
+     "text": "",
+     "items": [
+      "Effects now preview live — no more Apply-and-Undo to see what a slider does.",
+      "Fixed pan & zoom being applied twice after Apply effect; Apply now bakes what you see and resets the view, and Undo brings back the previous pan & zoom.",
+      "Effects are seeded (🎲 Reroll for a new layout) and sized from the image, so the preview matches the saved image.",
+      "Tiles are drawn at the output size instead of being scaled up afterwards, so large saves are sharp."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Entoptica",
+   "url": "/Entoptica/",
+   "updated": "2026-12-14T18:40:34Z",
+   "version": "1.1.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Entoptica#changelog",
+   "changes": [
+    {
+     "version": "1.1.1",
+     "text": "Survives GPU context loss: programs, simulations, render targets and the source image are rebuilt when the browser restores the context (common on phones after switching apps); settings are kept.",
+     "items": []
+    },
+    {
+     "version": "1.1.0",
+     "text": "5 new maps, ported from the retired Moshiscape: **Image warp** (photo colours drive the coordinates) and four strange-attractor remaps (**De Jong**, **Clifford**, **Svensson**, **Bedhead**).",
+     "items": []
+    },
+    {
+     "version": "1.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the artwork (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Recurror",
+   "url": "/Recurror/",
+   "updated": "2026-12-14T05:07:55Z",
+   "version": "3.1.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Recurror#changelog",
+   "changes": [
+    {
+     "version": "3.1.0",
+     "text": "3D, ported from Kosmema 3.8: layers with **Repeats behind**; a **3D view** with full turn, tilt and roll (each all the way round), perspective, zoom, depth fade and sway; **Draw facing the view** (each stroke drawn in 3D on its own sheet square to the screen); **3D brushes** with height (rise, wave, scatter),…",
+     "items": []
+    },
+    {
+     "version": "3.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the artwork (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app…",
+     "items": []
+    },
+    {
+     "version": "2.21.1",
+     "text": "Knot layers and Weave overlap with recursion: each recursion copy is now its own strand (up to 600 drawn copies), instead of every copy sharing one height profile. A shared profile only works for symmetry copies; recursion copies of different sizes crossing at unrelated places made it flip every few pixels, which…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "FlowFieldsPlotter",
+   "url": "/FlowFieldsPlotter/",
+   "updated": "2026-12-10T04:05:39Z",
+   "version": "2.1.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/FlowFieldsPlotter#changelog",
+   "changes": [
+    {
+     "version": "2.1.1",
+     "text": "",
+     "items": [
+      "The top-bar **Export** panel has **Record video: MP4** and **Record video: WebM**. They switch to Living particles if needed and start recording; a **■ Stop & save video** button shows in the top bar while it records."
+     ]
+    },
+    {
+     "version": "2.1.0",
+     "text": "",
+     "items": [
+      "Living particles record MP4 as well as WebM: a **Video format** list (MP4 by default) sits above **Record video**. MP4 is H.264 at a constant 30 fps, encoded with WebCodecs and muxed in the page (no library); browsers without WebCodecs H.264 fall back to MediaRecorder MP4, and WebM still uses MediaRecorder (VP9 / VP8)."
+     ]
+    },
+    {
+     "version": "2.0.1",
+     "text": "",
+     "items": [
+      "Each slider's padlock (kept by Randomize unlocked) sits inside its field instead of on a row of its own (needs snicker-kit 0.4.4)."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Gnarl-Studio",
+   "url": "/Gnarl-Studio/",
+   "updated": "2026-12-10T03:21:21Z",
+   "version": "2.0.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Gnarl-Studio#changelog",
+   "changes": [
+    {
+     "version": "2.0.1",
+     "text": "Fix: in the Colour palette the swatch row was squeezed to one line, so the second row of palettes and the Iris buttons sat under the fields below. (The row's own class matched the swatch rule.)",
+     "items": []
+    },
+    {
+     "version": "2.0.0",
+     "text": "Shared desktop controls (snicker-kit). On desktop the sidebar tabs are now the shared snicker02 kit: a section rail on the left (Shape, Light, Colour, Camera, Render, Presets), each opening as a floating palette over the view, with the ⟲ reset buttons inside the fields and a star on every field for the bottom strip.…",
+     "items": []
+    },
+    {
+     "version": "1.7.0",
+     "text": "",
+     "items": [
+      "**Iris gradients.** Under the palette swatches, **Iris…** opens the shared [Iris](https://snicker02.github.io/Iris/) library and **🎲 Iris** rolls a random gradient. It becomes palette 10, sampled exactly from a 256×1 texture (sRGB, linearised like the image ramp, wrapping with the colour cycle) and kept as its own…"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Eidos",
+   "url": "/Eidos/",
+   "updated": "2026-12-10T01:49:40Z",
+   "version": "2.0.2",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Eidos#changelog",
+   "changes": [
+    {
+     "version": "2.0.2",
+     "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
+     "items": []
+    },
+    {
+     "version": "2.0.1",
+     "text": "Fix: the viewer was black on desktop (Organon 1.7.1: the stage collapsed to 0 px inside the kit's view). The key-hint strip no longer sits under the palettes.",
+     "items": []
+    },
+    {
+     "version": "2.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system (Organon 1.7.0): every panel group is a floating palette beside the viewer, with compact fields, starred settings and search, and a standard top bar (Theme, Open project, Export at any size through the tiled multi-sample renderer, Undo / Redo, Random =…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Kyma",
+   "url": "/Kyma/",
+   "updated": "2026-12-10T01:49:33Z",
+   "version": "3.0.2",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Kyma#changelog",
+   "changes": [
+    {
+     "version": "3.0.2",
+     "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
+     "items": []
+    },
+    {
+     "version": "3.0.1",
+     "text": "Fix: the viewer was black on desktop (Organon 1.7.1: the stage collapsed to 0 px inside the kit's view). The key-hint strip no longer sits under the palettes.",
+     "items": []
+    },
+    {
+     "version": "3.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system (Organon 1.7.0): every panel group is a floating palette beside the viewer, with compact fields, starred settings and search, and a standard top bar (Theme, Open project, Export at any size through the tiled multi-sample renderer, Undo / Redo, Random =…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Inversion",
+   "url": "/Inversion/",
+   "updated": "2026-12-09T23:25:56Z",
+   "version": "3.0.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Inversion#changelog",
+   "changes": [
+    {
+     "version": "3.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the view (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app buttons,…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Scrawlery",
+   "url": "/Scrawlery/",
+   "updated": "2026-12-09T20:53:58Z",
+   "version": "2.0.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Scrawlery#changelog",
+   "changes": [
+    {
+     "version": "2.0.0",
+     "text": "",
+     "items": [
+      "Desktop runs on snicker-kit, the shared snicker02 control system loaded from the site root: a section rail on the left, floating palettes that keep the artwork visible, compact scrub fields, starred settings and search.",
+      "Export picks any width × height or a size preset (shape kept or free), as PNG, JPG or WebP.",
+      "Phones use the kit's docked view with tabs, which replaces the app's own phone tabs.",
+      "Apply, Regenerate and Re-roll sit in the top bar; Confirm changes still waits for Apply or Enter."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Petri",
+   "url": "/Petri/",
+   "updated": "2026-12-09T20:53:48Z",
+   "version": "2.0.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Petri#changelog",
+   "changes": [
+    {
+     "version": "2.0.0",
+     "text": "",
+     "items": [
+      "Desktop runs on snicker-kit, the shared snicker02 control system loaded from the site root: a section rail on the left, floating palettes that keep the artwork visible, compact scrub fields, starred settings and search.",
+      "Export picks any width × height or a size preset (shape kept or free), as PNG, JPG or WebP.",
+      "Phones use the kit's docked view with tabs, which replaces the app's own phone tabs."
+     ]
+    }
+   ]
+  }
+ ]
+}
