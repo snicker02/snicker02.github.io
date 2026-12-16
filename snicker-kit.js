@@ -52,7 +52,7 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.5.2';
+  var VERSION = '0.6.0';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -74,6 +74,7 @@
     shelf: '<path d="M1.8 5.5h12.4M1.8 11.5h12.4M3.2 5.5v8M12.8 5.5v8M5 5.5V2.5h3v3"/>',
     full: '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>',
     help: '<circle cx="8" cy="8" r="6.2"/><path d="M6.2 6.2a1.9 1.9 0 113.1 1.5c-.7.5-1.3.8-1.3 1.8"/><circle cx="8" cy="11.7" r=".6" fill="currentColor"/>',
+    popout: '<path d="M9 2.5h4.5V7"/><path d="M13.5 2.5L7.5 8.5"/><path d="M11.5 9.5v3.2a.8.8 0 0 1-.8.8H3.3a.8.8 0 0 1-.8-.8V5.3a.8.8 0 0 1 .8-.8h3.2"/>',
     pin: '<path d="M5.8 2h4.4l-.6 4 2.6 2.6H3.8L6.4 6z"/><path d="M8 8.6V14"/>',
     close: '<path d="M4 4l8 8M12 4l-8 8"/>',
     star: '<path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/>',
@@ -714,6 +715,7 @@
         S.body.appendChild(makeCell(p));
       });
       S.pal = el('div', 'sk-pal', '<div class="sk-pal-head">' + icon(sd.icon) + '<span class="sk-pal-t">' + esc(sd.title) + '</span>' +
+        '<button class="sk-ib sk-popbtn" type="button" title="Pop out into its own window (move it to another screen)">' + icon('popout') + '</button>' +
         '<button class="sk-ib sk-pin" type="button" title="Pin this palette: it stays open when you open another section">' + icon('pin') + '</button>' +
         '<button class="sk-ib sk-x" type="button" title="Close (Esc)">' + icon('close') + '</button></div><div class="sk-pal-body"></div>');
       S.pal.hidden = true; S.pal.dataset.sec = sd.id;
@@ -768,7 +770,9 @@
     function front(S) { S.pal.style.zIndex = ++zTop; }
     function stageBox() { return { w: stage.clientWidth, h: stage.clientHeight }; }
 
+    function popped(S) { return !!(pops && S && pops[S.id]); }   // pops is set further down; early calls see none
     function fit(S) {
+      if (popped(S)) return;
       var b = stageBox(), cols = S.def.cols || 2;
       S.pal.classList.remove('overflow'); S.palBody.style.maxHeight = '';
       for (; ; cols++) {
@@ -807,9 +811,10 @@
     }
     function openSection(S, additive, slot) {
       if (document.body.classList.contains('tabbed')) { showTab(S.id); return; }
+      if (popped(S)) { try { pops[S.id].win.focus(); } catch (e) {} return; }
       var reuse = slot || null;
       if (!additive) secs.forEach(function (o) {
-        if (o !== S && st.open[o.id] && !st.open[o.id].pin) { if (!reuse) reuse = st.pos[o.id]; closeSection(o, true); }
+        if (o !== S && st.open[o.id] && !st.open[o.id].pin && !popped(o)) { if (!reuse) reuse = st.pos[o.id]; closeSection(o, true); }
       });
       if (!st.open[S.id]) st.open[S.id] = { pin: false, fold: false };
       S.pal.hidden = false; adopted.forEach(function (a) { if (S.body.contains(a.cell)) a.sync(); }); syncRail(); fit(S); front(S);
@@ -817,7 +822,7 @@
       if (!p || overlaps(S, p)) p = autoPos(S);
       place(S, p.x, p.y); persist();
     }
-    function closeSection(S) { delete st.open[S.id]; S.pal.hidden = true; syncRail(); persist(); }
+    function closeSection(S) { if (popped(S)) popIn(S, false, true); delete st.open[S.id]; S.pal.hidden = true; syncRail(); persist(); }
     function toggleSection(S, additive) { if (st.open[S.id] && !document.body.classList.contains('tabbed')) closeSection(S); else openSection(S, additive); }
     kit.openSection = function (id, additive) { if (secById[id]) openSection(secById[id], additive); };
 
@@ -837,6 +842,7 @@
       var head = S.pal.firstChild;
       S.pal.addEventListener('pointerdown', function () { front(S); }, true);
       head.querySelector('.sk-x').addEventListener('click', function () { closeSection(S); });
+      head.querySelector('.sk-popbtn').addEventListener('click', function () { popOut(S); });
       head.querySelector('.sk-pin').addEventListener('click', function () { var o = st.open[S.id]; if (o) { o.pin = !o.pin; syncRail(); persist(); } });
       head.addEventListener('dblclick', function (e) { if (e.target.closest('.sk-ib')) return; var o = st.open[S.id]; if (o) { o.fold = !o.fold; syncRail(); if (!o.fold) fit(S); place(S, S.pal.offsetLeft, S.pal.offsetTop); persist(); } });
       head.addEventListener('pointerdown', function (e) {
@@ -849,6 +855,114 @@
         head.addEventListener('pointermove', mv); head.addEventListener('pointerup', up); head.addEventListener('pointercancel', up);
       });
     }
+
+    /* ---------- pop-out windows (desktop): a section in its own browser window, e.g. on a second screen ---------- */
+    // The section's own elements move into the window and keep working: the app's code still holds them, the kit's
+    // fields drive the original controls, and lookups by id or selector on the main page also search the windows.
+    var pops = {};
+    var popShim = false;
+    function shimLookups() {
+      if (popShim) return; popShim = true;
+      var gid = document.getElementById, qs = document.querySelector, qsa = document.querySelectorAll;
+      function wins() { return Object.keys(pops).map(function (k) { return pops[k].win.document; }); }
+      document.getElementById = function (id) {
+        var r = gid.call(document, id); if (r) return r;
+        var ds = wins(); for (var i = 0; i < ds.length; i++) { r = ds[i].getElementById(id); if (r) return r; }
+        return null;
+      };
+      document.querySelector = function (s) {
+        var r = qs.call(document, s); if (r) return r;
+        var ds = wins(); for (var i = 0; i < ds.length; i++) { r = ds[i].querySelector(s); if (r) return r; }
+        return null;
+      };
+      document.querySelectorAll = function (s) {
+        var ds = wins(), first = qsa.call(document, s); if (!ds.length) return first;
+        var out = Array.prototype.slice.call(first);
+        ds.forEach(function (d) { out = out.concat(Array.prototype.slice.call(d.querySelectorAll(s))); });
+        out.item = function (i) { return out[i] || null; };
+        return out;
+      };
+    }
+    function popStyles(d) {
+      var old = d.getElementById('sk-pop-css'); if (old) old.remove();
+      var css = '', links = [];
+      Array.prototype.forEach.call(document.styleSheets, function (sh) {
+        try { Array.prototype.forEach.call(sh.cssRules, function (r) { css += r.cssText + '\n'; }); }
+        catch (e) { if (sh.href) links.push(sh.href); }
+      });
+      d.head.querySelectorAll('[data-sk-pop]').forEach(function (l) { l.remove(); });
+      var s = d.createElement('style'); s.id = 'sk-pop-css'; s.textContent = css + POPCSS; d.head.appendChild(s);
+      // sheets from another origin can't be read here: fetch their text (falling back to a link), placed before the rest
+      links.forEach(function (h) {
+        var holder = d.createElement('style'); holder.setAttribute('data-sk-pop', ''); d.head.insertBefore(holder, s);
+        fetch(h).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { holder.textContent = t; }, function () {
+          var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; l.setAttribute('data-sk-pop', ''); d.head.insertBefore(l, holder);
+        });
+      });
+      var de = document.documentElement, pe = d.documentElement;
+      pe.className = de.className; pe.setAttribute('style', de.getAttribute('style') || '');
+      Array.prototype.forEach.call(de.attributes, function (a) { if (/^data-/.test(a.name)) pe.setAttribute(a.name, a.value); });
+      d.body.className = document.body.className.replace(/\btabbed\b/, '') + ' sk-popwin';
+    }
+    var POPCSS = 'html,body{margin:0;height:100%;background:var(--sk-bg,#111)}body.sk-popwin{overflow:hidden;display:flex;flex-direction:column}' +
+      '.sk-popwin .sk-pal.sk-popped{position:static;display:flex;flex-direction:column;width:auto!important;max-width:none;height:100%;border-radius:0;border:0;box-shadow:none;animation:none}' +
+      '.sk-popwin .sk-popped>.sk-pal-head{cursor:default}' +
+      '.sk-popwin .sk-popped>.sk-pal-body{flex:1;overflow:auto;max-height:none!important}';
+    function popCols(S, p) {   // as many columns as the window holds
+      var colw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sk-col-w')) || 150;
+      var cols = Math.max(1, Math.min(6, Math.floor((p.win.innerWidth - 24) / (colw * (+st.ui || 1)))));
+      S.body.style.setProperty('--cols', cols); p.shell.style.setProperty('--cols', cols);
+    }
+    function popOut(S) {
+      if (pops[S.id]) { try { pops[S.id].win.focus(); } catch (e) {} return; }
+      var r = S.pal.getBoundingClientRect();
+      var w = Math.round(Math.max(300, r.width + 16)), h = Math.round(Math.min(Math.max(240, r.height + 40), (screen.availHeight || 900) - 80));
+      var x = Math.round((window.screenX || 0) + r.right + 20), y = Math.round((window.screenY || 0) + Math.max(60, r.top));
+      var win = window.open('', 'skpop_' + String(app).replace(/\W+/g, '') + '_' + S.id, 'popup=yes,width=' + w + ',height=' + h + ',left=' + x + ',top=' + y);
+      if (!win) { kit.toast('The browser blocked the window — allow pop-ups for this site, then try again'); return; }
+      var d = win.document;
+      d.open(); d.write('<!doctype html><html><head><meta charset="utf-8"><base href="' + esc(location.href) + '"><title></title></head><body></body></html>'); d.close();
+      d.title = S.def.title + ' — ' + app;
+      shimLookups();
+      var shell = d.createElement('div'); shell.className = 'sk-pal sk-popped';
+      shell.innerHTML = '<div class="sk-pal-head">' + icon(S.def.icon) + '<span class="sk-pal-t">' + esc(S.def.title) + '</span>' +
+        '<button class="sk-ib sk-popback" type="button" title="Put it back in the main window">' + icon('popout') + '</button></div><div class="sk-pal-body"></div>';
+      var body = shell.lastChild;
+      var p = { win: win, shell: shell, body: body };
+      pops[S.id] = p;
+      popStyles(d);
+      d.body.appendChild(shell);
+      body.appendChild(S.body);   // the same elements, now in the new window
+      popCols(S, p);
+      shell.querySelector('.sk-popback').addEventListener('click', function () { popIn(S, false); });
+      win.addEventListener('resize', function () { popCols(S, p); });
+      win.addEventListener('pagehide', function () { if (pops[S.id] === p) popIn(S, true); });
+      // the main window's shortcuts (undo, keys 1–9 …) work from the pop-out too
+      d.addEventListener('keydown', function (e) {
+        if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+        var ev = new KeyboardEvent('keydown', { key: e.key, code: e.code, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey, bubbles: true, cancelable: true });
+        if (!document.dispatchEvent(ev)) e.preventDefault();
+      });
+      if (!st.open[S.id]) st.open[S.id] = { pin: true, fold: false };
+      S.pal.hidden = true; S.rail.classList.add('sk-popped-ri'); syncRail(); persist();
+      adopted.forEach(function (a) { if (S.body.contains(a.cell)) a.sync(); });
+    }
+    // closed: the window is already going; keepClosed: the section closes instead of returning to a palette
+    function popIn(S, closed, keepClosed) {
+      var p = pops[S.id]; if (!p) return;
+      delete pops[S.id];
+      S.body.style.removeProperty('--cols');
+      S.palBody.appendChild(S.body);
+      S.rail.classList.remove('sk-popped-ri');
+      if (!closed) try { p.win.close(); } catch (e) {}
+      if (keepClosed || !st.open[S.id]) { S.pal.hidden = true; syncRail(); return; }
+      openSection(S, true);
+    }
+    kit.popOut = function (id) { if (secById[id]) popOut(secById[id]); };
+    addEventListener('pagehide', function () { Object.keys(pops).forEach(function (k) { try { pops[k].win.close(); } catch (e) {} }); });
+    // theme and text size follow into the windows
+    function popRestyle() { if (!pops) return; Object.keys(pops).forEach(function (k) { popStyles(pops[k].win.document); popCols(secById[k], pops[k]); }); }
+    addEventListener('snicker-theme', function () { setTimeout(popRestyle, 30); });
 
     kit.setSectionHidden = function (id, hide) {
       var S = secById[id]; if (!S) return;
@@ -1039,7 +1153,7 @@
       st.ui = v; persist();
       document.documentElement.style.setProperty('--sk-ui', v);
       if (typeof textVal !== 'undefined' && textVal) textVal.textContent = Math.round(v * 100) + '%';
-      setTimeout(function () { dispatchEvent(new Event('resize')); placeResults && placeResults(); refitSoon(); }, 0);
+      setTimeout(function () { dispatchEvent(new Event('resize')); placeResults && placeResults(); refitSoon(); popRestyle(); }, 0);
     }
     function stepText(d) {
       var v = uiScale(), i = 0;
@@ -1550,11 +1664,12 @@
     function mode() {
       var phone = mq.matches;
       document.body.classList.toggle('tabbed', phone);
-      secs.forEach(function (S) { (phone ? S.psec : S.palBody).appendChild(S.body); });
+      if (phone && pops) Object.keys(pops).forEach(function (id) { popIn(secById[id], false, true); });
+      secs.forEach(function (S) { if (!popped(S)) (phone ? S.psec : S.palBody).appendChild(S.body); });
       if (phone) { closeMenu(); showTab(loadRaw(TABKEY)); requestAnimationFrame(spRestore); }
       else {
         main.style.gridTemplateRows = ''; main.style.gridTemplateColumns = ''; document.body.classList.remove('sk-tools-off'); spCur = null;
-        secs.forEach(function (S) { if (st.open[S.id] && !S.hidden) { S.pal.hidden = false; fit(S); var p = st.pos[S.id] || autoPos(S); place(S, p.x, p.y); } else S.pal.hidden = true; });
+        secs.forEach(function (S) { if (popped(S)) return; if (st.open[S.id] && !S.hidden) { S.pal.hidden = false; fit(S); var p = st.pos[S.id] || autoPos(S); place(S, p.x, p.y); } else S.pal.hidden = true; });
       }
       syncRail();
     }
