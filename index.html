@@ -57,6 +57,9 @@
     .wn-head .sp { flex: 1; }
     .wn-btn { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 6px 11px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
     .wn-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+    .wn-show[hidden] { display: none; }
+    .wn-show { display: inline-flex; align-items: center; gap: 7px; }
+    .wn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
     .wn-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     .wn-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; min-width: 0; }
     .wn-card:hover { border-color: var(--border-strong); }
@@ -375,7 +378,7 @@
       <div class="wn-head">
         <h2>What's new</h2><span class="wn-sub" id="wnSub"></span><span class="sp"></span>
         <button type="button" class="wn-btn" id="wnAllBtn" aria-expanded="false">All recent changes</button>
-        <button type="button" class="wn-btn" id="wnHide" title="Hide until something new comes out">Hide</button>
+        <button type="button" class="wn-btn" id="wnHide" title="Hide until an app is updated again (the What's new button by the sort menu brings it back)">Hide</button>
       </div>
       <div class="wn-cards" id="wnCards"></div>
       <div class="wn-all" id="wnAll" hidden></div>
@@ -387,6 +390,7 @@
         <input id="searchInput" type="search" placeholder="Filter by title, language, or description…" autocomplete="off" />
       </label>
       <div class="control-right">
+        <button type="button" class="sync-btn wn-show" id="wnShow" hidden title="Show the What's new section again">What's new<span class="wn-dot" aria-hidden="true"></span></button>
         <select id="sortSelect" class="select" aria-label="Sort projects">
           <option value="index">snicker02.github.io Order</option>
           <option value="recent">Recently Updated</option>
@@ -878,7 +882,9 @@
       const show = apps.length && (activeCat === "all" || activeCat === "live") && !searchQuery.trim();
       let hiddenUntil = null;
       try { hiddenUntil = localStorage.getItem(WN_KEY); } catch (e) {}
-      if (!show || (hiddenUntil && apps[0].updated <= hiddenUntil)) { box.hidden = true; return; }
+      const userHidden = !!(hiddenUntil && apps.length && apps[0].updated <= hiddenUntil);
+      document.getElementById("wnShow").hidden = !(show && userHidden);
+      if (!show || userHidden) { box.hidden = true; return; }
       box.hidden = false;
       document.getElementById("wnSub").textContent = "updated " + ago(apps[0].updated);
       document.getElementById("wnCards").innerHTML = apps.slice(0, 4).map(a => {
@@ -918,7 +924,12 @@
     document.getElementById("wnHide").addEventListener("click", () => {
       const apps = wnApps();
       if (apps.length) { try { localStorage.setItem(WN_KEY, apps[0].updated); } catch (e) {} }
-      document.getElementById("whatsNew").hidden = true;
+      renderWhatsNew();
+    });
+    document.getElementById("wnShow").addEventListener("click", () => {
+      try { localStorage.removeItem(WN_KEY); } catch (e) {}
+      renderWhatsNew();
+      document.getElementById("whatsNew").scrollIntoView({ block: "nearest", behavior: "smooth" });
     });
 
     /* ── app manifest (apps.json) ─────────────────────────────────────── */
