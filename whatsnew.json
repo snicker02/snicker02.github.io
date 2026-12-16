@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16T15:31:40.610Z",
+ "generated": "2026-12-16T15:46:43.359Z",
  "apps": [
   {
    "name": "Databender",
@@ -39,6 +39,31 @@
    ]
   },
   {
+   "name": "Iris",
+   "url": "/Iris/",
+   "updated": "2026-12-16T05:51:58Z",
+   "version": "2.1.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Iris#changelog",
+   "changes": [
+    {
+     "version": "2.1.0",
+     "text": "New generators: Thin film, Emission & absorption lines, Sky & sunlight, Water depth, Banded / cyclic, Metallic & specular, Noise gradient and Natural materials. The Method menu is grouped; seeded generators get a Re-roll button.",
+     "items": []
+    },
+    {
+     "version": "2.0.3",
+     "text": "From an image: up to **64 colours** (was 16), with faster k-means seeding; tonal map and row/column averages sample finely enough to use them all.",
+     "items": []
+    },
+    {
+     "version": "2.0.2",
+     "text": "Two more open-licence collections: **CARTOColors** (CARTO, CC BY 4.0) and **CoolHue** (Webkul, MIT), 87 gradients.",
+     "items": []
+    }
+   ]
+  },
+  {
    "name": "Phantasma",
    "url": "/Phantasma/",
    "updated": "2026-12-16T04:46:30Z",
@@ -60,6 +85,72 @@
      "version": "1.5.0",
      "text": "**⇄ Shelf** in the top bar. You can send the view to other snicker02 apps, and load a shelf image as the photo.",
      "items": []
+    }
+   ]
+  },
+  {
+   "name": "Hypostyle",
+   "url": "/Hypostyle/",
+   "updated": "2026-12-16T04:46:05Z",
+   "version": "0.3.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Hypostyle#changelog",
+   "changes": [
+    {
+     "version": "0.3.1",
+     "text": "Survives GPU context loss: the 3D preview rebuilds its program and re-uploads every mesh when the browser restores the context (common on phones after switching apps).",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "IFScraft",
+   "url": "/IFScraft/",
+   "updated": "2026-12-16T04:45:41Z",
+   "version": "1.0.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/IFScraft#changelog",
+   "changes": [
+    {
+     "version": "1.0.1",
+     "text": "Survives GPU context loss: the 3D view rebuilds its programs and re-uploads the build when the browser restores the context (common on phones after switching apps).",
+     "items": []
+    },
+    {
+     "version": "1.0.0",
+     "text": "Shared desktop controls (snicker-kit) and a phone layout; Export menu replaces save .png.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Imagecraft",
+   "url": "/Imagecraft/",
+   "updated": "2026-12-16T04:45:29Z",
+   "version": null,
+   "source": "pulls",
+   "history": "https://github.com/snicker02/Imagecraft/pulls?q=is%3Apr+is%3Amerged",
+   "changes": [
+    {
+     "version": null,
+     "text": "Recover from WebGL context loss (2.0.1)",
+     "items": [],
+     "date": "2026-12-16",
+     "link": "https://github.com/snicker02/Imagecraft/pull/6"
+    },
+    {
+     "version": null,
+     "text": "Imagecraft 2.0.0: shared desktop controls (snicker-kit)",
+     "items": [],
+     "date": "2026-12-10",
+     "link": "https://github.com/snicker02/Imagecraft/pull/5"
+    },
+    {
+     "version": null,
+     "text": "Shared UI themes + timestamped image export names",
+     "items": [],
+     "date": "2026-11-30",
+     "link": "https://github.com/snicker02/Imagecraft/pull/4"
     }
    ]
   },
@@ -143,6 +234,77 @@
    ]
   },
   {
+   "name": "Mazecraft",
+   "url": "/Mazecraft/",
+   "updated": "2026-12-16T04:44:08Z",
+   "version": null,
+   "source": "pulls",
+   "history": "https://github.com/snicker02/Mazecraft/pulls?q=is%3Apr+is%3Amerged",
+   "changes": [
+    {
+     "version": null,
+     "text": "Recover from WebGL context loss (1.4.1)",
+     "items": [],
+     "date": "2026-12-16",
+     "link": "https://github.com/snicker02/Mazecraft/pull/5"
+    },
+    {
+     "version": null,
+     "text": "Shared UI themes + timestamped image export names",
+     "items": [],
+     "date": "2026-11-30",
+     "link": "https://github.com/snicker02/Mazecraft/pull/4"
+    },
+    {
+     "version": null,
+     "text": "LICENSE: add author name",
+     "items": [],
+     "date": "2026-11-28",
+     "link": "https://github.com/snicker02/Mazecraft/pull/3"
+    }
+   ]
+  },
+  {
+   "name": "Fieldcraft",
+   "url": "/Fieldcraft/",
+   "updated": "2026-12-16T04:43:55Z",
+   "version": "0.2.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Fieldcraft#changelog",
+   "changes": [
+    {
+     "version": "0.2.1",
+     "text": "Survives GPU context loss: the 3D preview rebuilds and re-uploads the build, and the field sampler rebuilds its programs, when the browser restores the context (common on phones after switching apps).",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Chysis",
+   "url": "/Chysis/",
+   "updated": "2026-12-16T04:43:31Z",
+   "version": "2.0.2",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Chysis#changelog",
+   "changes": [
+    {
+     "version": "2.0.2",
+     "text": "Survives GPU context loss: the painting is copied to memory whenever the page is hidden, and the simulation is rebuilt and the painting put back when the browser restores the context (common on phones after switching apps). Devices that can't read float textures back restart with an empty board.",
+     "items": []
+    },
+    {
+     "version": "2.0.1",
+     "text": "The tool strip and the cup gauge move to the right side of the board, so the palettes (which open on the left) no longer cover them.",
+     "items": []
+    },
+    {
+     "version": "2.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the artwork (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app…",
+     "items": []
+    }
+   ]
+  },
+  {
    "name": "Ekphrasis",
    "url": "/Ekphrasis/",
    "updated": "2026-12-16T04:43:13Z",
@@ -208,6 +370,31 @@
    ]
   },
   {
+   "name": "Polis",
+   "url": "/Polis/",
+   "updated": "2026-12-16T04:40:13Z",
+   "version": "0.83.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Polis#changelog",
+   "changes": [
+    {
+     "version": "0.83.1",
+     "text": "Survives GPU context loss: the 3D preview rebuilds its program and buffers and re-uploads the city when the browser restores the context (common on phones after switching apps).",
+     "items": []
+    },
+    {
+     "version": "0.83.0",
+     "text": "The way back to the find-a-landmark board. At every place on the board, beside where its goto puts you, a post: a button with a sign over it (\"Back to the Find-a-landmark board\"), a lantern on top. Press it and you are back in front of the board, facing it (the button's command block teleports you by its own offset…",
+     "items": []
+    },
+    {
+     "version": "0.82.1",
+     "text": "The monument and the find-a-landmark board one thing (a report: in ten random cities, no board was joined to the monument). 0.82.0 placed the monument first and then looked for room for the board beside it; in most towns there was none, and the board went off on its own. Now, with the board asked for, the monument's…",
+     "items": []
+    }
+   ]
+  },
+  {
    "name": "Catoptron3D",
    "url": "/Catoptron3D/",
    "updated": "2026-12-16T04:39:35Z",
@@ -259,6 +446,56 @@
    ]
   },
   {
+   "name": "Syntaxis",
+   "url": "/Syntaxis/",
+   "updated": "2026-12-16T00:11:56Z",
+   "version": "2.8.6",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Syntaxis#changelog",
+   "changes": [
+    {
+     "version": "2.8.6",
+     "text": "Hopper section sliders (Build as: Maps) work with the mouse wheel and dragging again. Each change rebuilt the whole panel, replacing the field under the pointer after the first step; now the maps update live and the other sections refresh once you pause.",
+     "items": []
+    },
+    {
+     "version": "2.8.5",
+     "text": "**path tracing works again on Windows.** Tested on Brad's RTX 4090 (D3D11): the path tracer's shader is back to exactly the one from v2.7.0 (the last one that worked there), and hoppers reach the path tracer as plain boxes, so its shader has no hopper code at all. The Hopper's By-shape finish still applies. (Since…",
+     "items": []
+    },
+    {
+     "version": "2.8.4",
+     "text": "**no more stale modules after an update.** The engine and UI modules were loaded without a version, so a browser could run a new main.js with an old cached pathtracer.js — v2.8.1 could still run 2.8.0's heavy hopper shader, which froze Windows' D3D shader compiler. An import map now gives every module the version.…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Pinax",
+   "url": "/Pinax/",
+   "updated": "2026-12-15T16:02:59Z",
+   "version": "1.2.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Pinax#changelog",
+   "changes": [
+    {
+     "version": "1.2.0",
+     "text": "A **Guide** button at the top (also on the welcome screen, and the G key) with simple how-to-play steps and a legend of the picture's buttons.",
+     "items": []
+    },
+    {
+     "version": "1.1.0",
+     "text": "Paint styles (watercolour, oil paint, coloured pencil, marker, pointillism, stained glass) with a strength slider and a side-by-side chooser, kept per puzzle and used in exports. Zoom in/out buttons (and + − keys). Swipe to fill: drag across regions to paint them, undone in one step.",
+     "items": []
+    },
+    {
+     "version": "1.0.1",
+     "text": "The colour bar under the picture scrolls with a mouse: the wheel scrolls it sideways, you can drag it, and ‹ › buttons appear at an end with more colours past it (the edges fade too).",
+     "items": []
+    }
+   ]
+  },
+  {
    "name": "Aperture-Bench",
    "url": "/Aperture-Bench/",
    "updated": "2026-12-15T00:38:21Z",
@@ -304,6 +541,31 @@
    ]
   },
   {
+   "name": "Kosmema",
+   "url": "/Kosmema/",
+   "updated": "2026-12-14T19:40:37Z",
+   "version": "3.9.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Kosmema#changelog",
+   "changes": [
+    {
+     "version": "3.9.0",
+     "text": "Spirograph (Auto → Spirograph): hypotrochoid, epitrochoid and rose curves drawn as a stroke with the current brush, with a dashed preview while you tune them. Ported from Wireframe Trail Studio.",
+     "items": []
+    },
+    {
+     "version": "3.8.0",
+     "text": "Much better video. MP4 now uses the browser's H.264 encoder directly (WebCodecs), so the bitrate and frame rate you set are what you get. Record one loop and Record replay render off-screen frame by frame: every frame at exactly the set FPS, at any size (2160p60 included), however long each frame takes to draw, with…",
+     "items": []
+    },
+    {
+     "version": "3.7.0",
+     "text": "Full 3D rotation on all three axes. Turn (Y), Tilt (X) and the new Roll (Z) each go all the way round (−180° to 180°, wrapping), so you can look from behind, from above, upside down. Dragging with the hand tool, right button or Space keeps going past the old ±80° stop; Shift-drag or a two-finger twist rolls. Strokes…",
+     "items": []
+    }
+   ]
+  },
+  {
    "name": "Entoptica",
    "url": "/Entoptica/",
    "updated": "2026-12-14T18:40:34Z",
@@ -329,6 +591,66 @@
    ]
   },
   {
+   "name": "MotionStudio",
+   "url": "/MotionStudio/",
+   "updated": "2026-12-14T18:05:23Z",
+   "version": "1.0.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/MotionStudio#changelog",
+   "changes": [
+    {
+     "version": "1.0.0",
+     "text": "",
+     "items": [
+      "First release on GitHub, ported from the single-file version.",
+      "Snicker-kit UI with a phone layout, touch pinch-zoom and pan, and the shelf.",
+      "Undo/redo covers settings, pins, mask and depth paint.",
+      "The mask and depth maps match the photo's shape instead of a fixed 512 square, and lighting follows the map's resolution."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Greeb",
+   "url": "/Greeb/",
+   "updated": "2026-12-14T16:57:47Z",
+   "version": "2.2.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Greeb#changelog",
+   "changes": [
+    {
+     "version": "2.2.0",
+     "text": "Moved to snicker-kit (rail, palettes, phone tabs, search, Export panel, undo/redo, presets), snicker-ui themes and file names, the shared Shelf and Iris gradients; three.js vendored, Tailwind / Font Awesome / Google Fonts dropped. Confirm-before-apply mode; only changed layers re-render. Fixes: seamless tiling for…",
+     "items": []
+    },
+    {
+     "version": "2.1",
+     "text": "Original single-file version. Created with help from Claude AI. MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "GridMorphosis",
+   "url": "/GridMorphosis/",
+   "updated": "2026-12-14T16:57:40Z",
+   "version": "4.3.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/GridMorphosis#changelog",
+   "changes": [
+    {
+     "version": "4.3.0",
+     "text": "Moved onto snicker-kit and the shared snicker02 standard (themes, export names, shelf, phone layout, analytics). Firebase and Tailwind removed; no external dependencies besides the shared site scripts.",
+     "items": [
+      "Fixed: the castle profile drew a flat line (a float test never matched); cog lost its 4th tooth (float loop).",
+      "Fixed: Symmetry 2 collapsed every tile to a line; the minimum is now 3.",
+      "Fixed: negative Depth folded far tiles back over the center; it now shrinks them toward a rim.",
+      "Fixed: the linear grid left gaps at the edges at high Symmetry; it now covers the whole picture."
+     ]
+    }
+   ]
+  },
+  {
    "name": "Recurror",
    "url": "/Recurror/",
    "updated": "2026-12-14T05:07:55Z",
@@ -349,6 +671,56 @@
     {
      "version": "2.21.1",
      "text": "Knot layers and Weave overlap with recursion: each recursion copy is now its own strand (up to 600 drawn copies), instead of every copy sharing one height profile. A shared profile only works for symmetry copies; recursion copies of different sizes crossing at unrelated places made it flip every few pixels, which…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Fractility-Web",
+   "url": "/Fractility-Web/",
+   "updated": "2026-12-14T02:15:42Z",
+   "version": "2.2.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Fractility-Web#changelog",
+   "changes": [
+    {
+     "version": "2.2.0",
+     "text": "**603 Campfire variations.** Campfire's (web JWildfire) flame variations, ported to WebGL1 and numerically checked against Campfire's CPU versions, join both variation lists under *Campfire (JWildfire)*. Includes a *Find variation* box, Amount / Zoom / Affine / Seed controls, lazy loading of their GLSL, a *Campfire…",
+     "items": []
+    },
+    {
+     "version": "2.1.0",
+     "text": "**Iris gradients.** Effects → *Gradient map (Iris)* recolours the picture through any gradient from the shared Iris library (Iris… / 🎲 Iris), with Amount, Cycles and Offset; presets remember the gradient. Pattern → *Corners from Iris…* fills the four gradient-corner colours from a gradient.",
+     "items": []
+    },
+    {
+     "version": "2.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the view (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app buttons,…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Campfire",
+   "url": "/Campfire/",
+   "updated": "2026-12-12T18:10:44Z",
+   "version": "0.11.2",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Campfire#changelog",
+   "changes": [
+    {
+     "version": "0.11.2",
+     "text": "**Fine edit, as in JWildfire.** A **Fine** toggle on the top bar slows every drag to JWildfire's fine speeds (`EditingPrecision`, `FlamePanel.fineMovement`): moving a triangle or a corner 5% of the pointer's movement, rotating 10%, scaling 20%, panning and zooming the view 10% (drag, wheel, two-finger pan, pinch),…",
+     "items": []
+    },
+    {
+     "version": "0.11.1",
+     "text": "**Fixed: solid flames with a light that casts shadows ran on the CPU** instead of the GPU, with \"Cannot read properties of undefined (reading '0')\" under the picture. 0.10.18 (light globe shadows) lost the distant lights' shadow-map matrices from the GPU set-up, so every such flame fell back. The globes' own shadows…",
+     "items": []
+    },
+    {
+     "version": "0.11.0",
+     "text": "**Shared desktop controls (snicker-kit).** On desktop the two side bars become the shared snicker02 kit: a section rail on the left (Flame, Transforms, Variations, Xaos, Camera, Solid, Coloring, Symmetry, Conformal, Effects, Palette, Render), each opening as a floating palette over the view; fields can be starred to…",
      "items": []
     }
    ]
@@ -477,6 +849,31 @@
    ]
   },
   {
+   "name": "Nephele",
+   "url": "/Nephele/",
+   "updated": "2026-12-09T22:45:22Z",
+   "version": "1.0.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Nephele#changelog",
+   "changes": [
+    {
+     "version": "1.0.1",
+     "text": "The tool strip moves to the right side of the board, so the palettes (which open on the left) no longer cover it.",
+     "items": []
+    },
+    {
+     "version": "1.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the artwork (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app…",
+     "items": []
+    },
+    {
+     "version": "0.7.0",
+     "text": "**open JWildfire / Campfire flames.** A `.flame` (from the file picker, a drop, or Campfire via the shelf) pours with Campfire's own iterator, so every variation works, in the flame's own framing and gradient. Its transforms become editable triangles: moving one, drifting, or changing a weight or colour changes the…",
+     "items": []
+    }
+   ]
+  },
+  {
    "name": "Scrawlery",
    "url": "/Scrawlery/",
    "updated": "2026-12-09T20:53:58Z",
@@ -512,6 +909,75 @@
       "Export picks any width × height or a size preset (shape kept or free), as PNG, JPG or WebP.",
       "Phones use the kit's docked view with tabs, which replaces the app's own phone tabs."
      ]
+    }
+   ]
+  },
+  {
+   "name": "Pyxis",
+   "url": "/Pyxis/",
+   "updated": "2026-11-30T05:19:19Z",
+   "version": "1.2.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Pyxis#changelog",
+   "changes": [
+    {
+     "version": "1.2.0",
+     "text": "",
+     "items": [
+      "Organon 1.2.0 engine: **Iris Library…** and **🎲 Random** under Gradient pick from the shared Iris gradient library. The pick is stored in the scene.",
+      "Organon 1.1.0's Mandelbulber-import fix for rotations at gimbal lock (β = ±90°) comes along with it.",
+      "Existing presets, links and projects render the same."
+     ]
+    },
+    {
+     "version": "1.1.0",
+     "text": "",
+     "items": [
+      "Seven formulas from the Fragmentarium (FragM) examples: Kalibox, MandalayBox / Pseudo-MandalayBox, SurfBox, SphereBox 4D, TetraBox, PetraBox, ABox Inverse Cylinder — checked against the original `.frag` code.",
+      "20 new presets (8 originals, 12 from the FragM files' own presets); 52 in all.",
+      "`core/` is now the Organon git submodule (as in Kyma and Eidos) instead of a copy."
+     ]
+    },
+    {
+     "version": "1.0.0",
+     "text": "",
+     "items": [
+      "First release:",
+      "13 Mandelbox-family formulas, verified against Mandelbulber's C++",
+      "Mandelbulber import",
+      "32 presets"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MeltMixPix-testing",
+   "url": "/MeltMixPix-testing/",
+   "updated": "2026-11-28T05:57:45Z",
+   "version": null,
+   "source": "pulls",
+   "history": "https://github.com/snicker02/MeltMixPix-testing/pulls?q=is%3Apr+is%3Amerged",
+   "changes": [
+    {
+     "version": null,
+     "text": "LICENSE: add author name",
+     "items": [],
+     "date": "2026-11-28",
+     "link": "https://github.com/snicker02/MeltMixPix-testing/pull/3"
+    },
+    {
+     "version": null,
+     "text": "Add MIT license",
+     "items": [],
+     "date": "2026-11-28",
+     "link": "https://github.com/snicker02/MeltMixPix-testing/pull/2"
+    },
+    {
+     "version": null,
+     "text": "Add GoatCounter analytics",
+     "items": [],
+     "date": "2026-11-27",
+     "link": "https://github.com/snicker02/MeltMixPix-testing/pull/1"
     }
    ]
   }
