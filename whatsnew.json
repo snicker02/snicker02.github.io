@@ -1,40 +1,96 @@
 {
- "generated": "2026-12-16T15:46:43.359Z",
+ "generated": "2026-12-17T16:01:11.033Z",
  "apps": [
+  {
+   "name": "Pleroma",
+   "url": "/Pleroma/",
+   "updated": "2026-12-17T07:13:10Z",
+   "version": "2.5.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Pleroma#changelog",
+   "changes": [
+    {
+     "version": "2.5.0",
+     "text": "",
+     "items": [
+      "**SURFACE PATTERN** — pick which of the 32 atlas motifs the periodic surface is printed with. The surface is one structure so it carries one motif, and until now that motif came only from the seed: the only way to change the pattern was to reroll SEED until something good appeared. AUTO keeps the old seed-driven…",
+      "**GYROID CHAMBER** and **DIAMOND LATTICE** presets — the periodic surface with every other tier off. Anything else in the frame reads as debris floating inside the membrane; the references have the surface and what is printed on it, and nothing loose in between. (ORNAMENT SCALE is pinned to its minimum rather than…"
+     ]
+    },
+    {
+     "version": "2.4.2",
+     "text": "",
+     "items": [
+      "Fixed the seam between surface cells. The quad pass needs all four cells around an edge, and the field was only sampled over one period, so the boundary edges could not be closed: every copy was missing its outer shell of faces and neighbours met across a one-quad gap. The field is now sampled one layer wider than…",
+      "**CELL SIZE now changes the cell, not the structure.** The lattice spacing has to equal the cell's own size or copies stop meeting, so with a fixed grid count the whole structure grew and shrank with the cell and the control read as a zoom. The counts are now derived from a fixed world volume — FILL RADIUS across and…",
+      "The surface instance count is capped; sides are trimmed before depth, since depth carries the recession."
+     ]
+    },
+    {
+     "version": "2.4.1",
+     "text": "",
+     "items": [
+      "Fixed: the SHELL and SURFACE sliders did nothing. Both sections fed `buildLattice` but were missing from `STRUCT`, the list of controls whose change rebuilds the instance buffers — so the value changed and nothing ever rebuilt to read it. The settings only took effect via PASTE or Reset, which call `rebuildLattice()`…",
+      "Fixed the same omission for RIBBON WOBBLE and HARMONIC. These are uniforms as well as lattice parameters, so the shader half updated live while the bead placement along the wobble did not — which is why it went unnoticed.",
+      "`tools/structcheck.js` fails the build on any control that feeds `buildLattice` and is not in `STRUCT`. Uniform-only controls must stay out of `STRUCT`; a rebuild for those would only cost time."
+     ]
+    }
+   ]
+  },
   {
    "name": "Databender",
    "url": "/Databender/",
-   "updated": "2026-12-16T15:14:13Z",
-   "version": "3.3.0",
+   "updated": "2026-12-16T23:28:25Z",
+   "version": "3.8.1",
    "source": "changelog",
    "history": "https://github.com/snicker02/Databender#changelog",
    "changes": [
     {
-     "version": "3.3.0",
+     "version": "3.8.1",
      "text": "",
      "items": [
-      "New **Mask** section: brush (paint / erase, size, hardness), select by color (eyedropper), brightness, hue, saturation or edges, combine, feather, invert, and a rubylith overlay. Each step keeps its own mask, recipes and undo include it, and editing a step lets you paint its effect in or out live.",
-      "Effects now blend by soft mask weight; the rectangle selection still works and intersects with the mask.",
-      "Tests: `test/mask_browser_test.py` (real strokes, eyedropper, undo, step editing, recipes, phone touch)."
+      "Fix: after an update, browsers could run the new `main.js` with cached older effect files for up to 10 minutes (GitHub Pages' cache time), so new effects didn't show. Every module import is now versioned (`?v=`), so an update loads all-new files together. Release step: `node tools/set-version.mjs X.Y.Z` sets the…"
      ]
     },
     {
-     "version": "3.2.0",
+     "version": "3.8.0",
      "text": "",
      "items": [
-      "New **Mosh** section. **Datamosh** moved here and gained motion types — Bloom (out of bright areas), Contour (along edges), Radial / spiral, Directional — plus Angle (rotates any of them), Refresh (I-frame blocks reset the smear), Residual (ghost outlines of the source leak back in), a Smooth (non-blocky) motion…",
-      "New **Flow melt**: datamosh per pixel, dragged along a curl-noise, edge, brightness-bloom, vortex or wind field.",
-      "New **Block trails**: blocks stamped along a path like a window dragged across a frozen desktop."
+      "Four new **Mosh** effects: **Chroma mosh** (colour slides off sharp brightness; can take Image B's colour), **Ghost mosh** (B-frame forward/backward ghosts), **Quadtree mosh** (variable block-size partitions, with an optional grid), **Field mosh** (interlaced fields torn apart).",
+      "**Datamosh** gets three camera-style vector modes: Camera zoom, Camera spin, Ripple. Old recipes render exactly as before."
      ]
     },
     {
-     "version": "3.1.1",
+     "version": "3.7.0",
      "text": "",
      "items": [
-      "Fix: rows of choice buttons (Axis, Fill, Overflow, Style, …) ran past the edge of their card in the palettes, hiding the last options. They now wrap onto a second line when the column is narrow.",
-      "On phones held sideways, effect cards go one per row so labels aren't cut off.",
-      "New `test/overflow_test.py` opens every palette (1440×900, 1280×800) and every phone tab (390×844, 844×390) and fails if any control is cut off."
+      "⚄ dice button on every effect: random settings, applied as a step you can keep rerolling (Shift-click: sliders only)."
      ]
+    }
+   ]
+  },
+  {
+   "name": "Campfire",
+   "url": "/Campfire/",
+   "updated": "2026-12-16T23:07:54Z",
+   "version": "0.11.3",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Campfire#changelog",
+   "changes": [
+    {
+     "version": "0.11.3",
+     "text": "The variation search opens as a dropdown under its box when the Variations palette is popped out into its own window (snicker-kit 0.6.0), instead of opening in the main window.",
+     "items": []
+    },
+    {
+     "version": "0.11.2",
+     "text": "**Fine edit, as in JWildfire.** A **Fine** toggle on the top bar slows every drag to JWildfire's fine speeds (`EditingPrecision`, `FlamePanel.fineMovement`): moving a triangle or a corner 5% of the pointer's movement, rotating 10%, scaling 20%, panning and zooming the view 10% (drag, wheel, two-finger pan, pinch),…",
+     "items": []
+    },
+    {
+     "version": "0.11.1",
+     "text": "**Fixed: solid flames with a light that casts shadows ran on the CPU** instead of the GPU, with \"Cannot read properties of undefined (reading '0')\" under the picture. 0.10.18 (light globe shadows) lost the distant lights' shadow-map matrices from the GPU set-up, so every such flame fell back. The globes' own shadows…",
+     "items": []
     }
    ]
   },
@@ -320,26 +376,6 @@
     {
      "version": "2.0.0",
      "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the view (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app buttons,…",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Pleroma",
-   "url": "/Pleroma/",
-   "updated": "2026-12-16T04:42:58Z",
-   "version": "2.0.1",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Pleroma#changelog",
-   "changes": [
-    {
-     "version": "2.0.1",
-     "text": "Survives GPU context loss: a fresh renderer gets the meshes, palette atlas and lattice back when the browser restores the context (common on phones after switching apps).",
-     "items": []
-    },
-    {
-     "version": "2.0.0",
-     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the view (compact fields, starred settings, search), and a standard top bar (Theme, Open, Export at any width × height as PNG, JPG or WebP,…",
      "items": []
     }
    ]
@@ -696,31 +732,6 @@
     {
      "version": "2.0.0",
      "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the view (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app buttons,…",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Campfire",
-   "url": "/Campfire/",
-   "updated": "2026-12-12T18:10:44Z",
-   "version": "0.11.2",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Campfire#changelog",
-   "changes": [
-    {
-     "version": "0.11.2",
-     "text": "**Fine edit, as in JWildfire.** A **Fine** toggle on the top bar slows every drag to JWildfire's fine speeds (`EditingPrecision`, `FlamePanel.fineMovement`): moving a triangle or a corner 5% of the pointer's movement, rotating 10%, scaling 20%, panning and zooming the view 10% (drag, wheel, two-finger pan, pinch),…",
-     "items": []
-    },
-    {
-     "version": "0.11.1",
-     "text": "**Fixed: solid flames with a light that casts shadows ran on the CPU** instead of the GPU, with \"Cannot read properties of undefined (reading '0')\" under the picture. 0.10.18 (light globe shadows) lost the distant lights' shadow-map matrices from the GPU set-up, so every such flame fell back. The globes' own shadows…",
-     "items": []
-    },
-    {
-     "version": "0.11.0",
-     "text": "**Shared desktop controls (snicker-kit).** On desktop the two side bars become the shared snicker02 kit: a section rail on the left (Flame, Transforms, Variations, Xaos, Camera, Solid, Coloring, Symmetry, Conformal, Effects, Palette, Render), each opening as a floating palette over the view; fields can be starred to…",
      "items": []
     }
    ]
