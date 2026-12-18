@@ -1,27 +1,27 @@
 {
- "generated": "2026-12-18T04:36:33.685Z",
+ "generated": "2026-12-18T15:56:18.996Z",
  "apps": [
   {
    "name": "Pipedream",
    "url": "/Pipedream/",
-   "updated": "2026-12-18T04:18:47Z",
-   "version": "2.5.0",
+   "updated": "2026-12-18T05:42:08Z",
+   "version": "2.5.2",
    "source": "changelog",
    "history": "https://github.com/snicker02/Pipedream#changelog",
    "changes": [
     {
+     "version": "2.5.2",
+     "text": "A **Sound on / off** button in the top bar (or press M) mutes everything, and the app remembers your choice next time.",
+     "items": []
+    },
+    {
+     "version": "2.5.1",
+     "text": "Pokeable things are now easy to find: the cursor turns into a hand, the object glows and its name appears. A **Poke objects** switch in Life turns poking off.",
+     "items": []
+    },
+    {
      "version": "2.5.0",
      "text": "**Record video** from the Export panel, as MP4 or WebM with sound, at any size up to 4K. The app now credits Shaun Ford, whose drawing inspired it.",
-     "items": []
-    },
-    {
-     "version": "2.4.0",
-     "text": "The machine comes alive: **glowing pulses** run through the pipes, beetles, ladybirds and wind-up robots crawl along them, and birds perch on the cables. **Poke** anything to make it react, with synthesised **sound**, steam and sparks. New **Night** and **Day sky** lighting, **themes** (kitchen, clock tower,…",
-     "items": []
-    },
-    {
-     "version": "2.3.0",
-     "text": "The machine is much denser: more devices, cables and columns by default, tighter packing, and new **Small parts** that fill the gaps. Pipes now carry **gadgets**: pressure gauges with twitching needles, turning handwheels, bolted junction boxes and dripping taps.",
      "items": []
     }
    ]
