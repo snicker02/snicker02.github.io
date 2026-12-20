@@ -1,6 +1,31 @@
 {
- "generated": "2026-12-20T16:08:17.111Z",
+ "generated": "2026-12-20T19:35:01.910Z",
  "apps": [
+  {
+   "name": "Kolla",
+   "url": "/Kolla/",
+   "updated": "2026-12-20T19:28:35Z",
+   "version": "1.2.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Kolla#changelog",
+   "changes": [
+    {
+     "version": "1.2.0",
+     "text": "Size is now in the Layout section, with Facebook group cover and event cover at the top of the list. Fix: the Facebook group cover export now saves exactly what the view shows instead of laying the collage out again.",
+     "items": []
+    },
+    {
+     "version": "1.1.0",
+     "text": "New **Facebook group cover** export: one click saves the collage laid out at 1640 × 856, with the title kept inside the area phones don't crop, and a phone-safe guide on screen while you edit at that size.",
+     "items": []
+    },
+    {
+     "version": "1.0.0",
+     "text": "First release: a smart collage maker that finds the subject in every photo, skips blurry shots and near-duplicates, picks a hero and offers seven layouts (Smart grid, Rows, Hero, Cells, Scattered prints, Bubbles and Photomosaic), with color harmonizing, looks and a title that places itself.",
+     "items": []
+    }
+   ]
+  },
   {
    "name": "Syntaxis",
    "url": "/Syntaxis/",
