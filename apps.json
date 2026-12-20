@@ -48,6 +48,7 @@
     {"name": "IFScraft", "url": "/IFScraft/", "category": "minecraft", "accepts": [], "produces": [], "shelf": false},
     {"name": "Pyxis", "url": "/Pyxis/", "category": "fractals", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Mandelbox family explorer", "becomes": "Environment"},
     {"name": "Eidos", "url": "/Eidos/", "category": "fractals", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Kaleidoscopic IFS explorer", "becomes": "Environment"},
+    {"name": "Databender3D", "url": "/Databender3D/", "category": "fractals", "accepts": ["image"], "produces": ["image", "video"], "shelf": true, "description": "3D volume glitch engine: an image becomes voxels, databend it, rotate it and glitch it again along the view", "becomes": "Image the voxel volume is built from"},
     {"name": "Galaktos", "url": "/Galaktos/", "category": "flow-image", "accepts": [], "produces": ["image"], "shelf": true, "description": "Audio-reactive feedback visualizer"},
     {"name": "Phantasma", "url": "/Phantasma/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Optical illusion lab", "becomes": "The photo"},
     {"name": "Recurror", "url": "/Recurror/", "category": "flow-image", "accepts": [], "produces": ["image"], "shelf": true, "description": "Symmetry + recursion drawing"},
