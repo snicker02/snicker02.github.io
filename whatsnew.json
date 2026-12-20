@@ -1,6 +1,113 @@
 {
- "generated": "2026-12-19T15:09:35.654Z",
+ "generated": "2026-12-20T15:26:26.828Z",
  "apps": [
+  {
+   "name": "Syntaxis",
+   "url": "/Syntaxis/",
+   "updated": "2026-12-20T05:59:09Z",
+   "version": "2.10.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Syntaxis#changelog",
+   "changes": [
+    {
+     "version": "2.10.0",
+     "text": "**Isometric** — **Seed** now always does something: rings, triangles, fractals and the Hilbert curve get a **Randomness** setting (🎲 New seed turns it on). New patterns: **Impossible triangles** (with a real-looking closing joint), **Scattered hooks**, **3D Hilbert curve** and **Space frame**; nested rings and…",
+     "items": []
+    },
+    {
+     "version": "2.9.0",
+     "text": "**Isometric sculptures** — a new section that builds square-bar lattice sculptures (like welded steel \"impossible\" pieces) in place of the maps: interlocked **hexagon rings**, **symmetric lattice walks** and **fractal lattice curves**, all on the three cube axes, plus an **Isometric view** (orthographic, down the…",
+     "items": []
+    },
+    {
+     "version": "2.8.6",
+     "text": "Hopper section sliders (Build as: Maps) work with the mouse wheel and dragging again. Each change rebuilt the whole panel, replacing the field under the pointer after the first step; now the maps update live and the other sections refresh once you pause.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Campfire",
+   "url": "/Campfire/",
+   "updated": "2026-12-20T04:59:07Z",
+   "version": "0.12.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Campfire#changelog",
+   "changes": [
+    {
+     "version": "0.12.1",
+     "text": "**Recovers from a lost GPU context.** When the browser or driver resets the GPU (a driver timeout, the GPU process restarting, memory pressure, waking from sleep), the GPU render used to stop with \"GPU context lost — switch to CPU or restart\". It now waits for the GPU to come back (the browser's restore signal, or 3…",
+     "items": []
+    },
+    {
+     "version": "0.12.0",
+     "text": "**Five new variations**, written as JWildfire Java so they can go into JWildfire too: **hopf_fibration** (the Hopf fibration: linked circles on nested tori), **tpms** (seven triply periodic minimal surfaces: gyroid, Schwarz P and D, Neovius, Lidinoid, I-WP, Fischer-Koch S), **miura_ori** (the Miura-ori fold, as a…",
+     "items": []
+    },
+    {
+     "version": "0.11.3",
+     "text": "The variation search opens as a dropdown under its box when the Variations palette is popped out into its own window (snicker-kit 0.6.0), instead of opening in the main window.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Kosmema",
+   "url": "/Kosmema/",
+   "updated": "2026-12-20T03:55:22Z",
+   "version": "3.10.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Kosmema#changelog",
+   "changes": [
+    {
+     "version": "3.10.0",
+     "text": "Layer controls and snap views. Each layer now has its own opacity and blend mode (Normal, Glow, Screen, Multiply, Overlay, Difference and the rest), applied to the whole layer including its repeats; in the 3D view opacity applies, blend shows as Normal. New layer buttons: Move layer back / forward (swaps it with its…",
+     "items": []
+    },
+    {
+     "version": "3.9.0",
+     "text": "Spirograph (Auto → Spirograph): hypotrochoid, epitrochoid and rose curves drawn as a stroke with the current brush, with a dashed preview while you tune them. Ported from Wireframe Trail Studio.",
+     "items": []
+    },
+    {
+     "version": "3.8.0",
+     "text": "Much better video. MP4 now uses the browser's H.264 encoder directly (WebCodecs), so the bitrate and frame rate you set are what you get. Record one loop and Record replay render off-screen frame by frame: every frame at exactly the set FPS, at any size (2160p60 included), however long each frame takes to draw, with…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Databender",
+   "url": "/Databender/",
+   "updated": "2026-12-20T03:40:20Z",
+   "version": "3.11.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Databender#changelog",
+   "changes": [
+    {
+     "version": "3.11.0",
+     "text": "",
+     "items": [
+      "New **Screen** group (8 effects): CRT display, CRT convergence, Screen photo (moiré), LCD subpixels, Panel faults, Cracked screen, Backlight, Burn-in. Absorbs the panel-failure ideas from the unreleased Broken LCD Studio.",
+      "Test: effect ids must be unique."
+     ]
+    },
+    {
+     "version": "3.10.0",
+     "text": "",
+     "items": [
+      "Three new groups for the physical side of glitching (11 effects). **Sensor**: Rolling shutter, CCD smear, Sensor noise, Lens aberration. **Analog**: Film damage, Light leak, Photocopy, Riso misprint, Fax. **Feedback**: Video feedback, Droste (frame or seamless Escher spiral)."
+     ]
+    },
+    {
+     "version": "3.9.0",
+     "text": "",
+     "items": [
+      "Five new effects that break the image in new places: **Path scramble** (Displace: glitches along Hilbert / Z-order / spiral / zigzag paths), **Raw misread** (File mangling: wrong pixel format or GPU memory layout), **Spectrum glitch** (Signal: the FFT spectrum, incl. Image B's phase), **Wavelet glitch** (Codec: JPEG…"
+     ]
+    }
+   ]
+  },
   {
    "name": "Pipedream",
    "url": "/Pipedream/",
@@ -22,63 +129,6 @@
     {
      "version": "2.6.0",
      "text": "Fourteen new objects: an octopus, a snail, a flying saucer, a rocket, a merry-go-round, a jack-in-the-box, chattering teeth, a hot-air balloon, a diving helmet, an umbrella, torus knots, spinning rings, crystals and double helixes. Most move, and all of them react when poked. Existing seeds now build different…",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Databender",
-   "url": "/Databender/",
-   "updated": "2026-12-19T05:31:11Z",
-   "version": "3.9.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Databender#changelog",
-   "changes": [
-    {
-     "version": "3.9.0",
-     "text": "",
-     "items": [
-      "Five new effects that break the image in new places: **Path scramble** (Displace: glitches along Hilbert / Z-order / spiral / zigzag paths), **Raw misread** (File mangling: wrong pixel format or GPU memory layout), **Spectrum glitch** (Signal: the FFT spectrum, incl. Image B's phase), **Wavelet glitch** (Codec: JPEG…"
-     ]
-    },
-    {
-     "version": "3.8.1",
-     "text": "",
-     "items": [
-      "Fix: after an update, browsers could run the new `main.js` with cached older effect files for up to 10 minutes (GitHub Pages' cache time), so new effects didn't show. Every module import is now versioned (`?v=`), so an update loads all-new files together. Release step: `node tools/set-version.mjs X.Y.Z` sets the…"
-     ]
-    },
-    {
-     "version": "3.8.0",
-     "text": "",
-     "items": [
-      "Four new **Mosh** effects: **Chroma mosh** (colour slides off sharp brightness; can take Image B's colour), **Ghost mosh** (B-frame forward/backward ghosts), **Quadtree mosh** (variable block-size partitions, with an optional grid), **Field mosh** (interlaced fields torn apart).",
-      "**Datamosh** gets three camera-style vector modes: Camera zoom, Camera spin, Ripple. Old recipes render exactly as before."
-     ]
-    }
-   ]
-  },
-  {
-   "name": "Syntaxis",
-   "url": "/Syntaxis/",
-   "updated": "2026-12-19T05:29:50Z",
-   "version": "2.9.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Syntaxis#changelog",
-   "changes": [
-    {
-     "version": "2.9.0",
-     "text": "**Isometric sculptures** — a new section that builds square-bar lattice sculptures (like welded steel \"impossible\" pieces) in place of the maps: interlocked **hexagon rings**, **symmetric lattice walks** and **fractal lattice curves**, all on the three cube axes, plus an **Isometric view** (orthographic, down the…",
-     "items": []
-    },
-    {
-     "version": "2.8.6",
-     "text": "Hopper section sliders (Build as: Maps) work with the mouse wheel and dragging again. Each change rebuilt the whole panel, replacing the field under the pointer after the first step; now the maps update live and the other sections refresh once you pause.",
-     "items": []
-    },
-    {
-     "version": "2.8.5",
-     "text": "**path tracing works again on Windows.** Tested on Brad's RTX 4090 (D3D11): the path tracer's shader is back to exactly the one from v2.7.0 (the last one that worked there), and hoppers reach the path tracer as plain boxes, so its shader has no hopper code at all. The Hopper's By-shape finish still applies. (Since…",
      "items": []
     }
    ]
@@ -117,31 +167,6 @@
       "**One camera.** Movement used to live in three places that did not agree: POSITION slid the lattice, CHANNEL OFFSET moved only the surface, and PIVOT moved the eye — so a gesture moved whichever system it happened to be wired to, and none of them was \"move towards what I am looking at\". There is now a single…",
       "CHANNEL OFFSET and POSITION remain as sliders but no longer answer to the mouse. They are not navigation: CHANNEL OFFSET picks where in a repeating cell the structure sits, and POSITION is the animation's own phase. Driving them from the mouse was the mistake."
      ]
-    }
-   ]
-  },
-  {
-   "name": "Campfire",
-   "url": "/Campfire/",
-   "updated": "2026-12-16T23:07:54Z",
-   "version": "0.11.3",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Campfire#changelog",
-   "changes": [
-    {
-     "version": "0.11.3",
-     "text": "The variation search opens as a dropdown under its box when the Variations palette is popped out into its own window (snicker-kit 0.6.0), instead of opening in the main window.",
-     "items": []
-    },
-    {
-     "version": "0.11.2",
-     "text": "**Fine edit, as in JWildfire.** A **Fine** toggle on the top bar slows every drag to JWildfire's fine speeds (`EditingPrecision`, `FlamePanel.fineMovement`): moving a triangle or a corner 5% of the pointer's movement, rotating 10%, scaling 20%, panning and zooming the view 10% (drag, wheel, two-finger pan, pinch),…",
-     "items": []
-    },
-    {
-     "version": "0.11.1",
-     "text": "**Fixed: solid flames with a light that casts shadows ran on the CPU** instead of the GPU, with \"Cannot read properties of undefined (reading '0')\" under the picture. 0.10.18 (light globe shadows) lost the distant lights' shadow-map matrices from the GPU set-up, so every such flame fell back. The globes' own shadows…",
-     "items": []
     }
    ]
   },
@@ -599,31 +624,6 @@
       "Effects are seeded (🎲 Reroll for a new layout) and sized from the image, so the preview matches the saved image.",
       "Tiles are drawn at the output size instead of being scaled up afterwards, so large saves are sharp."
      ]
-    }
-   ]
-  },
-  {
-   "name": "Kosmema",
-   "url": "/Kosmema/",
-   "updated": "2026-12-14T19:40:37Z",
-   "version": "3.9.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Kosmema#changelog",
-   "changes": [
-    {
-     "version": "3.9.0",
-     "text": "Spirograph (Auto → Spirograph): hypotrochoid, epitrochoid and rose curves drawn as a stroke with the current brush, with a dashed preview while you tune them. Ported from Wireframe Trail Studio.",
-     "items": []
-    },
-    {
-     "version": "3.8.0",
-     "text": "Much better video. MP4 now uses the browser's H.264 encoder directly (WebCodecs), so the bitrate and frame rate you set are what you get. Record one loop and Record replay render off-screen frame by frame: every frame at exactly the set FPS, at any size (2160p60 included), however long each frame takes to draw, with…",
-     "items": []
-    },
-    {
-     "version": "3.7.0",
-     "text": "Full 3D rotation on all three axes. Turn (Y), Tilt (X) and the new Roll (Z) each go all the way round (−180° to 180°, wrapping), so you can look from behind, from above, upside down. Dragging with the hand tool, right button or Space keeps going past the old ±80° stop; Shift-drag or a two-finger twist rolls. Strokes…",
-     "items": []
     }
    ]
   },
