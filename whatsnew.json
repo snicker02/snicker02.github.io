@@ -1,14 +1,19 @@
 {
- "generated": "2026-12-20T15:26:26.828Z",
+ "generated": "2026-12-20T16:08:17.111Z",
  "apps": [
   {
    "name": "Syntaxis",
    "url": "/Syntaxis/",
-   "updated": "2026-12-20T05:59:09Z",
-   "version": "2.10.0",
+   "updated": "2026-12-20T15:32:16Z",
+   "version": "2.11.0",
    "source": "changelog",
    "history": "https://github.com/snicker02/Syntaxis#changelog",
    "changes": [
+    {
+     "version": "2.11.0",
+     "text": "**Isometric greebles** — Greebles on the bars from the Isometric section, sized from the bar width and kept off the corners. New greeble styles: **Isometric blocks** (cubes, ziggurats, ring walls), **Isometric stairs**, **Isometric cube & hexagon frames**, **Greek key**, **Grille**, **Bricks**, **Riveted plates**,…",
+     "items": []
+    },
     {
      "version": "2.10.0",
      "text": "**Isometric** — **Seed** now always does something: rings, triangles, fractals and the Hilbert curve get a **Randomness** setting (🎲 New seed turns it on). New patterns: **Impossible triangles** (with a real-looking closing joint), **Scattered hooks**, **3D Hilbert curve** and **Space frame**; nested rings and…",
@@ -17,11 +22,6 @@
     {
      "version": "2.9.0",
      "text": "**Isometric sculptures** — a new section that builds square-bar lattice sculptures (like welded steel \"impossible\" pieces) in place of the maps: interlocked **hexagon rings**, **symmetric lattice walks** and **fractal lattice curves**, all on the three cube axes, plus an **Isometric view** (orthographic, down the…",
-     "items": []
-    },
-    {
-     "version": "2.8.6",
-     "text": "Hopper section sliders (Build as: Maps) work with the mouse wheel and dragging again. Each change rebuilt the whole panel, replacing the field under the pointer after the first step; now the maps update live and the other sections refresh once you pause.",
      "items": []
     }
    ]
@@ -129,6 +129,31 @@
     {
      "version": "2.6.0",
      "text": "Fourteen new objects: an octopus, a snail, a flying saucer, a rocket, a merry-go-round, a jack-in-the-box, chattering teeth, a hot-air balloon, a diving helmet, an umbrella, torus knots, spinning rings, crystals and double helixes. Most move, and all of them react when poked. Existing seeds now build different…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Databender3D",
+   "url": "/Databender3D/",
+   "updated": "2026-12-19T03:04:55Z",
+   "version": "1.4.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Databender3D#changelog",
+   "changes": [
+    {
+     "version": "1.4.0",
+     "text": "New **Atmosphere & lens** options: **Fog**, **Depth of field** with an adjustable focus, and **Ambient occlusion** for Voxels, Surface and Shells. They work in every mode, in image exports and in turntable videos.",
+     "items": []
+    },
+    {
+     "version": "1.3.1",
+     "text": "Fix: Surface and Shells no longer show grey specks when Smooth is above 0.",
+     "items": []
+    },
+    {
+     "version": "1.3.0",
+     "text": "**Resolution** now goes up to 256 voxels (was 160) for finer volumes; expect each step up to take longer.",
      "items": []
     }
    ]
