@@ -9,7 +9,7 @@ on:
     - cron: "17 7 * * 1"          # Mondays 07:17 UTC
   push:
     branches: [main]
-    paths: ["apps.json", "tools/previews.mjs"]
+    paths: ["apps.json", "tools/previews.mjs", ".github/workflows/previews.yml"]
   workflow_dispatch:
     inputs:
       apps:
@@ -60,4 +60,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update app previews [skip ci]"
-          git push
+          # other workflows (What's new) push to main while the screenshots run, so rebase onto them first
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash && git push && exit 0
+            echo "Push rejected, retrying ($i)…"; sleep $((i * 5))
+          done
+          exit 1
