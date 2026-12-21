@@ -945,9 +945,10 @@
         (m.hidden || []).forEach(n => HIDDEN.add(n));
         m.apps = (m.apps || []).filter(a => !HIDDEN.has(a.name));
         (m.apps || []).forEach(a => { MANIFEST.set(a.name, a); if (a.category) CATEGORY.set(a.name, a.category); });
-        SHELF_TARGETS = (m.apps || []).filter(a => a.shelf && (a.accepts || []).includes("image"));
-        SHELF_FLAME_TARGETS = (m.apps || []).filter(a => a.shelf && (a.accepts || []).includes("flame"));
         SHELF_APPS = (m.apps || []).filter(a => a.shelf).sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+        // the "Open in" buttons under each shelf item, A–Z like the table
+        SHELF_TARGETS = SHELF_APPS.filter(a => (a.accepts || []).includes("image"));
+        SHELF_FLAME_TARGETS = SHELF_APPS.filter(a => (a.accepts || []).includes("flame"));
         renderShelfApps();
         render();
       } catch (err) { /* offline / file:// — keep embedded categories */ }
