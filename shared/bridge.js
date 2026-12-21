@@ -1,4 +1,4 @@
-/*! snicker02 Shelf v1.1.0 — shared image + flame shelf and app hand-off for snicker02.github.io
+/*! snicker02 Shelf v1.1.1 — shared image + flame shelf and app hand-off for snicker02.github.io
  *
  *  Every app under https://snicker02.github.io/ shares one browser origin, so they can share
  *  one IndexedDB store. This classic script (no dependencies, no build) exposes
@@ -22,7 +22,7 @@
   'use strict';
   if (window.SnickerShelf) return;
 
-  const VERSION = '1.1.0';
+  const VERSION = '1.1.1';
   const FLAME_TYPE = 'application/x-jwildfire-flame';
   const isFlame = r => !!r && (r.kind === 'flame' || r.type === FLAME_TYPE);
   const looksLikeFlame = t => typeof t === 'string' && /<flame[\s>]/i.test(t);
@@ -237,7 +237,8 @@
   }
   async function targets(kind) {
     kind = kind || 'image';
-    return (await apps()).filter(a => a.shelf && (a.accepts || []).indexOf(kind) >= 0);
+    return (await apps()).filter(a => a.shelf && (a.accepts || []).indexOf(kind) >= 0)
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));   // A–Z in the shelf
   }
   async function resolveApp(target) {
     if (target && typeof target === 'object') return target;
