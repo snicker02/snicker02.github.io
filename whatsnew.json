@@ -1,6 +1,71 @@
 {
- "generated": "2026-12-20T19:35:01.910Z",
+ "generated": "2026-12-22T15:54:54.772Z",
  "apps": [
+  {
+   "name": "Pipedream",
+   "url": "/Pipedream/",
+   "updated": "2026-12-22T04:14:02Z",
+   "version": "2.11.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Pipedream#changelog",
+   "changes": [
+    {
+     "version": "2.11.0",
+     "text": "The **Rube Goldberg** machine now travels in every direction: it climbs, plunges, spirals and doubles back over itself, and the camera picks a fresh angle for each step. There are ten new machines (a barber's pole, a giant record player, a juggling octopus, a flying saucer, a pirate ship, a tuba, a domino staircase,…",
+     "items": []
+    },
+    {
+     "version": "2.10.1",
+     "text": "Fix: on long runs, clocks, drums, dishes and other objects no longer flicker or show dark patches, however far the contraption or the endless world goes. The ball also no longer pokes through the side of the teacup as it pours.",
+     "items": []
+    },
+    {
+     "version": "2.10.0",
+     "text": "An **Escher** world: endless stairs, an uphill waterfall, impossible beams, a house with three gravities, fish that swim out of their pattern and a boardwalk with only one side. **Reveal the trick** swings the camera round to show how each impossible picture is done. **Rube Goldberg** gains ten new machines, among…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Elea-mental",
+   "url": "/Elea-mental/",
+   "updated": "2026-12-22T03:32:04Z",
+   "version": "0.3.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Elea-mental#changelog",
+   "changes": [
+    {
+     "version": "0.3.0",
+     "text": "First public release: silk, fur, fire, dirt, water and storm that mix with each other, with seamless loops, sound, and image and video export.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Pinax",
+   "url": "/Pinax/",
+   "updated": "2026-12-22T02:57:11Z",
+   "version": "1.4.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Pinax#changelog",
+   "changes": [
+    {
+     "version": "1.4.0",
+     "text": "**Blend painted shades** in focus areas (default 40%): painted shades melt into their painted neighbours and the lines between them go, so faces look softly shaded instead of stepped; glasses, eyes and other strong edges stay. Focus areas now get 8 colours by default (was 6).",
+     "items": []
+    },
+    {
+     "version": "1.3.0",
+     "text": "**Focus areas**: paint over faces (or anything) to give them smooth, natural shading: their own colours, matched by light and shadow, and extra smoothing. Up to **64 colours** (was 40).",
+     "items": []
+    },
+    {
+     "version": "1.2.0",
+     "text": "A **Guide** button at the top (also on the welcome screen, and the G key) with simple how-to-play steps and a legend of the picture's buttons.",
+     "items": []
+    }
+   ]
+  },
   {
    "name": "Kolla",
    "url": "/Kolla/",
@@ -130,31 +195,6 @@
      "items": [
       "Five new effects that break the image in new places: **Path scramble** (Displace: glitches along Hilbert / Z-order / spiral / zigzag paths), **Raw misread** (File mangling: wrong pixel format or GPU memory layout), **Spectrum glitch** (Signal: the FFT spectrum, incl. Image B's phase), **Wavelet glitch** (Codec: JPEG…"
      ]
-    }
-   ]
-  },
-  {
-   "name": "Pipedream",
-   "url": "/Pipedream/",
-   "updated": "2026-12-19T06:15:42Z",
-   "version": "2.8.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Pipedream#changelog",
-   "changes": [
-    {
-     "version": "2.8.0",
-     "text": "A **Fractal world**: an endless computed fractal around the machine that you can fly into, in three shapes you can morph and recolour, with an **Explore** camera that finds its own way through. The new Fractal theme adds Menger sponges, Sierpinski pyramids, sphereflakes, fractal trees, Hilbert pipes, Koch snowflakes,…",
-     "items": []
-    },
-    {
-     "version": "2.7.0",
-     "text": "**Marble runs**: marbles ride a lift, roll down clear tubes and drop into cups. Three new **themes**: an underwater room with fish and bubbles, a toy box and a space station, with 14 new objects. **Ride** through the machine on a pulse, a creature or a marble. **Chain reactions**: poke one object and the reaction…",
-     "items": []
-    },
-    {
-     "version": "2.6.0",
-     "text": "Fourteen new objects: an octopus, a snail, a flying saucer, a rocket, a merry-go-round, a jack-in-the-box, chattering teeth, a hot-air balloon, a diving helmet, an umbrella, torus knots, spinning rings, crystals and double helixes. Most move, and all of them react when poked. Existing seeds now build different…",
-     "items": []
     }
    ]
   },
@@ -603,31 +643,6 @@
     {
      "version": "2.0.0",
      "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the artwork (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app…",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Pinax",
-   "url": "/Pinax/",
-   "updated": "2026-12-15T16:02:59Z",
-   "version": "1.2.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Pinax#changelog",
-   "changes": [
-    {
-     "version": "1.2.0",
-     "text": "A **Guide** button at the top (also on the welcome screen, and the G key) with simple how-to-play steps and a legend of the picture's buttons.",
-     "items": []
-    },
-    {
-     "version": "1.1.0",
-     "text": "Paint styles (watercolour, oil paint, coloured pencil, marker, pointillism, stained glass) with a strength slider and a side-by-side chooser, kept per puzzle and used in exports. Zoom in/out buttons (and + − keys). Swipe to fill: drag across regions to paint them, undone in one step.",
-     "items": []
-    },
-    {
-     "version": "1.0.1",
-     "text": "The colour bar under the picture scrolls with a mouse: the wheel scrolls it sideways, you can drag it, and ‹ › buttons appear at an end with more colours past it (the edges fade too).",
      "items": []
     }
    ]
