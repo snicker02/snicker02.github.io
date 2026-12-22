@@ -249,7 +249,28 @@
       content: "Drop to open in this app"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       background: rgba(5, 22, 20, 0.72); color: var(--accent); font-weight: 600; font-size: 14px;
     }
-    #shelfView[hidden] { display: none; }
+    #shelfView[hidden], #tutView[hidden], .tut-row[hidden], #tutTab[hidden] { display: none; }
+    .tut-head h2 { font-size: 18px; margin: 6px 0 4px; letter-spacing: -0.01em; }
+    .tut-head p { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+    .tut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 18px; }
+    .tut-row { margin: 0 0 18px; max-width: 640px; }
+    .tut-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+    .tut-card:hover { border-color: var(--border-strong); }
+    .tut-video { position: relative; aspect-ratio: 16 / 9; background: #000; }
+    .tut-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .tut-play { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: #000 center / cover no-repeat; display: flex; align-items: center; justify-content: center; }
+    .tut-play::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45)); }
+    .tut-play .tri { position: relative; width: 68px; height: 48px; border-radius: 12px; background: rgba(20, 20, 20, 0.82); display: flex; align-items: center; justify-content: center; transition: background .15s; }
+    .tut-play .tri::after { content: ""; border-style: solid; border-width: 10px 0 10px 17px; border-color: transparent transparent transparent #fff; margin-left: 4px; }
+    .tut-play:hover .tri, .tut-play:focus-visible .tri { background: #e62117; }
+    .tut-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .tut-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--dim); display: flex; gap: 10px; flex-wrap: wrap; }
+    .tut-meta .app { color: var(--accent); }
+    .tut-title { font-weight: 600; font-size: 15px; margin: 0; }
+    .tut-desc { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .tut-links { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 2px; font-size: 12.5px; }
+    .tut-links a { color: var(--accent); text-decoration: none; }
+    .tut-links a:hover { text-decoration: underline; }
     .shelf-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
     .shelf-info b { font-size: 16px; margin-right: 10px; }
     .shelf-info span { font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
@@ -353,6 +374,7 @@
         <button type="button" data-cat="flow-image">Flow &amp; Image</button>
         <button type="button" data-cat="minecraft">Minecraft</button>
         <button type="button" data-cat="repositories">Repositories</button>
+        <button type="button" data-cat="tutorials" id="tutTab" hidden title="Video tutorials for the apps">▶ Tutorials</button>
         <button type="button" data-cat="shelf" id="shelfTab" title="Shared shelf — images and flames every app can use">⇄ Shelf<span class="pill" id="shelfCount"></span></button>
       </nav>
       <div class="top-actions">
@@ -414,6 +436,7 @@
           <button type="button" class="sync-btn danger" id="shelfClear">Clear all</button>
         </div>
       </div>
+      <div class="tut-row" id="shelfTut" hidden></div>
       <p class="shelf-note">Every app with a <b>⇄ Shelf</b> button reads and writes this same shelf. Save an image in one app, then open it in another. The shelf also carries <b>flames</b> (JWildfire / Campfire <code>.flame</code> files): send one from Campfire and open it in any app that takes flames. You can also drop or paste images and <code>.flame</code> files here, or drop one onto an app's card to open it in that app. Everything is kept in this browser only, not uploaded anywhere.</p>
       <div id="shelfGrid" class="grid shelf-grid"></div>
       <div id="shelfEmpty" class="empty" hidden>The shelf is empty. Add images or <code>.flame</code> files here, or use <b>⇄ Shelf → Save current</b> inside an app.</div>
@@ -427,6 +450,14 @@
           </table>
         </div>
       </div>
+    </section>
+
+    <section id="tutView" hidden>
+      <div class="tut-head">
+        <h2>Tutorials</h2>
+        <p>Short videos showing how the apps work. Click a video to play it here, or open it on YouTube.</p>
+      </div>
+      <div class="tut-grid" id="tutGrid"></div>
     </section>
 
     <footer>
@@ -493,7 +524,8 @@
     const Shelf = window.SnickerShelf || null;
 
     let repos = INITIAL_REPOS.slice();
-    let activeCat = location.hash === "#shelf" && Shelf ? "shelf" : "all";
+    let activeCat = location.hash === "#shelf" && Shelf ? "shelf" : location.hash === "#tutorials" ? "tutorials" : "all";
+    let TUTORIALS = [];
     let searchQuery = "";
     let sortMode = "index";
 
@@ -674,10 +706,17 @@
 
     function render() {
       const onShelf = activeCat === "shelf";
+      const onTut = activeCat === "tutorials";
       if (WHATSNEW) renderWhatsNew();
-      document.querySelector(".controls").style.display = onShelf ? "none" : "";
-      document.getElementById("grid").style.display = onShelf ? "none" : "";
+      document.querySelector(".controls").style.display = onShelf || onTut ? "none" : "";
+      document.getElementById("grid").style.display = onShelf || onTut ? "none" : "";
       document.getElementById("shelfView").hidden = !onShelf;
+      document.getElementById("tutView").hidden = !onTut;
+      if (onTut) {
+        document.getElementById("emptyState").style.display = "none";
+        renderTutorials();
+        return;
+      }
       if (onShelf) {
         document.getElementById("emptyState").style.display = "none";
         renderShelf();
@@ -806,10 +845,68 @@
     function setCat(cat) {
       activeCat = cat;
       document.querySelectorAll("#navTabs button").forEach(b => b.classList.toggle("active", b.getAttribute("data-cat") === cat));
-      try { history.replaceState(null, "", cat === "shelf" ? "#shelf" : location.pathname + location.search); } catch (e) {}
+      try { history.replaceState(null, "", cat === "shelf" || cat === "tutorials" ? "#" + cat : location.pathname + location.search); } catch (e) {}
       render();
     }
-    window.addEventListener("hashchange", () => { if (location.hash === "#shelf" && Shelf && activeCat !== "shelf") setCat("shelf"); });
+    window.addEventListener("hashchange", () => {
+      if (location.hash === "#shelf" && Shelf && activeCat !== "shelf") setCat("shelf");
+      else if (location.hash === "#tutorials" && TUTORIALS.length && activeCat !== "tutorials") setCat("tutorials");
+    });
+
+    /* Tutorials (tutorials.json) */
+    const YT_ID = /^[A-Za-z0-9_-]{6,20}$/;
+    function tutCard(t, onShelfPage) {
+      const id = t.youtube;
+      const watch = "https://www.youtube.com/watch?v=" + id;
+      const app = repos.find(r => r.name.toLowerCase() === String(t.app || "").toLowerCase());
+      const appUrl = app ? getLiveUrl(app) : null;
+      let date = "";
+      if (t.date) { const d = new Date(t.date + "T12:00:00"); if (!isNaN(d)) date = d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
+      let links = '<a href="' + watch + '" target="_blank" rel="noopener">Watch on YouTube ↗</a>';
+      if (String(t.app).toLowerCase() === "shelf") { if (!onShelfPage) links += '<a href="#shelf">Go to the shelf</a>'; }
+      else if (appUrl) links += '<a href="' + esc(appUrl) + '" target="_blank" rel="noopener">Open ' + esc(t.app) + ' ↗</a>';
+      return '<article class="tut-card">' +
+        '<div class="tut-video"><button type="button" class="tut-play" data-yt="' + id + '" aria-label="Play: ' + esc(t.title || "") + '" style="background-image:url(\'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg\')"><span class="tri"></span></button></div>' +
+        '<div class="tut-body">' +
+          '<div class="tut-meta">' + (t.app ? '<span class="app">' + esc(t.app) + '</span>' : "") + (date ? "<span>" + date + "</span>" : "") + "</div>" +
+          '<h3 class="tut-title">' + esc(t.title || "Tutorial") + "</h3>" +
+          (t.description ? '<p class="tut-desc">' + esc(t.description) + "</p>" : "") +
+          '<div class="tut-links">' + links + "</div>" +
+        "</div></article>";
+    }
+    function renderTutorials() {
+      document.getElementById("tutGrid").innerHTML = TUTORIALS.map(tutCard).join("");
+    }
+    function renderShelfTutorial() {
+      const box = document.getElementById("shelfTut");
+      const list = TUTORIALS.filter(t => String(t.app).toLowerCase() === "shelf");
+      box.hidden = !list.length;
+      if (list.length && !box.querySelector("iframe")) box.innerHTML = tutCard(list[0], true);
+    }
+    document.addEventListener("click", e => {
+      const b = e.target.closest && e.target.closest(".tut-play");
+      if (!b) return;
+      const id = b.getAttribute("data-yt");
+      const f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1";
+      f.title = b.getAttribute("aria-label") || "Tutorial video";
+      f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      b.replaceWith(f);
+    });
+    async function loadTutorials() {
+      try {
+        const res = await fetch("tutorials.json", { cache: "no-cache" });
+        if (res.ok) {
+          const data = await res.json();
+          TUTORIALS = (Array.isArray(data) ? data : data.tutorials || []).filter(t => t && YT_ID.test(t.youtube || ""));
+        }
+      } catch (e) { TUTORIALS = []; }
+      document.getElementById("tutTab").hidden = !TUTORIALS.length;
+      renderShelfTutorial();
+      if (activeCat === "tutorials") setCat(TUTORIALS.length ? "tutorials" : "all");
+    }
     document.getElementById("searchInput").addEventListener("input", e => { searchQuery = e.target.value; render(); });
     document.getElementById("sortSelect").addEventListener("change", e => { sortMode = e.target.value; render(); });
 
@@ -1133,6 +1230,7 @@
     loadManifest();
     loadPreviews();
     loadWhatsNew();
+    loadTutorials();
     syncGitHub();
   </script>
 </body>
