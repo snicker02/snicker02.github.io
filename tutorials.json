@@ -1,0 +1,12 @@
+{
+  "_help": "Newest first. youtube = the video id (the part after watch?v=). app = the app name as it appears on the site, or \"Shelf\". title and description are shown on the card.",
+  "tutorials": [
+    {
+      "youtube": "Yag0FzpoLlQ",
+      "title": "How to use the shared shelf",
+      "app": "Shelf",
+      "date": "2026-12-21",
+      "description": "Save an image from one app, open it in another, and send images between apps with the ⇄ Shelf button."
+    }
+  ]
+}
