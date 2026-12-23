@@ -254,6 +254,8 @@
     .tut-head p { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
     .tut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 18px; }
     .tut-row { margin: 0 0 18px; max-width: 640px; }
+    .tut-row.many { max-width: 1000px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+    @media (max-width: 760px) { .tut-row.many { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; } .tut-row.many .tut-card { flex: 0 0 86%; scroll-snap-align: start; } }
     .tut-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
     .tut-card:hover { border-color: var(--border-strong); }
     .tut-video { position: relative; aspect-ratio: 16 / 9; background: #000; }
@@ -859,7 +861,8 @@
       const id = t.youtube;
       const watch = "https://www.youtube.com/watch?v=" + id;
       const app = repos.find(r => r.name.toLowerCase() === String(t.app || "").toLowerCase());
-      const appUrl = app ? getLiveUrl(app) : null;
+      const listed = [...MANIFEST.values()].find(a => a.name.toLowerCase() === String(t.app || "").toLowerCase());
+      const appUrl = app ? getLiveUrl(app) : listed && listed.url ? new URL(listed.url, location.origin).href : null;
       let date = "";
       if (t.date) { const d = new Date(t.date + "T12:00:00"); if (!isNaN(d)) date = d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
       let links = '<a href="' + watch + '" target="_blank" rel="noopener">Watch on YouTube ↗</a>';
@@ -875,13 +878,16 @@
         "</div></article>";
     }
     function renderTutorials() {
-      document.getElementById("tutGrid").innerHTML = TUTORIALS.map(tutCard).join("");
+      document.getElementById("tutGrid").innerHTML = TUTORIALS.map(t => tutCard(t)).join("");
     }
     function renderShelfTutorial() {
       const box = document.getElementById("shelfTut");
-      const list = TUTORIALS.filter(t => String(t.app).toLowerCase() === "shelf");
+      // the shelf's own tutorial first, then any marked "onShelf": true
+      const own = t => String(t.app).toLowerCase() === "shelf";
+      const list = TUTORIALS.filter(own).slice(0, 1).concat(TUTORIALS.filter(t => t.onShelf && !own(t)));
       box.hidden = !list.length;
-      if (list.length && !box.querySelector("iframe")) box.innerHTML = tutCard(list[0], true);
+      box.classList.toggle("many", list.length > 1);
+      if (list.length && !box.querySelector("iframe")) box.innerHTML = list.map(t => tutCard(t, true)).join("");
     }
     document.addEventListener("click", e => {
       const b = e.target.closest && e.target.closest(".tut-play");
@@ -1047,6 +1053,7 @@
         SHELF_TARGETS = SHELF_APPS.filter(a => (a.accepts || []).includes("image"));
         SHELF_FLAME_TARGETS = SHELF_APPS.filter(a => (a.accepts || []).includes("flame"));
         renderShelfApps();
+        renderShelfTutorial();
         render();
       } catch (err) { /* offline / file:// — keep embedded categories */ }
     }
