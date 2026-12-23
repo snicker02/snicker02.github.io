@@ -1,6 +1,14 @@
 {
-  "_help": "Newest first. youtube = the video id (the part after watch?v=). app = the app name as it appears on the site, or \"Shelf\". title and description are shown on the card.",
+  "_help": "Newest first. youtube = the video id (the part after watch?v=). app = the app name as it appears on the site, or \"Shelf\". title and description are shown on the card. onShelf: true also shows the video on the Shelf page, after the shelf's own tutorial.",
   "tutorials": [
+    {
+      "youtube": "kaLHbG4IPb8",
+      "title": "How to use Phenotype",
+      "app": "Phenotype",
+      "date": "2026-12-22",
+      "onShelf": true,
+      "description": "Phenotype reads your photo and turns the colors, light and shapes it finds into sliders you can push into art."
+    },
     {
       "youtube": "Yag0FzpoLlQ",
       "title": "How to use the shared shelf",
