@@ -1,14 +1,19 @@
 {
- "generated": "2026-12-23T01:43:03.968Z",
+ "generated": "2026-12-23T04:05:14.341Z",
  "apps": [
   {
    "name": "Phenotype",
    "url": "/Phenotype/",
-   "updated": "2026-12-23T01:25:37Z",
-   "version": "1.0.0",
+   "updated": "2026-12-23T04:04:22Z",
+   "version": "1.0.1",
    "source": "changelog",
    "history": "https://github.com/snicker02/Phenotype#changelog",
    "changes": [
+    {
+     "version": "1.0.1",
+     "text": "**Simple** now has the theme picker, shelf, fullscreen and help buttons too.",
+     "items": []
+    },
     {
      "version": "1.0.0",
      "text": "First release: your photo decides which controls you get, from its colors and light to its patterns and horizon.",
@@ -19,11 +24,16 @@
   {
    "name": "Pinax",
    "url": "/Pinax/",
-   "updated": "2026-12-22T20:02:08Z",
-   "version": "1.5.0",
+   "updated": "2026-12-23T04:03:40Z",
+   "version": "1.6.0",
    "source": "changelog",
    "history": "https://github.com/snicker02/Pinax#changelog",
    "changes": [
+    {
+     "version": "1.6.0",
+     "text": "**Simple** now has the theme picker, fullscreen and help buttons too, and Pinax joins the shared **shelf**: take a picture from any of the other apps, or put your painting there.",
+     "items": []
+    },
     {
      "version": "1.5.0",
      "text": "Pinax now opens in **Simple**: choose a picture, pick Easy, Medium or Detailed, paint, highlight a color, undo, and save. **My setup** shows only the settings you tick, and **Full** has everything as before. Hold a color in the bar to change it.",
@@ -33,11 +43,43 @@
      "version": "1.4.0",
      "text": "**Blend painted shades** in focus areas (default 40%): painted shades melt into their painted neighbours and the lines between them go, so faces look softly shaded instead of stepped; glasses, eyes and other strong edges stay. Focus areas now get 8 colors by default (was 6).",
      "items": []
-    },
+    }
+   ]
+  },
+  {
+   "name": "Pyxis",
+   "url": "/Pyxis/",
+   "updated": "2026-12-23T03:58:26Z",
+   "version": "1.3.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Pyxis#changelog",
+   "changes": [
     {
      "version": "1.3.0",
-     "text": "**Focus areas**: paint over faces (or anything) to give them smooth, natural shading: their own colors, matched by light and shadow, and extra smoothing. Up to **64 colors** (was 40).",
-     "items": []
+     "text": "",
+     "items": [
+      "Desktop now runs on **snicker-kit**, the shared snicker02 control system, like Kyma and Eidos (Organon 1.7.2). Every panel group becomes a floating palette beside the viewer, with compact fields, starred settings and search. The top bar is the standard one: Theme, Open project, Export at any size, Undo / Redo, Random…",
+      "Phones use the kit's docked view with tabs, with the drag/arrow splitter between view and tools.",
+      "Organon 1.3–1.6 opt-in engine options come along with it; Pyxis doesn't turn them on, so existing presets, links and projects render the same."
+     ]
+    },
+    {
+     "version": "1.2.0",
+     "text": "",
+     "items": [
+      "Organon 1.2.0 engine: **Iris Library…** and **🎲 Random** under Gradient pick from the shared Iris gradient library. The pick is stored in the scene.",
+      "Organon 1.1.0's Mandelbulber-import fix for rotations at gimbal lock (β = ±90°) comes along with it.",
+      "Existing presets, links and projects render the same."
+     ]
+    },
+    {
+     "version": "1.1.0",
+     "text": "",
+     "items": [
+      "Seven formulas from the Fragmentarium (FragM) examples: Kalibox, MandalayBox / Pseudo-MandalayBox, SurfBox, SphereBox 4D, TetraBox, PetraBox, ABox Inverse Cylinder — checked against the original `.frag` code.",
+      "20 new presets (8 originals, 12 from the FragM files' own presets); 52 in all.",
+      "`core/` is now the Organon git submodule (as in Kyma and Eidos) instead of a copy."
+     ]
     }
    ]
   },
@@ -1025,44 +1067,6 @@
       "Desktop runs on snicker-kit, the shared snicker02 control system loaded from the site root: a section rail on the left, floating palettes that keep the artwork visible, compact scrub fields, starred settings and search.",
       "Export picks any width × height or a size preset (shape kept or free), as PNG, JPG or WebP.",
       "Phones use the kit's docked view with tabs, which replaces the app's own phone tabs."
-     ]
-    }
-   ]
-  },
-  {
-   "name": "Pyxis",
-   "url": "/Pyxis/",
-   "updated": "2026-11-30T05:19:19Z",
-   "version": "1.2.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Pyxis#changelog",
-   "changes": [
-    {
-     "version": "1.2.0",
-     "text": "",
-     "items": [
-      "Organon 1.2.0 engine: **Iris Library…** and **🎲 Random** under Gradient pick from the shared Iris gradient library. The pick is stored in the scene.",
-      "Organon 1.1.0's Mandelbulber-import fix for rotations at gimbal lock (β = ±90°) comes along with it.",
-      "Existing presets, links and projects render the same."
-     ]
-    },
-    {
-     "version": "1.1.0",
-     "text": "",
-     "items": [
-      "Seven formulas from the Fragmentarium (FragM) examples: Kalibox, MandalayBox / Pseudo-MandalayBox, SurfBox, SphereBox 4D, TetraBox, PetraBox, ABox Inverse Cylinder — checked against the original `.frag` code.",
-      "20 new presets (8 originals, 12 from the FragM files' own presets); 52 in all.",
-      "`core/` is now the Organon git submodule (as in Kyma and Eidos) instead of a copy."
-     ]
-    },
-    {
-     "version": "1.0.0",
-     "text": "",
-     "items": [
-      "First release:",
-      "13 Mandelbox-family formulas, verified against Mandelbulber's C++",
-      "Mandelbulber import",
-      "32 presets"
      ]
     }
    ]
