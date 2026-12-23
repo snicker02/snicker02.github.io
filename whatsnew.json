@@ -1,6 +1,239 @@
 {
- "generated": "2026-12-23T04:05:14.341Z",
+ "generated": "2026-12-23T16:51:01.081Z",
  "apps": [
+  {
+   "name": "Databender3D",
+   "url": "/Databender3D/",
+   "updated": "2026-12-23T16:49:30Z",
+   "version": "1.5.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Databender3D#changelog",
+   "changes": [
+    {
+     "version": "1.5.0",
+     "text": "**Simple, My setup and Full**: a plain view with a handful of buttons, one you put together yourself, and everything. New: 26 ready-made **Looks** shown as pictures of your own photo, **More like this**, **Evolve**, **Surprise me**, **Spin** and a new built-in picture.",
+     "items": []
+    },
+    {
+     "version": "1.4.0",
+     "text": "New **Atmosphere & lens** options: **Fog**, **Depth of field** with an adjustable focus, and **Ambient occlusion** for Voxels, Surface and Shells. They work in every mode, in image exports and in turntable videos.",
+     "items": []
+    },
+    {
+     "version": "1.3.1",
+     "text": "Fix: Surface and Shells no longer show grey specks when Smooth is above 0.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Databender",
+   "url": "/Databender/",
+   "updated": "2026-12-23T16:49:20Z",
+   "version": "3.12.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Databender#changelog",
+   "changes": [
+    {
+     "version": "3.12.0",
+     "text": "**Simple, My setup and Full**: a plain view with a handful of buttons, one you put together yourself, and everything. New: 37 ready-made **Looks** shown as pictures of your own photo, **More like this**, **Evolve**, **Surprise me** and a built-in sample picture.",
+     "items": []
+    },
+    {
+     "version": "3.11.0",
+     "text": "",
+     "items": [
+      "New **Screen** group (8 effects): CRT display, CRT convergence, Screen photo (moiré), LCD subpixels, Panel faults, Cracked screen, Backlight, Burn-in. Absorbs the panel-failure ideas from the unreleased Broken LCD Studio.",
+      "Test: effect ids must be unique."
+     ]
+    },
+    {
+     "version": "3.10.0",
+     "text": "",
+     "items": [
+      "Three new groups for the physical side of glitching (11 effects). **Sensor**: Rolling shutter, CCD smear, Sensor noise, Lens aberration. **Analog**: Film damage, Light leak, Photocopy, Riso misprint, Fax. **Feedback**: Video feedback, Droste (frame or seamless Escher spiral)."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Entoptica",
+   "url": "/Entoptica/",
+   "updated": "2026-12-23T16:10:17Z",
+   "version": "1.2.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Entoptica#changelog",
+   "changes": [
+    {
+     "version": "1.2.0",
+     "text": "Simple, My setup and Full: it now opens with five buttons under the picture instead of sixteen panels, and looks are picked by their pictures, drawn from your own photo. 11 new photo looks, a live mutation grid, and a flashing-lights warning.",
+     "items": []
+    },
+    {
+     "version": "1.1.1",
+     "text": "Survives GPU context loss: programs, simulations, render targets and the source image are rebuilt when the browser restores the context (common on phones after switching apps); settings are kept.",
+     "items": []
+    },
+    {
+     "version": "1.1.0",
+     "text": "5 new maps, ported from the retired Moshiscape: **Image warp** (photo colours drive the coordinates) and four strange-attractor remaps (**De Jong**, **Clifford**, **Svensson**, **Bedhead**).",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Campfire",
+   "url": "/Campfire/",
+   "updated": "2026-12-23T16:09:51Z",
+   "version": "0.13.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Campfire#changelog",
+   "changes": [
+    {
+     "version": "0.13.1",
+     "text": "The default Quality for the final render is now 500 (was 100, JWildfire's default), for new and random flames and for loaded flames that don't set a quality. Flames that set their own quality keep it.",
+     "items": []
+    },
+    {
+     "version": "0.13.0",
+     "text": "Simple, My setup and Full: Campfire now opens with six buttons under the picture instead of every panel, My setup shows just what you tick, and Full is Campfire as it was. New **mutation grid**, a flame gallery with pictures of the examples and scripts, and a one-press Save in Simple. Turn on **Triangles** in Simple…",
+     "items": []
+    },
+    {
+     "version": "0.12.1",
+     "text": "**Recovers from a lost GPU context.** When the browser or driver resets the GPU (a driver timeout, the GPU process restarting, memory pressure, waking from sleep), the GPU render used to stop with \"GPU context lost — switch to CPU or restart\". It now waits for the GPU to come back (the browser's restore signal, or 3…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Galaktos",
+   "url": "/Galaktos/",
+   "updated": "2026-12-23T15:46:21Z",
+   "version": "3.1.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Galaktos#changelog",
+   "changes": [
+    {
+     "version": "3.1.0",
+     "text": "Simple, My setup and Full: it now opens with six buttons under the picture instead of every setting, and presets are picked by their pictures. New live mutation grid, undo and redo, and a Pause button. On phones the flashing-lights warning no longer covers a third of the screen.",
+     "items": []
+    },
+    {
+     "version": "3.0.1",
+     "text": "Survives GPU context loss: the renderer rebuilds itself when the browser hands the context back (common on phones after switching apps), instead of leaving a dead canvas.",
+     "items": []
+    },
+    {
+     "version": "3.0.0",
+     "text": "Shared desktop controls (snicker-kit): a section rail with one floating palette per page on desktop, the kit's docked view and tabs on phones (`ui/layout.js` stands down when the kit loads). ∿ sits inside each field and opens its route row underneath. Top bar: Export (PNG/JPG/WebP at any size, from the current…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Elea-mental",
+   "url": "/Elea-mental/",
+   "updated": "2026-12-23T15:27:10Z",
+   "version": "0.4.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Elea-mental#changelog",
+   "changes": [
+    {
+     "version": "0.4.0",
+     "text": "Simple, My setup and Full: it now opens with just the six elements, a picture gallery of scenes, More like this, Evolve and Surprise me. Everything else is one press away in Full. New mutation grid, and a Lightning button that keeps flashes off.",
+     "items": []
+    },
+    {
+     "version": "0.3.0",
+     "text": "First public release: silk, fur, fire, dirt, water and storm that mix with each other, with seamless loops, sound, and image and video export.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Pyxis",
+   "url": "/Pyxis/",
+   "updated": "2026-12-23T05:03:47Z",
+   "version": "1.4.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Pyxis#changelog",
+   "changes": [
+    {
+     "version": "1.4.0",
+     "text": "Pyxis now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
+     "items": []
+    },
+    {
+     "version": "1.3.0",
+     "text": "",
+     "items": [
+      "Desktop now runs on **snicker-kit**, the shared snicker02 control system, like Kyma and Eidos (Organon 1.7.2). Every panel group becomes a floating palette beside the viewer, with compact fields, starred settings and search. The top bar is the standard one: Theme, Open project, Export at any size, Undo / Redo, Random…",
+      "Phones use the kit's docked view with tabs, with the drag/arrow splitter between view and tools.",
+      "Organon 1.3–1.6 opt-in engine options come along with it; Pyxis doesn't turn them on, so existing presets, links and projects render the same."
+     ]
+    },
+    {
+     "version": "1.2.0",
+     "text": "",
+     "items": [
+      "Organon 1.2.0 engine: **Iris Library…** and **🎲 Random** under Gradient pick from the shared Iris gradient library. The pick is stored in the scene.",
+      "Organon 1.1.0's Mandelbulber-import fix for rotations at gimbal lock (β = ±90°) comes along with it.",
+      "Existing presets, links and projects render the same."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Eidos",
+   "url": "/Eidos/",
+   "updated": "2026-12-23T05:03:36Z",
+   "version": "2.1.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Eidos#changelog",
+   "changes": [
+    {
+     "version": "2.1.0",
+     "text": "Eidos now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
+     "items": []
+    },
+    {
+     "version": "2.0.2",
+     "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
+     "items": []
+    },
+    {
+     "version": "2.0.1",
+     "text": "Fix: the viewer was black on desktop (Organon 1.7.1: the stage collapsed to 0 px inside the kit's view). The key-hint strip no longer sits under the palettes.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Kyma",
+   "url": "/Kyma/",
+   "updated": "2026-12-23T05:03:29Z",
+   "version": "3.1.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Kyma#changelog",
+   "changes": [
+    {
+     "version": "3.1.0",
+     "text": "Kyma now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
+     "items": []
+    },
+    {
+     "version": "3.0.2",
+     "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
+     "items": []
+    },
+    {
+     "version": "3.0.1",
+     "text": "Fix: the viewer was black on desktop (Organon 1.7.1: the stage collapsed to 0 px inside the kit's view). The key-hint strip no longer sits under the palettes.",
+     "items": []
+    }
+   ]
+  },
   {
    "name": "Phenotype",
    "url": "/Phenotype/",
@@ -47,43 +280,6 @@
    ]
   },
   {
-   "name": "Pyxis",
-   "url": "/Pyxis/",
-   "updated": "2026-12-23T03:58:26Z",
-   "version": "1.3.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Pyxis#changelog",
-   "changes": [
-    {
-     "version": "1.3.0",
-     "text": "",
-     "items": [
-      "Desktop now runs on **snicker-kit**, the shared snicker02 control system, like Kyma and Eidos (Organon 1.7.2). Every panel group becomes a floating palette beside the viewer, with compact fields, starred settings and search. The top bar is the standard one: Theme, Open project, Export at any size, Undo / Redo, Random…",
-      "Phones use the kit's docked view with tabs, with the drag/arrow splitter between view and tools.",
-      "Organon 1.3–1.6 opt-in engine options come along with it; Pyxis doesn't turn them on, so existing presets, links and projects render the same."
-     ]
-    },
-    {
-     "version": "1.2.0",
-     "text": "",
-     "items": [
-      "Organon 1.2.0 engine: **Iris Library…** and **🎲 Random** under Gradient pick from the shared Iris gradient library. The pick is stored in the scene.",
-      "Organon 1.1.0's Mandelbulber-import fix for rotations at gimbal lock (β = ±90°) comes along with it.",
-      "Existing presets, links and projects render the same."
-     ]
-    },
-    {
-     "version": "1.1.0",
-     "text": "",
-     "items": [
-      "Seven formulas from the Fragmentarium (FragM) examples: Kalibox, MandalayBox / Pseudo-MandalayBox, SurfBox, SphereBox 4D, TetraBox, PetraBox, ABox Inverse Cylinder — checked against the original `.frag` code.",
-      "20 new presets (8 originals, 12 from the FragM files' own presets); 52 in all.",
-      "`core/` is now the Organon git submodule (as in Kyma and Eidos) instead of a copy."
-     ]
-    }
-   ]
-  },
-  {
    "name": "Pipedream",
    "url": "/Pipedream/",
    "updated": "2026-12-22T04:14:02Z",
@@ -104,21 +300,6 @@
     {
      "version": "2.10.0",
      "text": "An **Escher** world: endless stairs, an uphill waterfall, impossible beams, a house with three gravities, fish that swim out of their pattern and a boardwalk with only one side. **Reveal the trick** swings the camera round to show how each impossible picture is done. **Rube Goldberg** gains ten new machines, among…",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Elea-mental",
-   "url": "/Elea-mental/",
-   "updated": "2026-12-22T03:32:04Z",
-   "version": "0.3.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Elea-mental#changelog",
-   "changes": [
-    {
-     "version": "0.3.0",
-     "text": "First public release: silk, fur, fire, dirt, water and storm that mix with each other, with seamless loops, sound, and image and video export.",
      "items": []
     }
    ]
@@ -174,31 +355,6 @@
    ]
   },
   {
-   "name": "Campfire",
-   "url": "/Campfire/",
-   "updated": "2026-12-20T04:59:07Z",
-   "version": "0.12.1",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Campfire#changelog",
-   "changes": [
-    {
-     "version": "0.12.1",
-     "text": "**Recovers from a lost GPU context.** When the browser or driver resets the GPU (a driver timeout, the GPU process restarting, memory pressure, waking from sleep), the GPU render used to stop with \"GPU context lost — switch to CPU or restart\". It now waits for the GPU to come back (the browser's restore signal, or 3…",
-     "items": []
-    },
-    {
-     "version": "0.12.0",
-     "text": "**Five new variations**, written as JWildfire Java so they can go into JWildfire too: **hopf_fibration** (the Hopf fibration: linked circles on nested tori), **tpms** (seven triply periodic minimal surfaces: gyroid, Schwarz P and D, Neovius, Lidinoid, I-WP, Fischer-Koch S), **miura_ori** (the Miura-ori fold, as a…",
-     "items": []
-    },
-    {
-     "version": "0.11.3",
-     "text": "The variation search opens as a dropdown under its box when the Variations palette is popped out into its own window (snicker-kit 0.6.0), instead of opening in the main window.",
-     "items": []
-    }
-   ]
-  },
-  {
    "name": "Kosmema",
    "url": "/Kosmema/",
    "updated": "2026-12-20T03:55:22Z",
@@ -219,63 +375,6 @@
     {
      "version": "3.8.0",
      "text": "Much better video. MP4 now uses the browser's H.264 encoder directly (WebCodecs), so the bitrate and frame rate you set are what you get. Record one loop and Record replay render off-screen frame by frame: every frame at exactly the set FPS, at any size (2160p60 included), however long each frame takes to draw, with…",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Databender",
-   "url": "/Databender/",
-   "updated": "2026-12-20T03:40:20Z",
-   "version": "3.11.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Databender#changelog",
-   "changes": [
-    {
-     "version": "3.11.0",
-     "text": "",
-     "items": [
-      "New **Screen** group (8 effects): CRT display, CRT convergence, Screen photo (moiré), LCD subpixels, Panel faults, Cracked screen, Backlight, Burn-in. Absorbs the panel-failure ideas from the unreleased Broken LCD Studio.",
-      "Test: effect ids must be unique."
-     ]
-    },
-    {
-     "version": "3.10.0",
-     "text": "",
-     "items": [
-      "Three new groups for the physical side of glitching (11 effects). **Sensor**: Rolling shutter, CCD smear, Sensor noise, Lens aberration. **Analog**: Film damage, Light leak, Photocopy, Riso misprint, Fax. **Feedback**: Video feedback, Droste (frame or seamless Escher spiral)."
-     ]
-    },
-    {
-     "version": "3.9.0",
-     "text": "",
-     "items": [
-      "Five new effects that break the image in new places: **Path scramble** (Displace: glitches along Hilbert / Z-order / spiral / zigzag paths), **Raw misread** (File mangling: wrong pixel format or GPU memory layout), **Spectrum glitch** (Signal: the FFT spectrum, incl. Image B's phase), **Wavelet glitch** (Codec: JPEG…"
-     ]
-    }
-   ]
-  },
-  {
-   "name": "Databender3D",
-   "url": "/Databender3D/",
-   "updated": "2026-12-19T03:04:55Z",
-   "version": "1.4.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Databender3D#changelog",
-   "changes": [
-    {
-     "version": "1.4.0",
-     "text": "New **Atmosphere & lens** options: **Fog**, **Depth of field** with an adjustable focus, and **Ambient occlusion** for Voxels, Surface and Shells. They work in every mode, in image exports and in turntable videos.",
-     "items": []
-    },
-    {
-     "version": "1.3.1",
-     "text": "Fix: Surface and Shells no longer show grey specks when Smooth is above 0.",
-     "items": []
-    },
-    {
-     "version": "1.3.0",
-     "text": "**Resolution** now goes up to 256 voxels (was 160) for finer volumes; expect each step up to take longer.",
      "items": []
     }
    ]
@@ -604,31 +703,6 @@
    ]
   },
   {
-   "name": "Galaktos",
-   "url": "/Galaktos/",
-   "updated": "2026-12-16T04:42:43Z",
-   "version": "3.0.1",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Galaktos#changelog",
-   "changes": [
-    {
-     "version": "3.0.1",
-     "text": "Survives GPU context loss: the renderer rebuilds itself when the browser hands the context back (common on phones after switching apps), instead of leaving a dead canvas.",
-     "items": []
-    },
-    {
-     "version": "3.0.0",
-     "text": "Shared desktop controls (snicker-kit): a section rail with one floating palette per page on desktop, the kit's docked view and tabs on phones (`ui/layout.js` stands down when the kit loads). ∿ sits inside each field and opens its route row underneath. Top bar: Export (PNG/JPG/WebP at any size, from the current…",
-     "items": []
-    },
-    {
-     "version": "2.4.0",
-     "text": "Iris gradients: pick, roll and save palettes through the shared snicker02 gradient library.",
-     "items": []
-    }
-   ]
-  },
-  {
    "name": "Polis",
    "url": "/Polis/",
    "updated": "2026-12-16T04:40:13Z",
@@ -746,31 +820,6 @@
       "Effects are seeded (🎲 Reroll for a new layout) and sized from the image, so the preview matches the saved image.",
       "Tiles are drawn at the output size instead of being scaled up afterwards, so large saves are sharp."
      ]
-    }
-   ]
-  },
-  {
-   "name": "Entoptica",
-   "url": "/Entoptica/",
-   "updated": "2026-12-14T18:40:34Z",
-   "version": "1.1.1",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Entoptica#changelog",
-   "changes": [
-    {
-     "version": "1.1.1",
-     "text": "Survives GPU context loss: programs, simulations, render targets and the source image are rebuilt when the browser restores the context (common on phones after switching apps); settings are kept.",
-     "items": []
-    },
-    {
-     "version": "1.1.0",
-     "text": "5 new maps, ported from the retired Moshiscape: **Image warp** (photo colours drive the coordinates) and four strange-attractor remaps (**De Jong**, **Clifford**, **Svensson**, **Bedhead**).",
-     "items": []
-    },
-    {
-     "version": "1.0.0",
-     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the artwork (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app…",
-     "items": []
     }
    ]
   },
@@ -939,56 +988,6 @@
      "items": [
       "**Iris gradients.** Under the palette swatches, **Iris…** opens the shared [Iris](https://snicker02.github.io/Iris/) library and **🎲 Iris** rolls a random gradient. It becomes palette 10, sampled exactly from a 256×1 texture (sRGB, linearised like the image ramp, wrapping with the colour cycle) and kept as its own…"
      ]
-    }
-   ]
-  },
-  {
-   "name": "Eidos",
-   "url": "/Eidos/",
-   "updated": "2026-12-10T01:49:40Z",
-   "version": "2.0.2",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Eidos#changelog",
-   "changes": [
-    {
-     "version": "2.0.2",
-     "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
-     "items": []
-    },
-    {
-     "version": "2.0.1",
-     "text": "Fix: the viewer was black on desktop (Organon 1.7.1: the stage collapsed to 0 px inside the kit's view). The key-hint strip no longer sits under the palettes.",
-     "items": []
-    },
-    {
-     "version": "2.0.0",
-     "text": "Desktop runs on snicker-kit, the shared snicker02 control system (Organon 1.7.0): every panel group is a floating palette beside the viewer, with compact fields, starred settings and search, and a standard top bar (Theme, Open project, Export at any size through the tiled multi-sample renderer, Undo / Redo, Random =…",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Kyma",
-   "url": "/Kyma/",
-   "updated": "2026-12-10T01:49:33Z",
-   "version": "3.0.2",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Kyma#changelog",
-   "changes": [
-    {
-     "version": "3.0.2",
-     "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
-     "items": []
-    },
-    {
-     "version": "3.0.1",
-     "text": "Fix: the viewer was black on desktop (Organon 1.7.1: the stage collapsed to 0 px inside the kit's view). The key-hint strip no longer sits under the palettes.",
-     "items": []
-    },
-    {
-     "version": "3.0.0",
-     "text": "Desktop runs on snicker-kit, the shared snicker02 control system (Organon 1.7.0): every panel group is a floating palette beside the viewer, with compact fields, starred settings and search, and a standard top bar (Theme, Open project, Export at any size through the tiled multi-sample renderer, Undo / Redo, Random =…",
-     "items": []
     }
    ]
   },
