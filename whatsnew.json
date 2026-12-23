@@ -1,14 +1,94 @@
 {
- "generated": "2026-12-23T16:51:01.081Z",
+ "generated": "2026-12-23T20:18:43.974Z",
  "apps": [
+  {
+   "name": "Ekphrasis",
+   "url": "/Ekphrasis/",
+   "updated": "2026-12-23T20:16:00Z",
+   "version": "2.1.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Ekphrasis#changelog",
+   "changes": [
+    {
+     "version": "2.1.0",
+     "text": "**Simple, My setup and Full**: a plain view with a handful of buttons, one you put together yourself, and everything. New: **Effects** shows each effect on your own picture, **New tune** makes another tune in the same style, **Surprise me** changes the music and the effects together, and **Undo** and **Redo** cover…",
+     "items": []
+    },
+    {
+     "version": "2.0.1",
+     "text": "Survives GPU context loss: the live view's renderer rebuilds its programs and targets and re-uploads the picture when the browser restores the context (common on phones after switching apps).",
+     "items": []
+    },
+    {
+     "version": "2.0.0",
+     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the view (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app buttons,…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Pipedream",
+   "url": "/Pipedream/",
+   "updated": "2026-12-23T20:15:50Z",
+   "version": "2.12.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Pipedream#changelog",
+   "changes": [
+    {
+     "version": "2.12.0",
+     "text": "**Simple, My setup and Full**: a plain view with a handful of buttons, one you put together yourself, and everything. New: **Worlds** shows 36 worlds as pictures, **More looks** shows the place you are in with eight other materials and lights, and **Surprise me** builds something brand-new. The **Shelf** button sends…",
+     "items": []
+    },
+    {
+     "version": "2.11.0",
+     "text": "The **Rube Goldberg** machine now travels in every direction: it climbs, plunges, spirals and doubles back over itself, and the camera picks a fresh angle for each step. There are ten new machines (a barber's pole, a giant record player, a juggling octopus, a flying saucer, a pirate ship, a tuba, a domino staircase,…",
+     "items": []
+    },
+    {
+     "version": "2.10.1",
+     "text": "Fix: on long runs, clocks, drums, dishes and other objects no longer flicker or show dark patches, however far the contraption or the endless world goes. The ball also no longer pokes through the side of the teacup as it pours.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Catoptron",
+   "url": "/Catoptron/",
+   "updated": "2026-12-23T19:12:34Z",
+   "version": "2.2.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Catoptron#changelog",
+   "changes": [
+    {
+     "version": "2.2.0",
+     "text": "New **Apply** button: the picture you made becomes your photo, so you can put another look on top of it, as often as you like. **Original photo** (under Photo) goes back to the one you started from. Undo now follows every change of photo, and the camera too. Fix: **Just the photo** no longer stays tilted after a look…",
+     "items": []
+    },
+    {
+     "version": "2.1.0",
+     "text": "**Simple, My setup and Full**: a plain view with a handful of buttons, one you put together yourself, and everything. New: 44 ready-made **Looks** shown as pictures of your own photo, **More like this**, **Evolve**, **Surprise me** and a sample photo as a source.",
+     "items": []
+    },
+    {
+     "version": "2.0.1",
+     "text": "Survives GPU context loss: every program, the source texture and the render targets are rebuilt when the browser restores the context (common on phones after switching apps). The fold stack, settings and drawing are kept; feedback, fluid and CA trails start fresh.",
+     "items": []
+    }
+   ]
+  },
   {
    "name": "Databender3D",
    "url": "/Databender3D/",
-   "updated": "2026-12-23T16:49:30Z",
-   "version": "1.5.0",
+   "updated": "2026-12-23T19:12:26Z",
+   "version": "1.6.0",
    "source": "changelog",
    "history": "https://github.com/snicker02/Databender3D#changelog",
    "changes": [
+    {
+     "version": "1.6.0",
+     "text": "New **Apply** button: what you see becomes your photo and stands there as a new volume, so you can glitch it again from a new angle, as often as you like. **Original photo** (under Photo) goes back to the one you started from, and Undo now covers changes of photo too.",
+     "items": []
+    },
     {
      "version": "1.5.0",
      "text": "**Simple, My setup and Full**: a plain view with a handful of buttons, one you put together yourself, and everything. New: 26 ready-made **Looks** shown as pictures of your own photo, **More like this**, **Evolve**, **Surprise me**, **Spin** and a new built-in picture.",
@@ -18,22 +98,22 @@
      "version": "1.4.0",
      "text": "New **Atmosphere & lens** options: **Fog**, **Depth of field** with an adjustable focus, and **Ambient occlusion** for Voxels, Surface and Shells. They work in every mode, in image exports and in turntable videos.",
      "items": []
-    },
-    {
-     "version": "1.3.1",
-     "text": "Fix: Surface and Shells no longer show grey specks when Smooth is above 0.",
-     "items": []
     }
    ]
   },
   {
    "name": "Databender",
    "url": "/Databender/",
-   "updated": "2026-12-23T16:49:20Z",
-   "version": "3.12.0",
+   "updated": "2026-12-23T19:12:19Z",
+   "version": "3.13.0",
    "source": "changelog",
    "history": "https://github.com/snicker02/Databender#changelog",
    "changes": [
+    {
+     "version": "3.13.0",
+     "text": "New **Apply** button: the picture you made becomes your photo, so you can put another look on top of it. **Original photo** (under Photo) goes back to the one you started from, however many times you applied. The button you hold to see your photo without the effects is now called **Before**.",
+     "items": []
+    },
     {
      "version": "3.12.0",
      "text": "**Simple, My setup and Full**: a plain view with a handful of buttons, one you put together yourself, and everything. New: 37 ready-made **Looks** shown as pictures of your own photo, **More like this**, **Evolve**, **Surprise me** and a built-in sample picture.",
@@ -46,24 +126,22 @@
       "New **Screen** group (8 effects): CRT display, CRT convergence, Screen photo (moiré), LCD subpixels, Panel faults, Cracked screen, Backlight, Burn-in. Absorbs the panel-failure ideas from the unreleased Broken LCD Studio.",
       "Test: effect ids must be unique."
      ]
-    },
-    {
-     "version": "3.10.0",
-     "text": "",
-     "items": [
-      "Three new groups for the physical side of glitching (11 effects). **Sensor**: Rolling shutter, CCD smear, Sensor noise, Lens aberration. **Analog**: Film damage, Light leak, Photocopy, Riso misprint, Fax. **Feedback**: Video feedback, Droste (frame or seamless Escher spiral)."
-     ]
     }
    ]
   },
   {
    "name": "Entoptica",
    "url": "/Entoptica/",
-   "updated": "2026-12-23T16:10:17Z",
-   "version": "1.2.0",
+   "updated": "2026-12-23T19:12:07Z",
+   "version": "1.3.0",
    "source": "changelog",
    "history": "https://github.com/snicker02/Entoptica#changelog",
    "changes": [
+    {
+     "version": "1.3.0",
+     "text": "New **Apply** button: the picture you made becomes your photo, so you can put another look on top of it, as often as you like. **Original photo** (under Photo) goes back to the one you started from, and Undo now covers changes of photo too.",
+     "items": []
+    },
     {
      "version": "1.2.0",
      "text": "Simple, My setup and Full: it now opens with five buttons under the picture instead of sixteen panels, and looks are picked by their pictures, drawn from your own photo. 11 new photo looks, a live mutation grid, and a flashing-lights warning.",
@@ -72,11 +150,6 @@
     {
      "version": "1.1.1",
      "text": "Survives GPU context loss: programs, simulations, render targets and the source image are rebuilt when the browser restores the context (common on phones after switching apps); settings are kept.",
-     "items": []
-    },
-    {
-     "version": "1.1.0",
-     "text": "5 new maps, ported from the retired Moshiscape: **Image warp** (photo colours drive the coordinates) and four strange-attractor remaps (**De Jong**, **Clifford**, **Svensson**, **Bedhead**).",
      "items": []
     }
    ]
@@ -275,31 +348,6 @@
     {
      "version": "1.4.0",
      "text": "**Blend painted shades** in focus areas (default 40%): painted shades melt into their painted neighbours and the lines between them go, so faces look softly shaded instead of stepped; glasses, eyes and other strong edges stay. Focus areas now get 8 colors by default (was 6).",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Pipedream",
-   "url": "/Pipedream/",
-   "updated": "2026-12-22T04:14:02Z",
-   "version": "2.11.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Pipedream#changelog",
-   "changes": [
-    {
-     "version": "2.11.0",
-     "text": "The **Rube Goldberg** machine now travels in every direction: it climbs, plunges, spirals and doubles back over itself, and the camera picks a fresh angle for each step. There are ten new machines (a barber's pole, a giant record player, a juggling octopus, a flying saucer, a pirate ship, a tuba, a domino staircase,…",
-     "items": []
-    },
-    {
-     "version": "2.10.1",
-     "text": "Fix: on long runs, clocks, drums, dishes and other objects no longer flicker or show dark patches, however far the contraption or the endless world goes. The ball also no longer pokes through the side of the teacup as it pours.",
-     "items": []
-    },
-    {
-     "version": "2.10.0",
-     "text": "An **Escher** world: endless stairs, an uphill waterfall, impossible beams, a house with three gravities, fish that swim out of their pattern and a boardwalk with only one side. **Reveal the trick** swings the camera round to show how each impossible picture is done. **Rube Goldberg** gains ten new machines, among…",
      "items": []
     }
    ]
@@ -683,26 +731,6 @@
    ]
   },
   {
-   "name": "Ekphrasis",
-   "url": "/Ekphrasis/",
-   "updated": "2026-12-16T04:43:13Z",
-   "version": "2.0.1",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Ekphrasis#changelog",
-   "changes": [
-    {
-     "version": "2.0.1",
-     "text": "Survives GPU context loss: the live view's renderer rebuilds its programs and targets and re-uploads the picture when the browser restores the context (common on phones after switching apps).",
-     "items": []
-    },
-    {
-     "version": "2.0.0",
-     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the view (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app buttons,…",
-     "items": []
-    }
-   ]
-  },
-  {
    "name": "Polis",
    "url": "/Polis/",
    "updated": "2026-12-16T04:40:13Z",
@@ -755,26 +783,6 @@
      "items": [],
      "date": "2026-11-30",
      "link": "https://github.com/snicker02/Catoptron3D/pull/7"
-    }
-   ]
-  },
-  {
-   "name": "Catoptron",
-   "url": "/Catoptron/",
-   "updated": "2026-12-16T04:39:18Z",
-   "version": "2.0.1",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Catoptron#changelog",
-   "changes": [
-    {
-     "version": "2.0.1",
-     "text": "Survives GPU context loss: every program, the source texture and the render targets are rebuilt when the browser restores the context (common on phones after switching apps). The fold stack, settings and drawing are kept; feedback, fluid and CA trails start fresh.",
-     "items": []
-    },
-    {
-     "version": "2.0.0",
-     "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the artwork (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app…",
-     "items": []
     }
    ]
   },
