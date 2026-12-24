@@ -1,5 +1,5 @@
 {
-  "_help": "Newest first. youtube = the video id (the part after watch?v=). app = the app name as it appears on the site, or \"Shelf\". title and description are shown on the card. onShelf: true also shows the video on the Shelf page, after the shelf's own tutorial.",
+  "_help": "Newest first, below the \"Start here\" video. youtube = the video id (the part after watch?v=). app = the app name as it appears on the site, or \"Shelf\". title and description are shown on the card. onShelf: true also shows the video on the Shelf page, after the shelf's own tutorial.",
   "tutorials": [
     {
       "youtube": "6M7w60_fXQE",
@@ -7,6 +7,13 @@
       "app": "All apps",
       "date": "2026-12-24",
       "description": "Start here: the controls most of the apps share, from Simple, My setup and Full to changing settings, saving and getting help."
+    },
+    {
+      "youtube": "0GVq4t9J5Js",
+      "title": "Introduction to Campfire",
+      "app": "Campfire",
+      "date": "2026-12-24",
+      "description": "Make a flame fractal in your browser: pick a flame, change it until you like it, and save the picture."
     },
     {
       "youtube": "kaLHbG4IPb8",
