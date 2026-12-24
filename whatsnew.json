@@ -1,6 +1,26 @@
 {
- "generated": "2026-12-24T16:50:08.918Z",
+ "generated": "2026-12-24T17:36:34.620Z",
  "apps": [
+  {
+   "name": "Fun-guy",
+   "url": "/Fun-guy/",
+   "updated": "2026-12-24T17:30:48Z",
+   "version": "1.1.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Fun-guy#changelog",
+   "changes": [
+    {
+     "version": "1.1.0",
+     "text": "The fungi move: press Play for a breeze, time-lapse growth, a full circle and more, and save it as a looping MP4 or WebM. Also new: Simple, My setup and Full, with **More like this**, **Evolve** and color sets to change the fungus you have, and 16 new specimens including a veiled lady, an earthstar, lion's mane and…",
+     "items": []
+    },
+    {
+     "version": "1.0.0",
+     "text": "First release: grow and photograph imaginary fungi, with 14 specimens, true lens blur, dew, night glow and export at any size.",
+     "items": []
+    }
+   ]
+  },
   {
    "name": "Kosmema",
    "url": "/Kosmema/",
