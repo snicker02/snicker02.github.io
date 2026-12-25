@@ -27,13 +27,14 @@
 
     /* Top Bar */
     .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 32px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
       padding: 20px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap;
     }
     .brand {
       font-size: 20px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap;
     }
-    .nav { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .brand-name { font-size: 16px; font-weight: 500; color: var(--muted); letter-spacing: -0.01em; }
+    .nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
     .nav button {
       background: none; border: 0; padding: 6px 0; font-size: 14px; font-weight: 500;
       color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap;
@@ -111,6 +112,11 @@
     .bmc-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .bmc-btn svg { width: 18px; height: 18px; flex: none; }
     .top-cta .short { display: none; }
+    @media (max-width: 1400px) {
+      .nav { gap: 14px; }
+      .top-cta .long { display: none; }
+      .top-cta .short { display: inline; }
+    }
 
     /* Intro */
     .hero { padding: 40px 0 28px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
@@ -368,7 +374,7 @@
   </a>
   <div class="container">
     <header class="topbar">
-      <a href="https://snicker02.github.io/" class="brand">snicker02</a>
+      <a href="https://snicker02.github.io/" class="brand">snicker02 <span class="brand-name">(Brad Stefanov)</span></a>
       <nav class="nav" id="navTabs" aria-label="Project categories">
         <button type="button" data-cat="all" class="active">All Works</button>
         <button type="button" data-cat="live">Live Apps</button>
