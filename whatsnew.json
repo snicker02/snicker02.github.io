@@ -1,6 +1,31 @@
 {
- "generated": "2026-12-25T01:36:18.124Z",
+ "generated": "2026-12-25T06:42:35.999Z",
  "apps": [
+  {
+   "name": "Delirium",
+   "url": "/Delirium/",
+   "updated": "2026-12-25T06:11:59Z",
+   "version": "1.4.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Delirium#changelog",
+   "changes": [
+    {
+     "version": "1.4.0",
+     "text": "Escher gravity: people walk on both sides of the stairs, up the walls and round the rings. Six new forms that are not round: Tower, Gateway, Tesseract, Triangle, Knot and Hand, with bases, rings and backdrops to match.",
+     "items": []
+    },
+    {
+     "version": "1.3.0",
+     "text": "New name: Delirium. Choose how much you see with **Simple**, **My setup** and **Full**. Simple is just the picture with big buttons: pick a look, shape or colors, see variations, evolve it, or play it.",
+     "items": []
+    },
+    {
+     "version": "1.2.0",
+     "text": "Scrolls: tapering arms that grow in and out of round openings, on any form, and a new Scroll form made of them. A refused model file now says why.",
+     "items": []
+    }
+   ]
+  },
   {
    "name": "Pipedream",
    "url": "/Pipedream/",
