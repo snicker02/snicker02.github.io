@@ -866,18 +866,22 @@
     function tutCard(t, onShelfPage) {
       const id = t.youtube;
       const watch = "https://www.youtube.com/watch?v=" + id;
-      const app = repos.find(r => r.name.toLowerCase() === String(t.app || "").toLowerCase());
-      const listed = [...MANIFEST.values()].find(a => a.name.toLowerCase() === String(t.app || "").toLowerCase());
-      const appUrl = app ? getLiveUrl(app) : listed && listed.url ? new URL(listed.url, location.origin).href : null;
+      // "app" is one name or a list of names; each gets its own label and Open link
+      const names = (Array.isArray(t.app) ? t.app : [t.app]).filter(Boolean).map(String);
+      const urlOf = name => {
+        const app = repos.find(r => r.name.toLowerCase() === name.toLowerCase());
+        const listed = [...MANIFEST.values()].find(a => a.name.toLowerCase() === name.toLowerCase());
+        return app ? getLiveUrl(app) : listed && listed.url ? new URL(listed.url, location.origin).href : null;
+      };
       let date = "";
       if (t.date) { const d = new Date(t.date + "T12:00:00"); if (!isNaN(d)) date = d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
       let links = '<a href="' + watch + '" target="_blank" rel="noopener">Watch on YouTube ↗</a>';
       if (String(t.app).toLowerCase() === "shelf") { if (!onShelfPage) links += '<a href="#shelf">Go to the shelf</a>'; }
-      else if (appUrl) links += '<a href="' + esc(appUrl) + '" target="_blank" rel="noopener">Open ' + esc(t.app) + ' ↗</a>';
+      else names.forEach(n => { const u = urlOf(n); if (u) links += '<a href="' + esc(u) + '" target="_blank" rel="noopener">Open ' + esc(n) + ' ↗</a>'; });
       return '<article class="tut-card">' +
         '<div class="tut-video"><button type="button" class="tut-play" data-yt="' + id + '" aria-label="Play: ' + esc(t.title || "") + '" style="background-image:url(\'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg\')"><span class="tri"></span></button></div>' +
         '<div class="tut-body">' +
-          '<div class="tut-meta">' + (t.app ? '<span class="app">' + esc(t.app) + '</span>' : "") + (date ? "<span>" + date + "</span>" : "") + "</div>" +
+          '<div class="tut-meta">' + names.map(n => '<span class="app">' + esc(n) + '</span>').join("") + (date ? "<span>" + date + "</span>" : "") + "</div>" +
           '<h3 class="tut-title">' + esc(t.title || "Tutorial") + "</h3>" +
           (t.description ? '<p class="tut-desc">' + esc(t.description) + "</p>" : "") +
           '<div class="tut-links">' + links + "</div>" +
