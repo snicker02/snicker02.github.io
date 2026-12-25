@@ -1,5 +1,5 @@
 {
-  "_help": "Newest first, below the \"Start here\" video. youtube = the video id (the part after watch?v=). app = the app name as it appears on the site, or \"Shelf\". title and description are shown on the card. onShelf: true also shows the video on the Shelf page, after the shelf's own tutorial.",
+  "_help": "Newest first, below the \"Start here\" video. youtube = the video id (the part after watch?v=). app = the app name as it appears on the site, or \"Shelf\"; use a list, [\"Kyma\", \"Eidos\"], for a video about several apps. title and description are shown on the card. onShelf: true also shows the video on the Shelf page, after the shelf's own tutorial.",
   "tutorials": [
     {
       "youtube": "6M7w60_fXQE",
@@ -7,6 +7,13 @@
       "app": "All apps",
       "date": "2026-12-24",
       "description": "Start here: the controls most of the apps share, from Simple, My setup and Full to changing settings, saving and getting help."
+    },
+    {
+      "youtube": "5oMWdTQKPdU",
+      "title": "Introduction to Kyma, Eidos, Pyxis, and Borderland",
+      "app": ["Kyma", "Eidos", "Pyxis", "Borderland"],
+      "date": "2026-12-24",
+      "description": "Four 3D fractal explorers that share the same controls, and what makes each one different."
     },
     {
       "youtube": "4Q-QPmB9f08",
