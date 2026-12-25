@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.css v0.6.0 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.css v0.7.0 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  * Pairs with snicker-kit.js. Colors are plain hex/rgba so snicker-ui.js themes remap them.
  */
@@ -496,3 +496,63 @@ body.sk.tabbed .sk-railbtn, body.sk.tabbed .sk-secmenu { display: none !importan
 .sk-ri.sk-popped-ri { color: var(--sk-accent); }
 .sk-ri.sk-popped-ri::after { content: '↗'; font-size: 10px; margin-left: 2px; opacity: .8; }
 body.sk.tabbed .sk-popbtn { display: none; }
+
+/* ---------- setups (Simple · My setup · Full) ---------- */
+body.sk .sk-lv-off { display: none !important; }
+.sk-lv { display: flex; gap: 2px; padding: 2px; margin: 0 6px 0 2px; border-radius: 8px; background: var(--sk-bg); border: 1px solid var(--sk-line); }
+.sk .sk-lv button { flex: none; height: 24px; padding: 0 11px; border: 0; border-radius: 6px; background: transparent; color: var(--sk-dim); cursor: pointer; }
+.sk .sk-lv button:hover { color: var(--sk-text); }
+.sk .sk-lv button.on { background: var(--sk-accent); color: var(--sk-accent-ink); font-weight: 600; }
+.sk .sk-lv button:focus-visible, .sk-lvp button:focus-visible { outline: 2px solid var(--sk-text); outline-offset: 1px; }
+.sk .sk-lvnote { height: 24px; padding: 0 10px; margin-right: 4px; border: 1px solid var(--sk-accent); border-radius: 12px; background: transparent; color: var(--sk-accent); cursor: pointer; }
+body.sk:not(.sk-mysetup) .sk-lvedit { display: none; }
+body.sk-simple .sk-sep, body.sk-simple .sk-top .sk-tb .sk-chev { display: none; }
+/* nothing in the sections to show: the view takes the whole window, on computers and phones */
+body.sk-nosecs .sk-railbtn, body.sk-nosecs .sk-top .sk-secmenu { display: none !important; }
+body.sk-nosecs:not(.tabbed) .sk-rail { display: none; }
+body.sk-nosecs:not(.tabbed) .sk-main { grid-template-columns: 0 minmax(0, 1fr); }
+body.sk-nosecs:not(.tabbed) .sk-stage { grid-column: 2; }
+body.sk.tabbed.sk-nosecs .sk-main { grid-template-rows: minmax(0, 1fr) !important; grid-template-columns: minmax(0, 1fr) !important; }
+body.sk.tabbed.sk-nosecs .sk-stage { grid-column: 1; grid-row: 1; }
+body.sk.tabbed.sk-nosecs .sk-split, body.sk.tabbed.sk-nosecs .sk-tabbar, body.sk.tabbed.sk-nosecs .sk-panel { display: none; }
+/* the list of settings for My setup */
+.sk-lvp {
+  position: fixed; right: 10px; top: calc(var(--sk-top-h) * var(--sk-ui) + 10px); bottom: 10px; z-index: 65; width: min(calc(330px * var(--sk-ui)), calc(100vw - 20px));
+  display: flex; flex-direction: column; background: var(--sk-panel); border: 1px solid var(--sk-line); border-radius: var(--sk-r2); box-shadow: 0 14px 40px var(--sk-shadow); overflow: hidden;
+}
+.sk-lvp > * { zoom: var(--sk-ui); }
+.sk-lvp > .sk-pal-head { cursor: default; flex: none; }
+.sk-lvp-top { flex: none; padding: 8px 12px; }
+.sk-lvp-top p { margin: 0 0 8px; color: var(--sk-dim); }
+.sk-lvp-top input { width: 100%; height: 30px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--sk-line); background: var(--sk-bg); outline: none; }
+.sk-lvp-top input:focus { border-color: var(--sk-accent); }
+.sk-lvp-list { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 8px; }
+.sk-lvp-list label { display: flex; align-items: flex-start; gap: 9px; cursor: pointer; }
+.sk-lvp-list input { flex: none; width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--sk-accent); }
+.sk-lvp-g { margin-top: 10px; padding: 6px 0; border-bottom: 1px solid var(--sk-line); }
+.sk-lvp-g b { flex: 1; font-weight: 600; font-size: 13px; }
+.sk-lvp-g span { color: var(--sk-dim); }
+.sk-lvp-i { padding: 6px 0 6px 10px; }
+.sk-lvp-i span { flex: 1; min-width: 0; }
+.sk-lvp-i small { display: block; margin-top: 1px; color: var(--sk-dim); font-size: 11px; line-height: 1.35; }
+.sk-lvp-none { color: var(--sk-dim); }
+.sk-lvp-foot { flex: none; display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--sk-line); }
+.sk-lvp-foot button { height: 32px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--sk-line); background: var(--sk-raised); cursor: pointer; }
+.sk .sk-lvp-foot button.go { background: var(--sk-accent); color: var(--sk-accent-ink); border-color: transparent; font-weight: 600; padding: 0 20px; }
+@media (pointer: coarse) {
+  .sk .sk-lv button { height: 30px; padding: 0 10px; }
+  .sk .sk-lvnote { height: 32px; border-radius: 16px; }
+  .sk-lvp-list input { width: 20px; height: 20px; } .sk-lvp-i { padding: 9px 0 9px 6px; } .sk-lvp-foot button { height: 42px; }
+}
+body.sk.tabbed .sk-lv { margin-right: 2px; }
+body.sk.tabbed .sk-brand { padding-right: 4px; }
+/* Simple on an upright phone: the setups on one row, the buttons on the next, so none is scrolled out of sight */
+@media (max-width: 760px) and (orientation: portrait) {
+  body.sk.tabbed.sk-simple .sk-top { flex-wrap: wrap; height: auto; overflow: visible; padding-top: 4px; padding-bottom: 4px; row-gap: 4px; }
+  body.sk.tabbed.sk-simple .sk-top > * { order: 2; }
+  body.sk.tabbed.sk-simple .sk-top > .sk-brand, body.sk.tabbed.sk-simple .sk-top > .sk-lv { order: 0; }
+  body.sk.tabbed.sk-simple .sk-top::before { display: block; position: static; order: 1; flex: 0 0 100%; width: 100%; height: 0; margin: 0; background: none; }   /* the row break */
+  body.sk.tabbed.sk-simple .sk-top::after { display: none; }
+  body.sk.tabbed.sk-simple .sk-lv { flex: 1; margin-right: 0; }
+  body.sk.tabbed.sk-simple .sk-lv button { flex: 1; }
+}

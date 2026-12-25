@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.4.10 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.7.0 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -46,13 +46,28 @@
  *           The panel is always width × height + a preset list. aspect: number | () => number links width and height;
  *           square: [512, 1024, ...] square sizes (aspect 1);  source: () => [w, h] the picture's own size (full / 50% / 2× ...);
  *           extra: [{ label, run(o) }] more buttons in the panel;  defaults: { fmt: 'jpg', q: 0.9 }
+ *   opts.levels = {   three setups in the top bar: Simple (fixed list) · My setup (the user's own list) · Full (everything)
+ *     simple: ['controlId' | 'paramId' | 'itemId' | 'top.open' ...],   // what Simple shows; the first visit opens in Simple.
+ *                                // Theme, Shelf, Fullscreen and Help are always there, so don't list them
+ *     items: [{ id, label, group, tip, els: [element, ...] }],         // things outside the sections, e.g. tools on the view
+ *     labels: { open: 'Choose picture', export: 'Save' },              // top-bar names while in Simple
+ *     save(kit),                 // what the Export button does in Simple (default: export with the last settings)
+ *     ignore: ['controlId'],     // never reported as "hidden but changed" (e.g. set by a simpler control)
+ *     same: { controlId: 'itemId' },   // a control and a tool that do the same thing: showing either is enough
+ *     note: false,               // no "hidden in use" button (apps whose presets set most values)
+ *     onReset(), onChange(level) }
+ *     Inside a section: every field is an item; data-item="id" data-item-label="..." makes any other block one;
+ *     data-with="id id" shows a note only while one of those is shown (other notes show once the whole section does).
+ *     data-tip on a control is its one-line description in the list. Hiding never changes a value.
+ *     Top bar ids: top.open presets export undo random reset search shelf full help theme.
+ *   kit.level  kit.setLevel('simple'|'my'|'full')  kit.itemShown(id)
  *   kit.addTop(button)   put one of the app's own buttons (e.g. Apply) in the top bar, after Reset
  *   A section's own heading (first h2 / h3 / summary) is hidden: the palette title replaces it. <details> stay open.
  */
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.6.0';
+  var VERSION = '0.7.0';
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {
@@ -97,6 +112,7 @@
     detail: '<circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4.5 4.5M4.5 6.5h4M6.5 4.5v4"/>',
     rail: '<rect x="1.8" y="2.5" width="12.4" height="11" rx="1.6"/><path d="M5.8 2.5v11"/>',
     chev: '<path d="M4 6l4 4 4-4"/>',
+    plus: '<path d="M8 3v10M3 8h10"/>',
     dot: '<circle cx="8" cy="8" r="2.2"/>'
   };
   function icon(n, cls) { return '<svg class="sk-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 16 16" aria-hidden="true">' + (ICONS[n] || ICONS.dot) + '</svg>'; }
@@ -244,6 +260,179 @@
     document.body.insertBefore(top, main);
     if (opts.viewer) view.appendChild(opts.viewer);
     kit.view = view; kit.stage = stage;
+
+
+    /* ---------- setups: Simple · My setup · Full ---------- */
+    // Simple shows the app's fixed list, My setup the user's own (it starts as a copy of Simple), Full everything.
+    // They only hide and show things: values, the picture and the app's state never change.
+    var L = opts.levels || null, topItems = [], lvPick = null, lvT = 0;
+    // every app's Simple has the theme picker, shelf, fullscreen and help, whether or not its list names them
+    var lvSimple = L ? ['top.theme', 'top.shelf', 'top.full', 'top.help'].reduce(function (a, id) { return a.indexOf(id) < 0 ? a.concat(id) : a; }, L.simple) : [];
+    if (L) kit.level = /^(simple|my|full)$/.test(st.level) ? st.level : 'simple';
+    if (kit.level === 'my' && !Array.isArray(st.my)) kit.level = 'simple';
+    function lvOn() { return L ? kit.level : 'full'; }
+    function lvKey(id) { var a = aById && aById[id]; return a && a.ctrl.dataset.lv ? a.ctrl.dataset.lv : String(id).replace(/^a\./, ''); }   // data-lv: a steadier name than the kit's own
+    function lvShown(id) { var v = lvOn(); return v === 'full' || (v === 'simple' ? lvSimple : st.my).indexOf(lvKey(id)) >= 0; }
+    kit.itemShown = lvShown;
+    function topItem(id, label) { topItems.push({ id: 'top.' + id, label: label, group: 'Top bar', els: Array.prototype.slice.call(arguments, 2) }); }
+    function lvItems() {
+      var out = (L.items || []).map(function (x) { return { id: x.id, label: x.label, group: x.group || 'On the picture', tip: x.tip || '', els: x.els || [] }; });
+      secs.forEach(function (S) {
+        var g = S.def.title;
+        if (S.build) { out.push({ id: 'sec.' + S.id, label: 'All of ' + g, group: g, sec: S, els: [S.body] }); return; }
+        S.params.forEach(function (p) {
+          out.push({ id: p.id, label: p.def.label, tip: p.def.tip || p.grp || '', group: g, sec: S, p: p, els: Array.prototype.slice.call(S.body.querySelectorAll('[data-id="' + p.id + '"]')) });
+        });
+        adopted.forEach(function (a) {
+          if (S.body.contains(a.cell) && !a.cell.closest('[data-item]')) out.push({ id: lvKey(a.id), label: a.lab || a.ctrl.title, tip: a.ctrl.dataset.tip || a.ctrl.title || '', group: g, sec: S, a: a, gone: a.cell.hidden, els: [a.cell] });
+        });
+        S.body.querySelectorAll('[data-item]').forEach(function (n) { out.push({ id: n.dataset.item, label: n.dataset.itemLabel || txt(n), tip: n.dataset.tip || '', group: g, sec: S, els: [n] }); });
+      });
+      return out.concat(topItems.filter(function (x) { return x.els.some(function (n) { return n && !n.hidden; }); }));
+    }
+    function off(n, v) { if (n.classList.contains('sk-lv-off') !== v) n.classList.toggle('sk-lv-off', v); }
+    function lvApply() {
+      if (!L) return;
+      var items = lvItems(), any = false, num = 0;
+      items.forEach(function (it) { it.on = lvShown(it.id); it.els.forEach(function (n) { if (n) off(n, !it.on); }); });
+      secs.forEach(function (S) {
+        var mine = items.filter(function (it) { return it.sec === S; }), on = mine.filter(function (it) { return it.on; });
+        var all = lvOn() === 'full' || (mine.length > 0 && on.length === mine.length);
+        S.lvOff = lvOn() !== 'full' && !on.length;
+        if (!S.build) Array.prototype.forEach.call(S.body.children, function (n) {
+          if (mine.some(function (it) { return it.els.indexOf(n) >= 0; })) return;
+          var inside = mine.filter(function (it) { return n.contains(it.els[0]); });
+          off(n, inside.length ? !inside.some(function (it) { return it.on; }) : n.dataset.with ? !n.dataset.with.split(/\s+/).some(lvShown) : !all);
+        });
+        if (!S.build) S.body.querySelectorAll('[data-with]').forEach(function (n) { if (n.parentNode !== S.body) off(n, !all && !n.dataset.with.split(/\s+/).some(lvShown)); });   // notes and headings deeper in
+        S.hidden = !!S.appHide || S.lvOff; S.rail.hidden = S.tab.hidden = S.hidden;
+        if (!S.hidden) { any = true; num++; }
+        var kb = S.rail.querySelector('.sk-kbd'); if (kb) kb.textContent = S.hidden || num > 9 ? '' : num;
+        if (S.hidden && popped(S)) popIn(S, false, true);
+      });
+      var b = document.body.classList;
+      b.toggle('sk-simple', lvOn() === 'simple'); b.toggle('sk-mysetup', lvOn() === 'my'); b.toggle('sk-nosecs', !any);
+      if (b.contains('tabbed')) { if (!secs.some(function (S) { return !S.hidden && S.psec.classList.contains('tabon'); })) showTab(null); }
+      else secs.forEach(function (S) {
+        if (popped(S)) return;
+        var show = !!st.open[S.id] && !S.hidden, was = !S.pal.hidden;
+        S.pal.hidden = !show;
+        if (show) { fit(S); var q0 = was ? { x: S.pal.offsetLeft, y: S.pal.offsetTop } : st.pos[S.id] || autoPos(S); place(S, q0.x, q0.y); }
+      });
+      lvChanged();
+    }
+    function lvSoon() { if (!L) return; clearTimeout(lvT); lvT = setTimeout(lvApply, 0); }
+    kit.setLevel = function (v, byUser) {
+      if (!L || !/^(simple|my|full)$/.test(v)) return;
+      var first = v === 'my' && !Array.isArray(st.my);
+      if (first) st.my = lvSimple.slice();
+      if (typeof closeXp === 'function') closeXp();
+      closeMenu(); closeResults();
+      kit.level = st.level = v; persist();
+      lvBar.querySelectorAll('button').forEach(function (b) { var on = b.dataset.lv === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      topItems.forEach(function (x) {   // Simple's own, plainer names
+        var nm = L.labels && L.labels[x.id.slice(4)], sp = x.els[0] && x.els[0].querySelector(':scope > span');
+        if (nm && sp) { sp.textContent = v === 'simple' ? nm : x.label; if (v === 'simple') x.els[0].setAttribute('aria-label', nm); else x.els[0].removeAttribute('aria-label'); }
+      });
+      if (v !== 'my') lvPicker(false);
+      lvApply(); if (stripReady) buildStrip();
+      if (first && byUser) lvPicker(true);
+      if (L.onChange) L.onChange(v);
+      setTimeout(function () { dispatchEvent(new Event('resize')); }, 0);   // the view got wider or narrower
+    };
+    function lvSave() { if (L.save) L.save(kit); else kit.exportNow(); }
+    function lvPut(ids, on) {
+      ids.forEach(function (id) { var i = st.my.indexOf(id); if (on && i < 0) st.my.push(id); else if (!on && i >= 0) st.my.splice(i, 1); });
+      persist(); lvApply(); buildStrip();
+    }
+    // the list of every setting, with a tick for the ones My setup shows
+    function lvPicker(want) {
+      if (lvPick && want !== true) { lvPick.remove(); lvPick = null; return; }
+      if (want === false || lvPick) return;
+      lvPick = el('div', 'sk-lvp', '<div class="sk-pal-head">' + icon('plus') + '<span class="sk-pal-t">My setup</span><button class="sk-ib sk-x" type="button" title="Close (Esc)">' + icon('close') + '</button></div>' +
+        '<div class="sk-lvp-top"><p>Tick what you want to see. Hiding a setting never changes your picture.</p><input type="search" placeholder="Find a setting" aria-label="Find a setting" spellcheck="false"></div>' +
+        '<div class="sk-lvp-list"></div><div class="sk-lvp-foot"><button type="button" data-a="simple">Start over from Simple</button><button type="button" data-a="done" class="go">Done</button></div>');
+      lvPick.setAttribute('role', 'dialog'); lvPick.setAttribute('aria-label', 'Choose the settings in My setup');
+      var list = lvPick.querySelector('.sk-lvp-list'), find = lvPick.querySelector('input');
+      function fill() {
+        list.innerHTML = '';
+        var groups = [], by = {}, words = find.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        lvItems().forEach(function (it) {
+          if (it.gone || !it.label || (words.length && !matches(it.label + ' ' + it.group + ' ' + it.tip, words))) return;
+          if (!by[it.group]) { by[it.group] = []; groups.push(it.group); }
+          by[it.group].push(it);
+        });
+        if (!groups.length) list.appendChild(el('p', 'sk-lvp-none', 'No setting matches that.'));
+        groups.forEach(function (g) {
+          var its = by[g], ids = its.map(function (x) { return x.id; }), n = ids.filter(function (id) { return st.my.indexOf(id) >= 0; }).length;
+          var h = el('label', 'sk-lvp-g', '<input type="checkbox"><b>' + esc(g) + '</b><span>' + n + ' of ' + ids.length + '</span>'), c = h.firstChild;
+          c.checked = n === ids.length; c.indeterminate = n > 0 && n < ids.length;
+          c.addEventListener('change', function () { lvPut(ids, c.checked); refill(); });
+          list.appendChild(h);
+          its.forEach(function (it) {
+            var r = el('label', 'sk-lvp-i', '<input type="checkbox"><span>' + esc(it.label) + (it.tip ? '<small>' + esc(it.tip) + '</small>' : '') + '</span>');
+            r.firstChild.checked = st.my.indexOf(it.id) >= 0; r.firstChild.dataset.key = it.id;
+            r.firstChild.addEventListener('change', function () { lvPut([it.id], this.checked); refill(it.id); });
+            list.appendChild(r);
+          });
+        });
+      }
+      function refill(id) {   // keep the place and the keyboard focus
+        var y = list.scrollTop; fill(); list.scrollTop = y;
+        var f = id && Array.prototype.filter.call(list.querySelectorAll('input'), function (i) { return i.dataset.key === id; })[0]; if (f) f.focus({ preventScroll: true });
+      }
+      find.addEventListener('input', function () { fill(); });
+      lvPick.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); lvPicker(false); } });
+      lvPick.querySelector('.sk-x').onclick = lvPick.querySelector('[data-a=done]').onclick = function () { lvPicker(false); };
+      lvPick.querySelector('[data-a=simple]').onclick = function () { st.my = lvSimple.slice(); lvPut([], true); refill(); };
+      fill(); document.body.appendChild(lvPick);
+    }
+    // right-click a field: hide it (My setup), or add it to / take it out of My setup (Full)
+    if (L) document.addEventListener('contextmenu', function (e) {
+      var c = e.target.closest && e.target.closest('.sk-pal .sk-cell, .sk-panel .sk-cell'); if (!c || lvOn() === 'simple') return;
+      var it = lvItems().filter(function (x) { return x.els.indexOf(c) >= 0; })[0]; if (!it) return;
+      e.preventDefault();
+      var full = lvOn() === 'full', my = Array.isArray(st.my) ? st.my : null, inMy = (my || lvSimple).indexOf(it.id) >= 0;
+      menu(c, [{ head: it.label }, { icon: inMy ? 'close' : 'plus', label: full ? (inMy ? 'Remove from My setup' : 'Add to My setup') : 'Hide this setting', run: function () {
+        if (!my) st.my = lvSimple.slice();
+        lvPut([it.id], !inMy); kit.toast(full ? (inMy ? 'Removed from My setup' : 'Added to My setup') : 'Hidden. “Add or remove” brings it back');
+      } }]);
+    });
+    // a hidden setting still counts: say so when one isn't at its default
+    function dfltOf(c) {
+      if (c.type === 'checkbox') return c.defaultChecked;
+      if (c.tagName === 'SELECT') { for (var i = 0; i < c.options.length; i++) if (c.options[i].defaultSelected) return c.options[i].value; return c.options.length ? c.options[0].value : ''; }
+      return c.defaultValue;
+    }
+    function curOf(c) { return c.type === 'checkbox' ? c.checked : c.value; }
+    function lvHiddenChanged() {
+      if (!L || L.note === false || lvOn() === 'full') return [];
+      return lvItems().filter(function (it) {
+        if (it.gone || lvShown(it.id) || (L.same && L.same[it.id] && lvShown(L.same[it.id])) || (L.ignore || []).indexOf(it.id) >= 0) return false;
+        if (it.a) return !it.a.ctrl.disabled && curOf(it.a.ctrl) !== dfltOf(it.a.ctrl);
+        return !!it.p && it.p.type !== 'button' && !same(it.p.value, it.p.dflt);
+      });
+    }
+    function lvChanged() {
+      if (!lvNote) return;
+      var n = lvHiddenChanged().length; if (lvNote.hidden !== !n) lvNote.hidden = !n;
+      var t = n + ' hidden in use'; if (n && lvNote.textContent !== t) { lvNote.textContent = t; lvNote.title = 'Settings changed earlier still count while hidden. Click to see or reset them.'; }
+    }
+    function lvNoteMenu() {
+      var ch = lvHiddenChanged(); if (!ch.length) return lvChanged();
+      menu(lvNote, [{ head: 'Hidden, but still in use' }].concat(ch.map(function (it) { return { icon: 'dot', label: it.label, run: function () { kit.setLevel('full', true); if (it.a || it.p) revealCell(it.sec, it.els[0]); } }; }),
+        ['-', { icon: 'reset', label: 'Reset these to normal', run: function () {
+          ch.forEach(function (it) {
+            if (it.p) { kit.set(it.p.id, it.p.dflt); return; }
+            var c = it.a.ctrl, d = dfltOf(c);
+            if (c.type === 'checkbox') { if (c.checked !== d) c.click(); }
+            else { c.value = d; c.dispatchEvent(new Event('input', { bubbles: true })); c.dispatchEvent(new Event('change', { bubbles: true })); }
+            it.a.sync();
+          });
+          kit.commit(); if (L.onReset) L.onReset(); lvChanged();
+        } }, { icon: 'layers', label: 'Show every setting', run: function () { kit.setLevel('full', true); } }]));
+    }
+    if (L && L.note !== false) setInterval(lvChanged, 600);
 
     /* ---------- change plumbing ---------- */
     function fire(p) { if (opts.onChange) opts.onChange(p.id, p.value, values); }
@@ -691,7 +880,7 @@
       adoptIn(root);
       ['change', 'click', 'input'].forEach(function (ev) { root.addEventListener(ev, function () { setTimeout(function () { syncIn(root); }, 0); }); });
       var t = 0;
-      new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { adoptIn(root); refitSoon(); }, 30); }).observe(root, { childList: true, subtree: true });
+      new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { adoptIn(root); lvSoon(); refitSoon(); }, 30); }).observe(root, { childList: true, subtree: true });
     };
     setInterval(function () {
       adopted = adopted.filter(function (a) { if (a.cell.isConnected) return true; if (a.cell.dataset.id && params[a.cell.dataset.id] === a.p) delete params[a.cell.dataset.id]; if (aById[a.id] === a) delete aById[a.id]; return false; });
@@ -704,14 +893,15 @@
 
     /* ---------- sections: palette (desktop) + tab section (phone) ---------- */
     (opts.sections || []).forEach(function (sd, i) {
-      var S = { def: sd, id: sd.id, i: i, params: [] };
+      var S = { def: sd, id: sd.id, i: i, params: [] }, grpEl = null;
       S.body = sd.el ? sd.el : el('div', 'sk-grid');
       if (sd.el && sd.el.tagName === 'DETAILS') { sd.el.open = true; sd.el.addEventListener('toggle', function () { if (!sd.el.open) sd.el.open = true; }); }
       if (sd.el) { S.body.classList.add('sk-grid'); curSec = S; S.dyn = []; kit.adopt(S.body); curSec = null; }
       if (sd.build) { S.dyn = []; S.build = function () { S.dyn.forEach(function (id) { delete params[id]; }); S.dyn = []; S.body.innerHTML = ''; curSec = S; sd.build(S.body, kit); curSec = null; }; }
       (sd.params || []).forEach(function (pd) {
-        if (pd.type === 'group') { S.body.appendChild(el('div', 'sk-grp', esc(pd.label))); return; }
+        if (pd.type === 'group') { grpEl = S.body.appendChild(el('div', 'sk-grp', esc(pd.label))); grpEl.dataset.with = ''; return; }   // (in My setup a heading shows with any setting under it)
         var p = new Param(pd, S); params[p.id] = p; values[p.id] = p.value; S.params.push(p); order.push(p);
+        if (grpEl) { p.grp = grpEl.textContent; grpEl.dataset.with = (grpEl.dataset.with + ' ' + p.id).trim(); }
         S.body.appendChild(makeCell(p));
       });
       S.pal = el('div', 'sk-pal', '<div class="sk-pal-head">' + icon(sd.icon) + '<span class="sk-pal-t">' + esc(sd.title) + '</span>' +
@@ -829,7 +1019,7 @@
     function tidy() {
       var x = 10, y = 10, rowH = 0, b = stageBox();
       secs.forEach(function (S) {
-        if (!st.open[S.id]) return;
+        if (!st.open[S.id] || S.pal.hidden) return;
         fit(S);
         var w = S.pal.offsetWidth;
         if (x > 10 && x + w > b.w) { x = 10; y += rowH + 8; rowH = 0; }
@@ -966,7 +1156,7 @@
 
     kit.setSectionHidden = function (id, hide) {
       var S = secById[id]; if (!S) return;
-      S.hidden = !!hide; S.rail.hidden = S.hidden; S.tab.hidden = S.hidden;
+      S.appHide = !!hide; hide = S.hidden = S.appHide || !!S.lvOff; S.rail.hidden = S.hidden; S.tab.hidden = S.hidden;
       adopted.forEach(function (a) { if (a.sec === S && a.mirrors.length) a.sync(); });
       if (hide && st.open[id]) closeSection(S);
       if (hide && document.body.classList.contains('tabbed') && S.psec.classList.contains('tabon')) showTab(null);
@@ -1022,7 +1212,8 @@
       adopted.forEach(function (a) { a.mirrors = []; });
       stripB.hidden = !can;
       strip.innerHTML = ''; strip.hidden = !st.strip || !can;
-      var ids = st.stars.filter(function (id) { return params[id] || aById[id]; });
+      var ids = st.stars.filter(function (id) { return (params[id] || aById[id]) && lvShown(id); });
+      if (!ids.length && lvOn() !== 'full') { strip.hidden = true; return; }
       if (!ids.length) { strip.appendChild(el('div', 'sk-strip-hint', icon('star') + 'Star a setting (☆ at the left of any field) to keep it here on the view')); return; }
       ids.forEach(function (id) {
         var a = aById[id], c, sec;
@@ -1102,6 +1293,19 @@
     var railB = tb('rail', '', 'Hide or show the sections bar on the left', function () { setRail(st.rail === false); });
     railB.classList.add('sk-railbtn');
     top.appendChild(el('div', 'sk-brand', '<span class="sk-app">' + esc(app) + '</span>' + (opts.version ? '<span class="sk-ver">v' + esc(opts.version) + '</span>' : '')));
+    var lvBar = null, lvEdit = null, lvNote = null;
+    if (L) {
+      lvBar = el('div', 'sk-lv'); lvBar.setAttribute('role', 'group'); lvBar.setAttribute('aria-label', 'Which settings to show');
+      [['simple', 'Simple', 'Just the basics'], ['my', 'My setup', 'Only the settings you picked'], ['full', 'Full', 'Every setting']].forEach(function (x) {
+        var b = el('button', '', x[1]); b.type = 'button'; b.title = x[2]; b.dataset.lv = x[0];
+        b.addEventListener('click', function () { kit.setLevel(x[0], true); }); lvBar.appendChild(b);
+      });
+      top.appendChild(lvBar);
+      lvEdit = tb('plus', 'Add or remove', 'Choose which settings My setup shows', function () { lvPicker(); });
+      lvEdit.classList.add('sk-lvedit');
+      lvNote = el('button', 'sk-lvnote'); lvNote.type = 'button'; lvNote.hidden = true; lvNote.addEventListener('click', function () { lvNoteMenu(); });
+      top.appendChild(lvNote);
+    }
     var themeSlot = el('span', 'sk-theme'); themeSlot.setAttribute('data-snicker-theme', ''); themeSlot.title = 'UI theme'; top.appendChild(themeSlot);
     // snicker-ui builds its picker when the page loads; if that came before the kit, it floats at the bottom-left. Move it here.
     function adoptTheme() {
@@ -1163,7 +1367,7 @@
     setText(uiScale()); setRail(st.rail !== false);   // the saved text size and sections-bar state
     sep();
     // File group: Open · Presets · Export
-    if (A.open) tb('open', 'Open', 'Open a file', function () { A.open(kit); });
+    if (A.open) topItem('open', 'Open', tb('open', 'Open', 'Open a file', function () { A.open(kit); }));
     var fileIn = el('input'); fileIn.type = 'file'; fileIn.accept = '.json,application/json'; fileIn.hidden = true; document.body.appendChild(fileIn);
     fileIn.addEventListener('change', function () {
       var f = fileIn.files[0]; if (!f) return;
@@ -1173,7 +1377,7 @@
       fileIn.value = '';
     });
     if (opts.presets !== false && !(opts.presetFiles === false && !(opts.presets && opts.presets.length))) {
-      tb('preset', 'Presets', 'Built-in presets, save and load your own', function (b) {
+      var presetB = tb('preset', 'Presets', 'Built-in presets, save and load your own', function (b) {
         var items = [];
         if (opts.presets && opts.presets.length) {
           items.push({ head: 'Built-in' });
@@ -1186,37 +1390,42 @@
         }
         menu(b, items);
       }, true);
+      topItem('presets', 'Presets', presetB);
     }
     function savePreset() {
       var blob = new Blob([JSON.stringify({ app: app, version: opts.version, values: snapshot() }, null, 1)], { type: 'application/json' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = app + ' preset.json'; a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     }
-    if (opts.export) tb('export', 'Export', 'Export: size, format and quality (E exports right away)', function (b) { exportPanel(b); }, true);
+    if (opts.export) topItem('export', 'Export', tb('export', 'Export', 'Export: size, format and quality (E exports right away)', function (b) { if (lvOn() === 'simple') lvSave(); else exportPanel(b); }, true));
     else if (A.export) {
-      if (typeof A.export === 'function') tb('export', 'Export', 'Export the image', function () { A.export(kit); });
-      else tb('export', 'Export', 'Export', function (b) { menu(b, A.export.map(function (x) { return { icon: x.icon || 'export', label: x.label, key: x.key, run: function () { x.run(kit); } }; })); }, true);
+      if (typeof A.export === 'function') topItem('export', 'Export', tb('export', 'Export', 'Export the image', function () { A.export(kit); }));
+      else topItem('export', 'Export', tb('export', 'Export', 'Export', function (b) { menu(b, A.export.map(function (x) { return { icon: x.icon || 'export', label: x.label, key: x.key, run: function () { x.run(kit); } }; })); }, true));
     }
     sep();
     // Edit group: Undo · Redo
     undoB = tb('undo', '', 'Undo (' + MOD + 'Z)', kit.undo);
     redoB = tb('redo', '', 'Redo (' + MOD + 'Shift+Z)', kit.redo);
+    topItem('undo', 'Undo and redo', undoB, redoB);
     sep();
     // Generate group: Random · Reset
-    if (A.random) tb('random', 'Random', 'Randomize', function () { A.random(kit); });
+    if (A.random) topItem('random', 'Random', tb('random', 'Random', 'Randomize', function () { A.random(kit); }));
     var resetB = tb('reset', 'Reset', 'Reset every setting to its default', function () { kit.reset(); });
+    topItem('reset', 'Reset', resetB);
     var appSlot = el('div', 'sk-appslot'); top.appendChild(appSlot);
     kit.addTop = function (node) { node.classList.add('sk-tb'); appSlot.appendChild(node); return node; };
     top.appendChild(el('div', 'sk-fill-space'));
     // Search
     var sbox = el('div', 'sk-search', icon('search') + '<input class="sk-q" type="search" placeholder="Find a setting" spellcheck="false" aria-label="Find a setting"><kbd class="sk-kbd">/</kbd>');
-    top.appendChild(sbox);
+    top.appendChild(sbox); topItem('search', 'Find a setting', sbox);
     top.appendChild(el('div', 'sk-fill-space'));
     // View group: Shelf · Fullscreen · Theme · Help
     if (A.shelf) kit.shelfButton = tb('shelf', 'Shelf', 'Send to / take from the shared shelf', function (b) { A.shelf(kit, b); });
+    if (A.shelf) topItem('shelf', 'Shelf', kit.shelfButton);
     if (A.open) kit.openButton = top.querySelector('.sk-tb');
-    tb('full', '', 'Fullscreen (F)', toggleFull);
-    tb('help', '', 'Help and shortcuts (?)', help);
+    topItem('full', 'Fullscreen', tb('full', '', 'Fullscreen (F)', toggleFull));
+    topItem('help', 'Help and shortcuts', tb('help', '', 'Help and shortcuts (?)', help));
+    topItem('theme', 'Theme', themeSlot);
 
     function toggleFull() {
       if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
@@ -1400,12 +1609,12 @@
       if (!s) return;
       var words = s.split(/\s+/);
       var hits = order.filter(function (p) {
-        return matches(p.def.label + ' ' + p.sec.def.title + ' ' + (p.def.keys || ''), words);
+        return lvShown(p.id) && matches(p.def.label + ' ' + p.sec.def.title + ' ' + (p.def.keys || ''), words);
       });
       var own = function (t) { return matches(t, words) ? 0 : 1; };   // a setting whose own name matches comes before one found by its section
       hits.sort(function (a, b) { return own(a.def.label) - own(b.def.label); }); hits = hits.slice(0, 14);
       results = el('div', 'sk-results');
-      if (!hits.length) results.appendChild(el('div', 'sk-none', 'No setting matches “' + esc(q.value.trim()) + '”'));
+      if (!hits.length) results.appendChild(el('div', 'sk-none', 'No setting matches “' + esc(q.value.trim()) + '”' + (lvOn() === 'full' ? '' : ' in this setup. Full has every setting.')));
       hits.forEach(function (p) {
         var row = el('div', 'sk-rrow');
         var sb = el('button', 'sk-rsec', icon(p.sec.def.icon) + esc(p.sec.def.title)); sb.type = 'button';
@@ -1418,7 +1627,7 @@
       // fields adopted from the app's own panels
       var secOf = function (cell) { for (var i = 0; i < secs.length; i++) if (secs[i].body.contains(cell)) return secs[i]; return null; };
       var aHits = adopted.filter(function (a) {
-        if (!a.cell.isConnected || a.cell.hidden || !a.lab) return false;
+        if (!a.cell.isConnected || a.cell.hidden || !a.lab || !lvShown(a.id)) return false;
         var S = secOf(a.cell); if (!S || S.hidden) return false;
         return matches(a.lab + ' ' + S.def.title, words);
       });
@@ -1443,7 +1652,7 @@
         if (matches(S.def.title, words)) more.push({ S: S, txt: S.def.title, kind: 'section' });
         if (!S.body) return;
         S.body.querySelectorAll(LEGACY_TEXT).forEach(function (n) {
-          if (n.closest('.sk-cell')) return;
+          if (n.closest('.sk-cell, .sk-lv-off')) return;
           for (var up = n; up && up !== S.body; up = up.parentElement) if (up.hidden || (up.style && up.style.display === 'none')) return;   // hidden inside the section (closed palettes don't count)
           var t = (n.getAttribute('aria-label') || n.textContent || '').replace(/\s+/g, ' ').trim();
           if (!t || t.length > 60 || seen[t.toLowerCase()]) return;
@@ -1547,21 +1756,22 @@
         if (mod && (k === 'y' || k === 'Y')) { e.preventDefault(); kit.redo(); return; }
       }
       if (mod || e.altKey) return;
-      if (k === '/') { e.preventDefault(); q.focus(); return; }
-      if (k === '?') { help(); return; }
+      if (k === '/' && lvShown('top.search')) { e.preventDefault(); q.focus(); return; }
+      if (k === '?' && lvShown('top.help')) { help(); return; }
       if (k === 'Escape') {
         if (helpEl) { helpEl.remove(); helpEl = null; return; }
+        if (lvPick) { lvPicker(false); return; }
         if (menuEl) { closeMenu(); return; }
         if (xpEl) { closeXp(); return; }
         if (document.body.classList.contains('sk-clean')) { document.body.classList.remove('sk-clean'); return; }
-        var openS = secs.filter(function (S) { return st.open[S.id]; }).sort(function (a, b) { return (+b.pal.style.zIndex) - (+a.pal.style.zIndex); });
+        var openS = secs.filter(function (S) { return st.open[S.id] && !S.hidden; }).sort(function (a, b) { return (+b.pal.style.zIndex) - (+a.pal.style.zIndex); });
         var t = openS.filter(function (S) { return !st.open[S.id].pin; })[0] || openS[0];
         if (t) closeSection(t);
         return;
       }
-      if (k === 'Tab' && (e.target === document.body || view.contains(e.target))) { e.preventDefault(); document.body.classList.toggle('sk-clean'); return; }
-      if ((k === 'f' || k === 'F') && !e.shiftKey) { toggleFull(); return; }
-      if ((k === 'e' || k === 'E') && opts.export) { kit.exportNow(); return; }
+      if (k === 'Tab' && lvOn() !== 'simple' && (e.target === document.body || view.contains(e.target))) { e.preventDefault(); document.body.classList.toggle('sk-clean'); return; }
+      if ((k === 'f' || k === 'F') && !e.shiftKey && lvShown('top.full')) { toggleFull(); return; }
+      if ((k === 'e' || k === 'E') && opts.export && lvShown('top.export')) { if (lvOn() === 'simple') lvSave(); else kit.exportNow(); return; }
       var dg = /^Digit([1-9])$/.exec(e.code);
       if (dg) { var S = secs.filter(function (o) { return !o.hidden; })[+dg[1] - 1]; if (S) { e.preventDefault(); toggleSection(S, e.shiftKey); } }
     });
@@ -1679,7 +1889,7 @@
       new ResizeObserver(function () {
         if (document.body.classList.contains('tabbed')) return;
         cancelAnimationFrame(rT);
-        rT = requestAnimationFrame(function () { secs.forEach(function (S) { if (st.open[S.id]) { fit(S); place(S, S.pal.offsetLeft, S.pal.offsetTop); } }); });
+        rT = requestAnimationFrame(function () { secs.forEach(function (S) { if (st.open[S.id] && !S.pal.hidden) { fit(S); place(S, S.pal.offsetLeft, S.pal.offsetTop); } }); });
       }).observe(stage);
     }
 
@@ -1689,8 +1899,9 @@
     // nothing to undo or reset: hide those buttons (apps converted with el sections and no hooks)
     if (!order.length && !opts.state && !H) { undoB.hidden = true; redoB.hidden = true; }
     if (!order.length && !A.reset) resetB.hidden = true;
-    stripReady = true; buildStrip(); syncFoot(); kit.commit(); mode();
-    if (!Object.keys(st.open).length && secs.length && !st.seen && !mq.matches) { st.seen = true; openSection(secs[0], false); }
+    stripReady = true; if (L) kit.setLevel(kit.level); else buildStrip(); syncFoot(); kit.commit(); mode();
+    var sec0 = secs.filter(function (S) { return !S.hidden; })[0];
+    if (!Object.keys(st.open).length && sec0 && !st.seen && !mq.matches) { st.seen = true; openSection(sec0, false); }
     persist();
     return kit;
   }
