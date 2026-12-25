@@ -1,6 +1,165 @@
 {
- "generated": "2026-12-24T17:36:34.620Z",
+ "generated": "2026-12-25T01:36:18.124Z",
  "apps": [
+  {
+   "name": "Pipedream",
+   "url": "/Pipedream/",
+   "updated": "2026-12-25T00:12:22Z",
+   "version": "2.12.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Pipedream#changelog",
+   "changes": [
+    {
+     "version": "2.12.1",
+     "text": "Fix: in the **Rube Goldberg** machine, pipes and posts no longer cut through the track the ball rolls along; they now go around it. Existing seeds build slightly different contraptions.",
+     "items": []
+    },
+    {
+     "version": "2.12.0",
+     "text": "**Simple, My setup and Full**: a plain view with a handful of buttons, one you put together yourself, and everything. New: **Worlds** shows 36 worlds as pictures, **More looks** shows the place you are in with eight other materials and lights, and **Surprise me** builds something brand-new. The **Shelf** button sends…",
+     "items": []
+    },
+    {
+     "version": "2.11.0",
+     "text": "The **Rube Goldberg** machine now travels in every direction: it climbs, plunges, spirals and doubles back over itself, and the camera picks a fresh angle for each step. There are ten new machines (a barber's pole, a giant record player, a juggling octopus, a flying saucer, a pirate ship, a tuba, a domino staircase,…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Syntaxis",
+   "url": "/Syntaxis/",
+   "updated": "2026-12-25T00:00:33Z",
+   "version": "2.13.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Syntaxis#changelog",
+   "changes": [
+    {
+     "version": "2.13.0",
+     "text": "**Fresh start** — every visit starts from the defaults (structure, render, scene, materials, animation keys, scene image, tab). **↺ Resume** in the top bar (and in Structure) brings the last session back, as Campfire's Reopen last flame does; undo returns to the fresh start. Opening and closing the page without…",
+     "items": []
+    },
+    {
+     "version": "2.12.0",
+     "text": "**Simple, My setup and Full**: three buttons at the top choose how much of the app you see, from a few big buttons to every setting.",
+     "items": [
+      "**Looks** shows every preset as a picture, **More like this** and **Evolve** change what you have, and **Surprise me** builds a brand-new structure.",
+      "Variations is now a mutation grid (3 × 3 or 4 × 4, any strength), and it also works on isometric sculptures and free-growing hopper crystals.",
+      "Undo goes back to the view a structure was seen from, and an isometric sculpture opens in its isometric view after a reload.",
+      "Fix: tall phone views no longer cut structures off at the sides, and the path tracer no longer starts with colored stripes."
+     ]
+    },
+    {
+     "version": "2.11.0",
+     "text": "**Isometric greebles** — Greebles on the bars from the Isometric section, sized from the bar width and kept off the corners. New greeble styles: **Isometric blocks** (cubes, ziggurats, ring walls), **Isometric stairs**, **Isometric cube & hexagon frames**, **Greek key**, **Grille**, **Bricks**, **Riveted plates**,…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Pyxis",
+   "url": "/Pyxis/",
+   "updated": "2026-12-24T19:09:31Z",
+   "version": "1.5.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Pyxis#changelog",
+   "changes": [
+    {
+     "version": "1.5.0",
+     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Also new: press **Lights** in the top bar to drag the lights in the view.",
+     "items": []
+    },
+    {
+     "version": "1.4.0",
+     "text": "Pyxis now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
+     "items": []
+    },
+    {
+     "version": "1.3.0",
+     "text": "",
+     "items": [
+      "Desktop now runs on **snicker-kit**, the shared snicker02 control system, like Kyma and Eidos (Organon 1.7.2). Every panel group becomes a floating palette beside the viewer, with compact fields, starred settings and search. The top bar is the standard one: Theme, Open project, Export at any size, Undo / Redo, Random…",
+      "Phones use the kit's docked view with tabs, with the drag/arrow splitter between view and tools.",
+      "Organon 1.3–1.6 opt-in engine options come along with it; Pyxis doesn't turn them on, so existing presets, links and projects render the same."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Eidos",
+   "url": "/Eidos/",
+   "updated": "2026-12-24T19:09:12Z",
+   "version": "2.2.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Eidos#changelog",
+   "changes": [
+    {
+     "version": "2.2.0",
+     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Also new: press **Lights** in the top bar to drag the lights in the view.",
+     "items": []
+    },
+    {
+     "version": "2.1.0",
+     "text": "Eidos now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
+     "items": []
+    },
+    {
+     "version": "2.0.2",
+     "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Kyma",
+   "url": "/Kyma/",
+   "updated": "2026-12-24T19:08:54Z",
+   "version": "3.2.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Kyma#changelog",
+   "changes": [
+    {
+     "version": "3.2.0",
+     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Also new: press **Lights** in the top bar to drag the lights in the view.",
+     "items": []
+    },
+    {
+     "version": "3.1.0",
+     "text": "Kyma now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
+     "items": []
+    },
+    {
+     "version": "3.0.2",
+     "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Borderland",
+   "url": "/Borderland/",
+   "updated": "2026-12-24T18:19:59Z",
+   "version": "1.7.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Borderland#changelog",
+   "changes": [
+    {
+     "version": "1.7.0",
+     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Your existing scenes and presets look the same.",
+     "items": []
+    },
+    {
+     "version": "1.6.0",
+     "text": "More Mandelbulb3D: 5 new formulas, Amazing Surf among them, and 33 new transforms, such as Kamtor, Möbius and Benesi's polygon and polyhedron shapes. Three new presets show them off. Scenes and links you saved still open the same.",
+     "items": []
+    },
+    {
+     "version": "1.5.0",
+     "text": "Place the lights with the mouse: press **Lights** in the top bar, then drag a light over the fractal, or add Light 2 and 3 with a click where you want them. Scenes with extra lights also render and path-trace much faster.",
+     "items": []
+    }
+   ]
+  },
   {
    "name": "Fun-guy",
    "url": "/Fun-guy/",
@@ -218,36 +377,6 @@
    ]
   },
   {
-   "name": "Syntaxis",
-   "url": "/Syntaxis/",
-   "updated": "2026-12-24T05:44:19Z",
-   "version": "2.12.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Syntaxis#changelog",
-   "changes": [
-    {
-     "version": "2.12.0",
-     "text": "**Simple, My setup and Full**: three buttons at the top choose how much of the app you see, from a few big buttons to every setting.",
-     "items": [
-      "**Looks** shows every preset as a picture, **More like this** and **Evolve** change what you have, and **Surprise me** builds a brand-new structure.",
-      "Variations is now a mutation grid (3 × 3 or 4 × 4, any strength), and it also works on isometric sculptures and free-growing hopper crystals.",
-      "Undo goes back to the view a structure was seen from, and an isometric sculpture opens in its isometric view after a reload.",
-      "Fix: tall phone views no longer cut structures off at the sides, and the path tracer no longer starts with colored stripes."
-     ]
-    },
-    {
-     "version": "2.11.0",
-     "text": "**Isometric greebles** — Greebles on the bars from the Isometric section, sized from the bar width and kept off the corners. New greeble styles: **Isometric blocks** (cubes, ziggurats, ring walls), **Isometric stairs**, **Isometric cube & hexagon frames**, **Greek key**, **Grille**, **Bricks**, **Riveted plates**,…",
-     "items": []
-    },
-    {
-     "version": "2.10.0",
-     "text": "**Isometric** — **Seed** now always does something: rings, triangles, fractals and the Hilbert curve get a **Randomness** setting (🎲 New seed turns it on). New patterns: **Impossible triangles** (with a real-looking closing joint), **Scattered hooks**, **3D Hilbert curve** and **Space frame**; nested rings and…",
-     "items": []
-    }
-   ]
-  },
-  {
    "name": "Nephele",
    "url": "/Nephele/",
    "updated": "2026-12-24T03:55:52Z",
@@ -392,31 +521,6 @@
     {
      "version": "2.0.0",
      "text": "Desktop runs on snicker-kit, the shared snicker02 control system loaded from snicker02.github.io: a section rail on the left, each panel section is a floating palette beside the view (compact scrub fields, starred settings, search), and a standard top bar (Theme, Open, Export, Undo/Redo, Random, Reset, app buttons,…",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Pipedream",
-   "url": "/Pipedream/",
-   "updated": "2026-12-23T20:15:50Z",
-   "version": "2.12.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Pipedream#changelog",
-   "changes": [
-    {
-     "version": "2.12.0",
-     "text": "**Simple, My setup and Full**: a plain view with a handful of buttons, one you put together yourself, and everything. New: **Worlds** shows 36 worlds as pictures, **More looks** shows the place you are in with eight other materials and lights, and **Surprise me** builds something brand-new. The **Shelf** button sends…",
-     "items": []
-    },
-    {
-     "version": "2.11.0",
-     "text": "The **Rube Goldberg** machine now travels in every direction: it climbs, plunges, spirals and doubles back over itself, and the camera picks a fresh angle for each step. There are ten new machines (a barber's pole, a giant record player, a juggling octopus, a flying saucer, a pirate ship, a tuba, a domino staircase,…",
-     "items": []
-    },
-    {
-     "version": "2.10.1",
-     "text": "Fix: on long runs, clocks, drums, dishes and other objects no longer flicker or show dark patches, however far the contraption or the endless world goes. The ball also no longer pokes through the side of the teacup as it pours.",
      "items": []
     }
    ]
@@ -590,89 +694,6 @@
     {
      "version": "0.3.0",
      "text": "First public release: silk, fur, fire, dirt, water and storm that mix with each other, with seamless loops, sound, and image and video export.",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Pyxis",
-   "url": "/Pyxis/",
-   "updated": "2026-12-23T05:03:47Z",
-   "version": "1.4.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Pyxis#changelog",
-   "changes": [
-    {
-     "version": "1.4.0",
-     "text": "Pyxis now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
-     "items": []
-    },
-    {
-     "version": "1.3.0",
-     "text": "",
-     "items": [
-      "Desktop now runs on **snicker-kit**, the shared snicker02 control system, like Kyma and Eidos (Organon 1.7.2). Every panel group becomes a floating palette beside the viewer, with compact fields, starred settings and search. The top bar is the standard one: Theme, Open project, Export at any size, Undo / Redo, Random…",
-      "Phones use the kit's docked view with tabs, with the drag/arrow splitter between view and tools.",
-      "Organon 1.3–1.6 opt-in engine options come along with it; Pyxis doesn't turn them on, so existing presets, links and projects render the same."
-     ]
-    },
-    {
-     "version": "1.2.0",
-     "text": "",
-     "items": [
-      "Organon 1.2.0 engine: **Iris Library…** and **🎲 Random** under Gradient pick from the shared Iris gradient library. The pick is stored in the scene.",
-      "Organon 1.1.0's Mandelbulber-import fix for rotations at gimbal lock (β = ±90°) comes along with it.",
-      "Existing presets, links and projects render the same."
-     ]
-    }
-   ]
-  },
-  {
-   "name": "Eidos",
-   "url": "/Eidos/",
-   "updated": "2026-12-23T05:03:36Z",
-   "version": "2.1.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Eidos#changelog",
-   "changes": [
-    {
-     "version": "2.1.0",
-     "text": "Eidos now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
-     "items": []
-    },
-    {
-     "version": "2.0.2",
-     "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
-     "items": []
-    },
-    {
-     "version": "2.0.1",
-     "text": "Fix: the viewer was black on desktop (Organon 1.7.1: the stage collapsed to 0 px inside the kit's view). The key-hint strip no longer sits under the palettes.",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Kyma",
-   "url": "/Kyma/",
-   "updated": "2026-12-23T05:03:29Z",
-   "version": "3.1.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Kyma#changelog",
-   "changes": [
-    {
-     "version": "3.1.0",
-     "text": "Kyma now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
-     "items": []
-    },
-    {
-     "version": "3.0.2",
-     "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
-     "items": []
-    },
-    {
-     "version": "3.0.1",
-     "text": "Fix: the viewer was black on desktop (Organon 1.7.1: the stage collapsed to 0 px inside the kit's view). The key-hint strip no longer sits under the palettes.",
      "items": []
     }
    ]
