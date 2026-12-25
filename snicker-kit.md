@@ -1,6 +1,6 @@
 # snicker-kit
 
-Shared desktop controls for the snicker02 apps (MIT, Brad Stefanov). Version 0.4.1.
+Shared desktop controls for the snicker02 apps (MIT, Brad Stefanov). Version 0.7.0.
 
 Apps load these two files from the site root, so one commit here changes every app:
 
@@ -26,6 +26,7 @@ Test every change on the test bench first: **/Deigma/** (not an app; `?kit=local
 
 ## Changelog
 
+- 0.7.0: **Simple / My setup / Full.** Three setups in the top bar, for apps that pass `opts.levels`: Simple shows a short list the app picks, My setup the visitor's own list (**Add or remove**), Full everything. They only hide and show; no value changes. Apps that don't pass `levels` look and work as before. New: `kit.level`, `kit.setLevel()`, `kit.itemShown()`. This is the version many apps carry in their own `kit/` folder (0.6.0+setups.4), now shared.
 - 0.6.0: **pop-out windows.** A new button in each palette's header (↗) moves that section into its own browser window, which can go on another screen. The section's own elements move, so everything keeps working: fields, the app's own controls and lists, rebuilds. Lookups by id or selector on the main page also search the open windows. Theme and text size follow; the window's columns fit its width; the main window's shortcuts work from it. ↗ in the window (or closing it) puts the section back as a palette; closing the section closes its window. Desktop only (phones bring popped sections home). `kit.popOut(id)`.
 - 0.5.2: a palette taller than the view scrolls again. Palettes re-fit when their contents grow after opening (lists filled later, a picture loaded), and the scroll height accounts for Text size (it was multiplied by it, so a zoomed palette ran off the bottom).
 - 0.5.1: **Text size** (A− / A+ in the rail, 85–175%): scales everything the kit draws (top bar, rail, palettes and the app controls in them, menus, Export, search, strip, phone tabs); the picture is never scaled. **Hide the sections bar**: a button at the left end of the top bar; while hidden, a **Sections** menu there opens palettes and holds Arrange, Close all and text size. Both are remembered per app. The **theme menu** now opens in front of palettes (snicker-ui stops its button's click, so 0.4.10's fix never ran).
