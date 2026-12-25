@@ -61,6 +61,7 @@
     {"name": "Kolla", "url": "/Kolla/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Smart photo collage: finds the subject in every photo, skips blurry and duplicate shots, 7 layouts incl. Facebook covers", "becomes": "Photo added to the collage", "preview": {"clicks": ["#hintSamples"], "wait": 7000}},
     {"name": "Elea-mental", "url": "/Elea-mental/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Silk, fur, fire, dirt, water and storms that burn, flood and light each other", "becomes": "Colors for the scene"},
     {"name": "Phenotype", "url": "/Phenotype/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Your photo decides the controls: turns the colors, light and shapes it finds into sliders you can push into art", "becomes": "Photo to read"},
-    {"name": "Fun-guy", "url": "/Fun-guy/", "category": "fractals", "accepts": [], "produces": ["image"], "shelf": true, "description": "Close-up photos of imaginary mushrooms and fungi, grown in 3D"}
+    {"name": "Fun-guy", "url": "/Fun-guy/", "category": "fractals", "accepts": [], "produces": ["image"], "shelf": true, "description": "Close-up photos of imaginary mushrooms and fungi, grown in 3D"},
+    {"name": "Borderland", "url": "/Borderland/", "category": "fractals", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Fractal territories: up to four Mandelbulb3D formulas each rule their own part of space, and new shapes grow along the borders", "becomes": "Environment"}
   ]
 }
