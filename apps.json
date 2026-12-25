@@ -62,6 +62,7 @@
     {"name": "Elea-mental", "url": "/Elea-mental/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Silk, fur, fire, dirt, water and storms that burn, flood and light each other", "becomes": "Colors for the scene"},
     {"name": "Phenotype", "url": "/Phenotype/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Your photo decides the controls: turns the colors, light and shapes it finds into sliders you can push into art", "becomes": "Photo to read"},
     {"name": "Fun-guy", "url": "/Fun-guy/", "category": "fractals", "accepts": [], "produces": ["image"], "shelf": true, "description": "Close-up photos of imaginary mushrooms and fungi, grown in 3D"},
-    {"name": "Borderland", "url": "/Borderland/", "category": "fractals", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Fractal territories: up to four Mandelbulb3D formulas each rule their own part of space, and new shapes grow along the borders", "becomes": "Environment"}
+    {"name": "Borderland", "url": "/Borderland/", "category": "fractals", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Fractal territories: up to four Mandelbulb3D formulas each rule their own part of space, and new shapes grow along the borders", "becomes": "Environment"},
+    {"name": "Delirium", "url": "/Delirium/", "category": "fractals", "accepts": [], "produces": ["image", "video"], "shelf": true, "description": "Ornate machinery and Escher staircases that grow over a head, a tower, a knot or your own 3D model, with color and ornament inspired by art by Charlie Lakel"}
   ]
 }
