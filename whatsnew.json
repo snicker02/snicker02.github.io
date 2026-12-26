@@ -1,27 +1,77 @@
 {
- "generated": "2026-12-25T16:49:32.251Z",
+ "generated": "2026-12-26T15:52:27.323Z",
  "apps": [
   {
    "name": "Delirium",
    "url": "/Delirium/",
-   "updated": "2026-12-25T16:07:22Z",
-   "version": "2.0.0",
+   "updated": "2026-12-26T15:42:32Z",
+   "version": "2.9.0",
    "source": "changelog",
    "history": "https://github.com/snicker02/Delirium#changelog",
    "changes": [
     {
-     "version": "2.0.0",
-     "text": "Delirium City: glide, fly or walk through streets of Delirium objects that curl up over your head, or roll them into a tunnel or a mirror hall. New trips to mix: melting, breathing, living patterns, gravity slips, a kaleidoscope, an endless spiral, forms that turn into each other, an endless zoom into the eye, eyes…",
+     "version": "2.9.0",
+     "text": "Fractal patterns on everything: ten new ornaments cover the floors, walls, objects and sky, with smaller copies inside them as you come close. New too are a drifting **Fractal sky** and four looks.",
      "items": []
     },
     {
-     "version": "1.4.0",
-     "text": "Escher gravity: people walk on both sides of the stairs, up the walls and round the rings. Six new forms that are not round: Tower, Gateway, Tesseract, Triangle, Knot and Hand, with bases, rings and backdrops to match.",
+     "version": "2.8.2",
+     "text": "Much quicker on phones: the app answers sooner, moves more smoothly and saves pictures in a fraction of the time, with nearly the same look.",
      "items": []
     },
     {
-     "version": "1.3.0",
-     "text": "New name: Delirium. Choose how much you see with **Simple**, **My setup** and **Full**. Simple is just the picture with big buttons: pick a look, shape or colors, see variations, evolve it, or play it.",
+     "version": "2.8.1",
+     "text": "Fix: saving a picture on a phone could make the picture vanish. Saving now asks much less of the device, falls back to a smaller size when it must, and the picture comes back by itself.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Borderland",
+   "url": "/Borderland/",
+   "updated": "2026-12-26T05:17:59Z",
+   "version": "1.8.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Borderland#changelog",
+   "changes": [
+    {
+     "version": "1.8.0",
+     "text": "Four new formulas from outside Mandelbulb3D: the three-sided **Jesúsbrot**, the **Bristorbrot** and a cube of each. A dial morphs them, Julia mode works on all four, and two new presets show them off.",
+     "items": []
+    },
+    {
+     "version": "1.7.0",
+     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Your existing scenes and presets look the same.",
+     "items": []
+    },
+    {
+     "version": "1.6.0",
+     "text": "More Mandelbulb3D: 5 new formulas, Amazing Surf among them, and 33 new transforms, such as Kamtor, Möbius and Benesi's polygon and polyhedron shapes. Three new presets show them off. Scenes and links you saved still open the same.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Aperture-Bench",
+   "url": "/Aperture-Bench/",
+   "updated": "2026-12-25T18:13:31Z",
+   "version": "2.3.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Aperture-Bench#changelog",
+   "changes": [
+    {
+     "version": "2.3.0",
+     "text": "**Blend in** for layers, so an added picture looks like it belongs: Auto blend, Match colour and Match light (Reinhard colour transfer towards the picture around the layer), Seamless edge (the colour step along the border is spread smoothly over the layer), Soften edge, Soften detail (blur to the picture's sharpness)…",
+     "items": []
+    },
+    {
+     "version": "2.2.0",
+     "text": "**Layers**: add pictures on top of the one on the bench, with 16 blend modes, opacity, position, size, rotation, flips, reorder, duplicate and show/hide. Move and resize a layer by dragging and using the wheel on the picture. All adjustments, crop, local filters and export then work on the combined picture.…",
+     "items": []
+    },
+    {
+     "version": "2.1.1",
+     "text": "Survives GPU context loss: the program and every texture (photo with healed spots, local-adjustment masks, curves, LUT) are rebuilt from what is kept in memory when the browser restores the context (common on phones after switching apps).",
      "items": []
     }
    ]
@@ -156,31 +206,6 @@
     {
      "version": "3.0.2",
      "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Borderland",
-   "url": "/Borderland/",
-   "updated": "2026-12-24T18:19:59Z",
-   "version": "1.7.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Borderland#changelog",
-   "changes": [
-    {
-     "version": "1.7.0",
-     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Your existing scenes and presets look the same.",
-     "items": []
-    },
-    {
-     "version": "1.6.0",
-     "text": "More Mandelbulb3D: 5 new formulas, Amazing Surf among them, and 33 new transforms, such as Kamtor, Möbius and Benesi's polygon and polyhedron shapes. Three new presets show them off. Scenes and links you saved still open the same.",
-     "items": []
-    },
-    {
-     "version": "1.5.0",
-     "text": "Place the lights with the mouse: press **Lights** in the top bar, then drag a light over the fractal, or add Light 2 and 3 with a click where you want them. Scenes with extra lights also render and path-trace much faster.",
      "items": []
     }
    ]
@@ -1035,31 +1060,6 @@
     {
      "version": "0.82.1",
      "text": "The monument and the find-a-landmark board one thing (a report: in ten random cities, no board was joined to the monument). 0.82.0 placed the monument first and then looked for room for the board beside it; in most towns there was none, and the board went off on its own. Now, with the board asked for, the monument's…",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Aperture-Bench",
-   "url": "/Aperture-Bench/",
-   "updated": "2026-12-15T00:38:21Z",
-   "version": "2.1.1",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Aperture-Bench#changelog",
-   "changes": [
-    {
-     "version": "2.1.1",
-     "text": "Survives GPU context loss: the program and every texture (photo with healed spots, local-adjustment masks, curves, LUT) are rebuilt from what is kept in memory when the browser restores the context (common on phones after switching apps).",
-     "items": []
-    },
-    {
-     "version": "2.1.0",
-     "text": "**Resize & upscale**: enlarging (Export width × height, or the new Batch size option, 1.5-4×) now uses Lanczos resampling with an optional Detail sharpen, so bigger pictures keep crisp edges instead of going soft. A Soft (browser smoothing) method is still there. Shrinking uses the same filter.",
-     "items": []
-    },
-    {
-     "version": "2.0.1",
-     "text": "Export panel has width × height and presets that keep the picture's shape (full resolution, 2×, 50%, 25%, long edge); the render is resized to that size.",
      "items": []
     }
    ]
