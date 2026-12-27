@@ -1,27 +1,27 @@
 {
- "generated": "2026-12-26T15:52:27.323Z",
+ "generated": "2026-12-27T16:34:52.245Z",
  "apps": [
   {
    "name": "Delirium",
    "url": "/Delirium/",
-   "updated": "2026-12-26T15:42:32Z",
-   "version": "2.9.0",
+   "updated": "2026-12-27T05:04:12Z",
+   "version": "2.14.0",
    "source": "changelog",
    "history": "https://github.com/snicker02/Delirium#changelog",
    "changes": [
     {
-     "version": "2.9.0",
-     "text": "Fractal patterns on everything: ten new ornaments cover the floors, walls, objects and sky, with smaller copies inside them as you come close. New too are a drifting **Fractal sky** and four looks.",
+     "version": "2.14.0",
+     "text": "New: the **Darkroom**, a small app that turns a copied Delirium link into a path traced photograph, with real shadows, bounced light and lens blur. Sixteen new palettes join the first eight, and **Photo** under **Save** opens your picture in the Darkroom.",
      "items": []
     },
     {
-     "version": "2.8.2",
-     "text": "Much quicker on phones: the app answers sooner, moves more smoothly and saves pictures in a fraction of the time, with nearly the same look.",
+     "version": "2.13.0",
+     "text": "Five new worlds: **Gravity rooms** that roll until the wall is your floor, an **Infinite library**, a ride **Inside the machine**, a pop-up **Paper world** and a **Kaleidoscope cathedral**. New too are an **Auto tour** of all the worlds, videos that **loop perfectly**, **links** that open exactly your picture,…",
      "items": []
     },
     {
-     "version": "2.8.1",
-     "text": "Fix: saving a picture on a phone could make the picture vanish. Saving now asks much less of the device, falls back to a smaller size when it must, and the picture comes back by itself.",
+     "version": "2.12.1",
+     "text": "Fix: the doorways in the **Alice hallway** no longer flicker between two patterns.",
      "items": []
     }
    ]
