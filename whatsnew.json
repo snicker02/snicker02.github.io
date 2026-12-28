@@ -1,27 +1,27 @@
 {
- "generated": "2026-12-27T17:54:12.247Z",
+ "generated": "2026-12-28T20:18:15.557Z",
  "apps": [
   {
    "name": "Delirium",
    "url": "/Delirium/",
-   "updated": "2026-12-27T17:33:48Z",
-   "version": "2.15.0",
+   "updated": "2026-12-28T19:54:30Z",
+   "version": "2.28.0",
    "source": "changelog",
    "history": "https://github.com/snicker02/Delirium#changelog",
    "changes": [
     {
-     "version": "2.15.0",
-     "text": "The backdrop moves gently while the picture plays: medallions turn and drift at three depths, and the rings of the big wheel glide past each other. **Backdrop moves**, under Backdrop in Full, switches it off.",
+     "version": "2.28.0",
+     "text": "The dragon breathes fire. Flames and floating lights stream out of its jaws, in fire colors, neon, ice or your palette, and light up its teeth. Look for **Dragon fire** in the Trips tab, or the new Look, Fire-breathing dragon.",
      "items": []
     },
     {
-     "version": "2.14.0",
-     "text": "New: the **Darkroom**, a small app that turns a copied Delirium link into a path traced photograph, with real shadows, bounced light and lens blur. Sixteen new palettes join the first eight, and **Photo** under **Save** opens your picture in the Darkroom.",
+     "version": "2.27.0",
+     "text": "Two new worlds, a **Whirlpool city** whose streets wind down into a light forever and a **Crystal vortex** with a stairway through it, and a pile of new things to grow: giant serpents, mouths full of teeth, strings of pearls, great crowds and openwork forms with light and stairs inside. New too are flowing curls and…",
      "items": []
     },
     {
-     "version": "2.13.0",
-     "text": "Five new worlds: **Gravity rooms** that roll until the wall is your floor, an **Infinite library**, a ride **Inside the machine**, a pop-up **Paper world** and a **Kaleidoscope cathedral**. New too are an **Auto tour** of all the worlds, videos that **loop perfectly**, **links** that open exactly your picture,…",
+     "version": "2.26.0",
+     "text": "Swirling ribbons of light and cut glass. Glowing neon, gold or ice bands loop round the object and through every world, and the form or the whole machine can turn into faceted crystal. Four new Looks: Crystal knot, Ice cube, Golden orbit and Ribbons over the city.",
      "items": []
     }
    ]
@@ -29,11 +29,16 @@
   {
    "name": "Deptharama",
    "url": "/Deptharama/",
-   "updated": "2026-12-27T16:48:53Z",
-   "version": "1.2.0",
+   "updated": "2026-12-28T05:22:16Z",
+   "version": "1.3.0",
    "source": "changelog",
    "history": "https://github.com/snicker02/Deptharama#changelog",
    "changes": [
+    {
+     "version": "1.3.0",
+     "text": "Six new materials: marble, jade, wax, carved wood, cut glass and layered paper. The background can have a material of its own, the blur can be a heart, a star or a hexagon, and there is fog, light beams, an old lens swirl and a tilted focus.",
+     "items": []
+    },
     {
      "version": "1.2.0",
      "text": "With the AI model, a figure now rises gently out of the background like a real carved relief, with no wall around it. **Drop at outlines** brings the drop back if you want it.",
@@ -42,11 +47,6 @@
     {
      "version": "1.1.1",
      "text": "Fix: with the AI model, the sides of a figure are clean and take the figure's own color, instead of a frayed edge with the background smeared down it.",
-     "items": []
-    },
-    {
-     "version": "1.1.0",
-     "text": "An AI depth model for people, animals and scenes, on computers only: pick it under Depth from.",
      "items": []
     }
    ]
