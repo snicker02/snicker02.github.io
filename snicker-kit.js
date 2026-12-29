@@ -1,5 +1,5 @@
 /*!
- * snicker-kit.js v0.7.0 — shared desktop control system for Brad Stefanov (snicker02) apps
+ * snicker-kit.js v0.7.1 — shared desktop control system for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * Desktop: standard top bar, a section rail, floating palettes that fade while a value is
@@ -67,7 +67,9 @@
 (function () {
   'use strict';
   if (window.SnickerKit) return;
-  var VERSION = '0.7.0';
+  var VERSION = '0.7.1';
+  /* Facebook's own browser blocks downloads: there, and only there, shared/outside.js offers the way out */
+  try { if (/FBAN|FBAV|FB_IAB|Instagram|Barcelona/.test(navigator.userAgent) || /[?&]fbtest=/.test(location.search)) { var o = document.createElement('script'), me = document.currentScript; o.src = new URL('shared/outside.js', me && me.src || 'https://snicker02.github.io/snicker-kit.js').href; document.head.appendChild(o); } } catch (e) { /* the app works without it */ }
   var PHONE_Q = '(max-width: 760px), (max-height: 500px) and (orientation: landscape)';
 
   var ICONS = {

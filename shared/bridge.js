@@ -1,4 +1,4 @@
-/*! snicker02 Shelf v1.1.1 — shared image + flame shelf and app hand-off for snicker02.github.io
+/*! snicker02 Shelf v1.2.0 — shared image + flame shelf and app hand-off for snicker02.github.io
  *
  *  Every app under https://snicker02.github.io/ shares one browser origin, so they can share
  *  one IndexedDB store. This classic script (no dependencies, no build) exposes
@@ -22,7 +22,9 @@
   'use strict';
   if (window.SnickerShelf) return;
 
-  const VERSION = '1.1.1';
+  const VERSION = '1.2.0';
+  /* Facebook's own browser blocks downloads: there, and only there, shared/outside.js offers the way out */
+  try { if (/FBAN|FBAV|FB_IAB|Instagram|Barcelona/.test(navigator.userAgent) || /[?&]fbtest=/.test(location.search)) { const o = document.createElement('script'), me = document.currentScript; o.src = new URL('outside.js', me && me.src || 'https://snicker02.github.io/shared/bridge.js').href; document.head.appendChild(o); } } catch (e) { /* the app works without it */ }
   const FLAME_TYPE = 'application/x-jwildfire-flame';
   const isFlame = r => !!r && (r.kind === 'flame' || r.type === FLAME_TYPE);
   const looksLikeFlame = t => typeof t === 'string' && /<flame[\s>]/i.test(t);
