@@ -1,27 +1,52 @@
 {
- "generated": "2026-12-28T20:18:15.557Z",
+ "generated": "2026-12-29T17:30:45.648Z",
  "apps": [
   {
    "name": "Delirium",
    "url": "/Delirium/",
-   "updated": "2026-12-28T19:54:30Z",
-   "version": "2.28.0",
+   "updated": "2026-12-29T17:13:20Z",
+   "version": "2.35.0",
    "source": "changelog",
    "history": "https://github.com/snicker02/Delirium#changelog",
    "changes": [
     {
-     "version": "2.28.0",
-     "text": "The dragon breathes fire. Flames and floating lights stream out of its jaws, in fire colors, neon, ice or your palette, and light up its teeth. Look for **Dragon fire** in the Trips tab, or the new Look, Fire-breathing dragon.",
+     "version": "2.35.0",
+     "text": "You can now see yourself in every world: choose a camera behind you, beside you, facing you or from above, and be a man, a woman, a boy or a girl. Whenever you are in the air, you grow a pair of **feathered wings**. Look for See yourself under Looks, or press V.",
      "items": []
     },
     {
-     "version": "2.27.0",
-     "text": "Two new worlds, a **Whirlpool city** whose streets wind down into a light forever and a **Crystal vortex** with a stairway through it, and a pile of new things to grow: giant serpents, mouths full of teeth, strings of pearls, great crowds and openwork forms with light and stairs inside. New too are flowing curls and…",
+     "version": "2.34.0",
+     "text": "Two new worlds: the **Temple of light**, where the left side mirrors the right and columns of golden stars with two ribbons around them lead toward a huge sun, and the **Honeycomb islands**, blue honeycomb coral with little palaces on top, joined by honeycomb bridges, with feelers curling up from below. Four new…",
      "items": []
     },
     {
-     "version": "2.26.0",
-     "text": "Swirling ribbons of light and cut glass. Glowing neon, gold or ice bands loop round the object and through every world, and the form or the whole machine can turn into faceted crystal. Four new Looks: Crystal knot, Ice cube, Golden orbit and Ribbons over the city.",
+     "version": "2.33.2",
+     "text": "You can now walk the streets of the Toy block city: choose Walk to go down between the houses, and climb the steps to get onto the roofs. In the Darkroom, blur now really shows in that city, like a photo of a model town.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Campfire",
+   "url": "/Campfire/",
+   "updated": "2026-12-28T22:39:41Z",
+   "version": "0.14.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Campfire#changelog",
+   "changes": [
+    {
+     "version": "0.14.0",
+     "text": "**Animation with JWildfire's motion curves** (on a computer; hidden on phones and touch tablets). A new Animation section has a frame slider, Play, previous / next key, frames and FPS. Changing anything on a frame keys it there, as in JWildfire's editor. A list of the flame's curves sits above a curve editor (drag,…",
+     "items": []
+    },
+    {
+     "version": "0.13.1",
+     "text": "The default Quality for the final render is now 500 (was 100, JWildfire's default), for new and random flames and for loaded flames that don't set a quality. Flames that set their own quality keep it.",
+     "items": []
+    },
+    {
+     "version": "0.13.0",
+     "text": "Simple, My setup and Full: Campfire now opens with six buttons under the picture instead of every panel, My setup shows just what you tick, and Full is Campfire as it was. New **mutation grid**, a flame gallery with pictures of the examples and scripts, and a one-press Save in Simple. Turn on **Triangles** in Simple…",
      "items": []
     }
    ]
@@ -699,31 +724,6 @@
     {
      "version": "1.1.1",
      "text": "Survives GPU context loss: programs, simulations, render targets and the source image are rebuilt when the browser restores the context (common on phones after switching apps); settings are kept.",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Campfire",
-   "url": "/Campfire/",
-   "updated": "2026-12-23T16:09:51Z",
-   "version": "0.13.1",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Campfire#changelog",
-   "changes": [
-    {
-     "version": "0.13.1",
-     "text": "The default Quality for the final render is now 500 (was 100, JWildfire's default), for new and random flames and for loaded flames that don't set a quality. Flames that set their own quality keep it.",
-     "items": []
-    },
-    {
-     "version": "0.13.0",
-     "text": "Simple, My setup and Full: Campfire now opens with six buttons under the picture instead of every panel, My setup shows just what you tick, and Full is Campfire as it was. New **mutation grid**, a flame gallery with pictures of the examples and scripts, and a one-press Save in Simple. Turn on **Triangles** in Simple…",
-     "items": []
-    },
-    {
-     "version": "0.12.1",
-     "text": "**Recovers from a lost GPU context.** When the browser or driver resets the GPU (a driver timeout, the GPU process restarting, memory pressure, waking from sleep), the GPU render used to stop with \"GPU context lost — switch to CPU or restart\". It now waits for the GPU to come back (the browser's restore signal, or 3…",
      "items": []
     }
    ]
