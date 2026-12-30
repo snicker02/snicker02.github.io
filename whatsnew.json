@@ -1,27 +1,52 @@
 {
- "generated": "2026-12-29T17:30:45.648Z",
+ "generated": "2026-12-30T18:00:16.187Z",
  "apps": [
   {
    "name": "Delirium",
    "url": "/Delirium/",
-   "updated": "2026-12-29T17:13:20Z",
-   "version": "2.35.0",
+   "updated": "2026-12-30T16:17:28Z",
+   "version": "2.43.0",
    "source": "changelog",
    "history": "https://github.com/snicker02/Delirium#changelog",
    "changes": [
     {
-     "version": "2.35.0",
-     "text": "You can now see yourself in every world: choose a camera behind you, beside you, facing you or from above, and be a man, a woman, a boy or a girl. Whenever you are in the air, you grow a pair of **feathered wings**. Look for See yourself under Looks, or press V.",
+     "version": "2.43.0",
+     "text": "New: a game! Press **Game** and find the seven golden keys hidden in Toy block city, the Infinite library, the Temple of light or Inside the machine. There is no hurry and a hint is always there. Turn on the timer if you like, and **Challenge a friend** with a link that hides the keys in the same places. Your own…",
      "items": []
     },
     {
-     "version": "2.34.0",
-     "text": "Two new worlds: the **Temple of light**, where the left side mirrors the right and columns of golden stars with two ribbons around them lead toward a huge sun, and the **Honeycomb islands**, blue honeycomb coral with little palaces on top, joined by honeycomb bridges, with feelers curling up from below. Four new…",
+     "version": "2.42.2",
+     "text": "When Delirium cannot start, the loading screen now says why: whether a file was held back, for example by an ad blocker, or what this browser could not do. A screenshot of it is enough to find the cause.",
      "items": []
     },
     {
-     "version": "2.33.2",
-     "text": "You can now walk the streets of the Toy block city: choose Walk to go down between the houses, and climb the steps to get onto the roofs. In the Darkroom, blur now really shows in that city, like a photo of a model town.",
+     "version": "2.42.1",
+     "text": "Fix: settings that only work for the object on its stand, such as **Endless zoom into the eye**, **Forms turn into each other** and **Grows copies of itself**, no longer show while you are in a world. Every setting was tried in every world, and the ones that made no difference there are out of sight.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Elea-mental",
+   "url": "/Elea-mental/",
+   "updated": "2026-12-29T18:41:11Z",
+   "version": "0.4.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Elea-mental#changelog",
+   "changes": [
+    {
+     "version": "0.4.1",
+     "text": "Videos now have sound: when a sound file drives the scene, the MP4 or WebM includes the song, in step with the picture.",
+     "items": []
+    },
+    {
+     "version": "0.4.0",
+     "text": "Simple, My setup and Full: it now opens with just the six elements, a picture gallery of scenes, More like this, Evolve and Surprise me. Everything else is one press away in Full. New mutation grid, and a Lightning button that keeps flashes off.",
+     "items": []
+    },
+    {
+     "version": "0.3.0",
+     "text": "First public release: silk, fur, fire, dirt, water and storm that mix with each other, with seamless loops, sound, and image and video export.",
      "items": []
     }
    ]
@@ -749,26 +774,6 @@
     {
      "version": "3.0.0",
      "text": "Shared desktop controls (snicker-kit): a section rail with one floating palette per page on desktop, the kit's docked view and tabs on phones (`ui/layout.js` stands down when the kit loads). ∿ sits inside each field and opens its route row underneath. Top bar: Export (PNG/JPG/WebP at any size, from the current…",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Elea-mental",
-   "url": "/Elea-mental/",
-   "updated": "2026-12-23T15:27:10Z",
-   "version": "0.4.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Elea-mental#changelog",
-   "changes": [
-    {
-     "version": "0.4.0",
-     "text": "Simple, My setup and Full: it now opens with just the six elements, a picture gallery of scenes, More like this, Evolve and Surprise me. Everything else is one press away in Full. New mutation grid, and a Lightning button that keeps flashes off.",
-     "items": []
-    },
-    {
-     "version": "0.3.0",
-     "text": "First public release: silk, fur, fire, dirt, water and storm that mix with each other, with seamless loops, sound, and image and video export.",
      "items": []
     }
    ]
