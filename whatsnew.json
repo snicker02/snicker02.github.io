@@ -1,27 +1,127 @@
 {
- "generated": "2026-12-30T18:00:16.187Z",
+ "generated": "2026-12-31T17:29:12.702Z",
  "apps": [
   {
    "name": "Delirium",
    "url": "/Delirium/",
-   "updated": "2026-12-30T16:17:28Z",
-   "version": "2.43.0",
+   "updated": "2026-12-31T16:20:16Z",
+   "version": "2.54.0",
    "source": "changelog",
    "history": "https://github.com/snicker02/Delirium#changelog",
    "changes": [
     {
-     "version": "2.43.0",
-     "text": "New: a game! Press **Game** and find the seven golden keys hidden in Toy block city, the Infinite library, the Temple of light or Inside the machine. There is no hurry and a hint is always there. Turn on the timer if you like, and **Challenge a friend** with a link that hides the keys in the same places. Your own…",
+     "version": "2.54.0",
+     "text": "Your song now stays loaded after you stop the music, and it is still there when you come back another day, until you choose another one. All the music controls are together in a new **Music** tab, and in a **Music** section in Full: play, pause, stop, skip ten seconds, a slider to any spot in the song, volume, and…",
      "items": []
     },
     {
-     "version": "2.42.2",
-     "text": "When Delirium cannot start, the loading screen now says why: whether a file was held back, for example by an ad blocker, or what this browser could not do. A screenshot of it is enough to find the cause.",
+     "version": "2.53.0",
+     "text": "Seven new worlds grown from formulas: the **Endless spiral city**, where you walk on for ever and keep arriving where you started; the **Edge of infinity**, a bowl with far more city in it than fits; a **Spiral ramp** with houses above and below; a **Bubble cathedral**; **Folded crystals** that you can reshape; a…",
      "items": []
     },
     {
-     "version": "2.42.1",
-     "text": "Fix: settings that only work for the object on its stand, such as **Endless zoom into the eye**, **Forms turn into each other** and **Grows copies of itself**, no longer show while you are in a world. Every setting was tried in every world, and the ones that made no difference there are out of sight.",
+     "version": "2.52.0",
+     "text": "The **Fractal world** has six new shapes: round caves full of bubbles, a Menger sponge, pyramids on pyramids, snowflake doorways, a corkscrew where every room is turned a little more, and one where every room is different. Pick one under **Shape of the rooms**; keyframes remember it, so a path can melt from one shape…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Borderland",
+   "url": "/Borderland/",
+   "updated": "2026-12-30T21:09:03Z",
+   "version": "1.8.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Borderland#changelog",
+   "changes": [
+    {
+     "version": "1.8.1",
+     "text": "Credits now also name **Krzysztof Marczak**, the author of [Mandelbulber](https://github.com/buddhi1980/mandelbulber2), in the app and in this README.",
+     "items": []
+    },
+    {
+     "version": "1.8.0",
+     "text": "Four new formulas from outside Mandelbulb3D: the three-sided **Jesúsbrot**, the **Bristorbrot** and a cube of each. A dial morphs them, Julia mode works on all four, and two new presets show them off.",
+     "items": []
+    },
+    {
+     "version": "1.7.0",
+     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Your existing scenes and presets look the same.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Pyxis",
+   "url": "/Pyxis/",
+   "updated": "2026-12-30T21:08:57Z",
+   "version": "1.5.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Pyxis#changelog",
+   "changes": [
+    {
+     "version": "1.5.1",
+     "text": "The credit line in the app now also names **Krzysztof Marczak**, the author of [Mandelbulber](https://github.com/buddhi1980/mandelbulber2) (the README already did).",
+     "items": []
+    },
+    {
+     "version": "1.5.0",
+     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Also new: press **Lights** in the top bar to drag the lights in the view.",
+     "items": []
+    },
+    {
+     "version": "1.4.0",
+     "text": "Pyxis now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Eidos",
+   "url": "/Eidos/",
+   "updated": "2026-12-30T21:08:50Z",
+   "version": "2.2.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Eidos#changelog",
+   "changes": [
+    {
+     "version": "2.2.1",
+     "text": "Credits now also name **Krzysztof Marczak**, the author of [Mandelbulber](https://github.com/buddhi1980/mandelbulber2), in the app and in this README.",
+     "items": []
+    },
+    {
+     "version": "2.2.0",
+     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Also new: press **Lights** in the top bar to drag the lights in the view.",
+     "items": []
+    },
+    {
+     "version": "2.1.0",
+     "text": "Eidos now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Kyma",
+   "url": "/Kyma/",
+   "updated": "2026-12-30T21:08:34Z",
+   "version": "3.2.1",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Kyma#changelog",
+   "changes": [
+    {
+     "version": "3.2.1",
+     "text": "Credits now also name **Krzysztof Marczak**, the author of [Mandelbulber](https://github.com/buddhi1980/mandelbulber2), in the app and in this README.",
+     "items": []
+    },
+    {
+     "version": "3.2.0",
+     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Also new: press **Lights** in the top bar to drag the lights in the view.",
+     "items": []
+    },
+    {
+     "version": "3.1.0",
+     "text": "Kyma now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
      "items": []
     }
    ]
@@ -102,31 +202,6 @@
    ]
   },
   {
-   "name": "Borderland",
-   "url": "/Borderland/",
-   "updated": "2026-12-26T05:17:59Z",
-   "version": "1.8.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Borderland#changelog",
-   "changes": [
-    {
-     "version": "1.8.0",
-     "text": "Four new formulas from outside Mandelbulb3D: the three-sided **Jesúsbrot**, the **Bristorbrot** and a cube of each. A dial morphs them, Julia mode works on all four, and two new presets show them off.",
-     "items": []
-    },
-    {
-     "version": "1.7.0",
-     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Your existing scenes and presets look the same.",
-     "items": []
-    },
-    {
-     "version": "1.6.0",
-     "text": "More Mandelbulb3D: 5 new formulas, Amazing Surf among them, and 33 new transforms, such as Kamtor, Möbius and Benesi's polygon and polyhedron shapes. Three new presets show them off. Scenes and links you saved still open the same.",
-     "items": []
-    }
-   ]
-  },
-  {
    "name": "Aperture-Bench",
    "url": "/Aperture-Bench/",
    "updated": "2026-12-25T18:13:31Z",
@@ -202,85 +277,6 @@
     {
      "version": "2.11.0",
      "text": "**Isometric greebles** — Greebles on the bars from the Isometric section, sized from the bar width and kept off the corners. New greeble styles: **Isometric blocks** (cubes, ziggurats, ring walls), **Isometric stairs**, **Isometric cube & hexagon frames**, **Greek key**, **Grille**, **Bricks**, **Riveted plates**,…",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Pyxis",
-   "url": "/Pyxis/",
-   "updated": "2026-12-24T19:09:31Z",
-   "version": "1.5.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Pyxis#changelog",
-   "changes": [
-    {
-     "version": "1.5.0",
-     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Also new: press **Lights** in the top bar to drag the lights in the view.",
-     "items": []
-    },
-    {
-     "version": "1.4.0",
-     "text": "Pyxis now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
-     "items": []
-    },
-    {
-     "version": "1.3.0",
-     "text": "",
-     "items": [
-      "Desktop now runs on **snicker-kit**, the shared snicker02 control system, like Kyma and Eidos (Organon 1.7.2). Every panel group becomes a floating palette beside the viewer, with compact fields, starred settings and search. The top bar is the standard one: Theme, Open project, Export at any size, Undo / Redo, Random…",
-      "Phones use the kit's docked view with tabs, with the drag/arrow splitter between view and tools.",
-      "Organon 1.3–1.6 opt-in engine options come along with it; Pyxis doesn't turn them on, so existing presets, links and projects render the same."
-     ]
-    }
-   ]
-  },
-  {
-   "name": "Eidos",
-   "url": "/Eidos/",
-   "updated": "2026-12-24T19:09:12Z",
-   "version": "2.2.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Eidos#changelog",
-   "changes": [
-    {
-     "version": "2.2.0",
-     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Also new: press **Lights** in the top bar to drag the lights in the view.",
-     "items": []
-    },
-    {
-     "version": "2.1.0",
-     "text": "Eidos now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
-     "items": []
-    },
-    {
-     "version": "2.0.2",
-     "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Kyma",
-   "url": "/Kyma/",
-   "updated": "2026-12-24T19:08:54Z",
-   "version": "3.2.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Kyma#changelog",
-   "changes": [
-    {
-     "version": "3.2.0",
-     "text": "New **Photo** button: turns any fractal into a close-up photograph, with real lens blur, light glowing through thin parts and soft lights in the background. Press it again to go back to the normal view. Also new: press **Lights** in the top bar to drag the lights in the view.",
-     "items": []
-    },
-    {
-     "version": "3.1.0",
-     "text": "Kyma now opens in **Simple**: pick a preset by its picture, then use *More like this*, *Evolve* or *Surprise me* to grow it. **My setup** shows only the settings you tick, and **Full** has everything as before. Evolve no longer drifts out of view.",
-     "items": []
-    },
-    {
-     "version": "3.0.2",
-     "text": "Fix: the preset list showed white names on a white menu (Organon 1.7.2).",
      "items": []
     }
    ]
