@@ -1,27 +1,52 @@
 {
- "generated": "2026-12-31T17:29:12.702Z",
+ "generated": "2027-01-01T17:42:13.324Z",
  "apps": [
   {
    "name": "Delirium",
    "url": "/Delirium/",
-   "updated": "2026-12-31T16:20:16Z",
-   "version": "2.54.0",
+   "updated": "2027-01-01T17:05:28Z",
+   "version": "2.63.2",
    "source": "changelog",
    "history": "https://github.com/snicker02/Delirium#changelog",
    "changes": [
     {
-     "version": "2.54.0",
-     "text": "Your song now stays loaded after you stop the music, and it is still there when you come back another day, until you choose another one. All the music controls are together in a new **Music** tab, and in a **Music** section in Full: play, pause, stop, skip ten seconds, a slider to any spot in the song, volume, and…",
+     "version": "2.63.2",
+     "text": "Fix: in Broken signal city parts of a house no longer go dark for a moment when two of its bands slide past each other.",
      "items": []
     },
     {
-     "version": "2.53.0",
-     "text": "Seven new worlds grown from formulas: the **Endless spiral city**, where you walk on for ever and keep arriving where you started; the **Edge of infinity**, a bowl with far more city in it than fits; a **Spiral ramp** with houses above and below; a **Bubble cathedral**; **Folded crystals** that you can reshape; a…",
+     "version": "2.63.1",
+     "text": "Fix: no more flickering floors inside houses. Whoever looked into a house in the glitch cities, Cube city or any other city could see its floor break up into two patterns that fought for the same spot.",
      "items": []
     },
     {
-     "version": "2.52.0",
-     "text": "The **Fractal world** has six new shapes: round caves full of bubbles, a Menger sponge, pyramids on pyramids, snowflake doorways, a corkscrew where every room is turned a little more, and one where every room is different. Pick one under **Shape of the rooms**; keyframes remember it, so a path can melt from one shape…",
+     "version": "2.63.0",
+     "text": "Five glitch cities, in a new group of the world list: in **Broken signal city** the whole city is cut into flat bands that slide apart with red and blue edges, in **Melting pixels city** everything turns into blocks and running colors the further away it is, in **Copy and paste city** houses and people leave trails…",
+     "items": []
+    }
+   ]
+  },
+  {
+   "name": "Syntaxis",
+   "url": "/Syntaxis/",
+   "updated": "2026-12-31T19:49:41Z",
+   "version": "2.17.0",
+   "source": "changelog",
+   "history": "https://github.com/snicker02/Syntaxis#changelog",
+   "changes": [
+    {
+     "version": "2.17.0",
+     "text": "**My mix (checklist)** greeble style — tick any styles and each face picks among them; Tick all / Clear / Random pick, Plating under machinery; on the structure, floor and walls, and isometric sculptures; in the script.",
+     "items": []
+    },
+    {
+     "version": "2.16.0",
+     "text": "**Weathering** (Scene → Weathering) — per-part paint, chipped edges with a rust halo, rust streaks down from each part's top, dirt; colours for bare metal and rust. Combines with the texture (each part takes its own spot of it). Path traced with **In the path tracer (test)**, same separate program as the texture.",
+     "items": []
+    },
+    {
+     "version": "2.15.0",
+     "text": "**Texture** — wrap an image on the structure and greebles (Scene → Texture): triplanar projection, Tint / Image colours / Grime, tile size and strength. Opt-in **In the path tracer (test)** builds a separate textured path-tracer program, so the usual one stays exactly as it was.",
      "items": []
     }
    ]
@@ -247,36 +272,6 @@
     {
      "version": "2.11.0",
      "text": "The **Rube Goldberg** machine now travels in every direction: it climbs, plunges, spirals and doubles back over itself, and the camera picks a fresh angle for each step. There are ten new machines (a barber's pole, a giant record player, a juggling octopus, a flying saucer, a pirate ship, a tuba, a domino staircase,…",
-     "items": []
-    }
-   ]
-  },
-  {
-   "name": "Syntaxis",
-   "url": "/Syntaxis/",
-   "updated": "2026-12-25T00:00:33Z",
-   "version": "2.13.0",
-   "source": "changelog",
-   "history": "https://github.com/snicker02/Syntaxis#changelog",
-   "changes": [
-    {
-     "version": "2.13.0",
-     "text": "**Fresh start** — every visit starts from the defaults (structure, render, scene, materials, animation keys, scene image, tab). **↺ Resume** in the top bar (and in Structure) brings the last session back, as Campfire's Reopen last flame does; undo returns to the fresh start. Opening and closing the page without…",
-     "items": []
-    },
-    {
-     "version": "2.12.0",
-     "text": "**Simple, My setup and Full**: three buttons at the top choose how much of the app you see, from a few big buttons to every setting.",
-     "items": [
-      "**Looks** shows every preset as a picture, **More like this** and **Evolve** change what you have, and **Surprise me** builds a brand-new structure.",
-      "Variations is now a mutation grid (3 × 3 or 4 × 4, any strength), and it also works on isometric sculptures and free-growing hopper crystals.",
-      "Undo goes back to the view a structure was seen from, and an isometric sculpture opens in its isometric view after a reload.",
-      "Fix: tall phone views no longer cut structures off at the sides, and the path tracer no longer starts with colored stripes."
-     ]
-    },
-    {
-     "version": "2.11.0",
-     "text": "**Isometric greebles** — Greebles on the bars from the Isometric section, sized from the bar width and kept off the corners. New greeble styles: **Isometric blocks** (cubes, ziggurats, ring walls), **Isometric stairs**, **Isometric cube & hexagon frames**, **Greek key**, **Grille**, **Bricks**, **Riveted plates**,…",
      "items": []
     }
    ]
