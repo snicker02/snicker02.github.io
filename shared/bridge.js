@@ -1,4 +1,4 @@
-/*! snicker02 Shelf v1.3.0 — shared image, flame + 3D model shelf and app hand-off for snicker02.github.io
+/*! snicker02 Shelf v1.4.0 — shared image, flame + 3D model shelf and app hand-off for snicker02.github.io
  *
  *  Every app under https://snicker02.github.io/ shares one browser origin, so they can share
  *  one IndexedDB store. This classic script (no dependencies, no build) exposes
@@ -16,7 +16,9 @@
  *    SnickerShelf.list()                          -> items (newest first, with .thumb Blob)
  *    SnickerShelf.get(id) / file(id) / remove(id) / clear()
  *    SnickerShelf.send(src, 'Catoptron', meta)    -> opens target app with the image   (call inside a click)
- *    SnickerShelf.sendItem(id, 'Catoptron')       -> same, for an image already on the shelf
+ *    SnickerShelf.sendItem(id, 'Catoptron', as)   -> same, for an item already on the shelf
+ *    as: apps.json may list several things an item can become, "ways": {"model": {"stand": "on its stand", "city": "Landitory city"}}.
+ *        Each gets its own button, and the app is told in item.as. waysOf(app, kind) -> [[as, label], ...]
  *    SnickerShelf.copy(src) / readClipboard()     -> system clipboard (PNG)
  *    SnickerShelf.apps() / targets('image')       -> app manifest from /apps.json
  *    SnickerShelf.onChange(fn)                    -> fires on any change, in any open tab
@@ -25,7 +27,7 @@
   'use strict';
   if (window.SnickerShelf) return;
 
-  const VERSION = '1.3.0';
+  const VERSION = '1.4.0';
   /* Facebook's own browser blocks downloads: there, and only there, shared/outside.js offers the way out */
   try { if (/FBAN|FBAV|FB_IAB|Instagram|Barcelona/.test(navigator.userAgent) || /[?&]fbtest=/.test(location.search)) { const o = document.createElement('script'), me = document.currentScript; o.src = new URL('outside.js', me && me.src || 'https://snicker02.github.io/shared/bridge.js').href; document.head.appendChild(o); } } catch (e) { /* the app works without it */ }
   const FLAME_TYPE = 'application/x-jwildfire-flame';
@@ -289,14 +291,15 @@
     if (a) return a;
     return { name: String(target), href: BASE + '/' + encodeURIComponent(target) + '/' };
   }
-  function appUrl(app, id) { const u = new URL(app.href); u.searchParams.set('shelf', id); return u.href; }
+  function appUrl(app, id, as) { const u = new URL(app.href); u.searchParams.set('shelf', id); if (as) u.searchParams.set('as', as); return u.href; }
+  const waysOf = (a, kind) => { const w = a.ways && a.ways[kind]; return w ? Object.entries(w).map(([as, label]) => [as, a.name + ': ' + label]) : [['', a.name]]; };
 
   // window.open must run synchronously inside the click, before any await — otherwise it's a blocked popup.
-  function openWith(target, idP) {
+  function openWith(target, idP, as) {
     let win = null;
     try { win = window.open('about:blank', '_blank'); } catch (e) { win = null; }
     return Promise.all([resolveApp(target), idP]).then(([app, id]) => {
-      const url = appUrl(app, id);
+      const url = appUrl(app, id, as);
       if (win && !win.closed) {
         try { win.opener = null; } catch (e) { /* ignore */ }
         win.location.href = url;
@@ -308,8 +311,8 @@
   }
   function send(src, target, meta) { return openWith(target, put(src, meta).then(r => r.id)); }
   function sendFlame(xml, target, meta) { return openWith(target, putFlame(xml, meta).then(r => r.id)); }
-  function sendModel(obj, target, meta) { return openWith(target, putModel(obj, meta).then(r => r.id)); }
-  function sendItem(id, target) { return openWith(target, Promise.resolve(id)); }
+  function sendModel(obj, target, meta, as) { return openWith(target, putModel(obj, meta).then(r => r.id), as); }
+  function sendItem(id, target, as) { return openWith(target, Promise.resolve(id), as); }
 
   // ───────────────────────── clipboard ─────────────────────────
   function copy(src) {
@@ -478,7 +481,7 @@ footer a:hover{color:#38e2c7}
     // send row(s): the selected item to apps that take its kind; with nothing selected, the current image and/or flame
     function renderChips() {
       const notMe = l => l.filter(a => a.name.toLowerCase() !== currentApp.toLowerCase());
-      const chipsFor = (l, kind) => notMe(l).map(a => `<button data-to="${esc(a.name)}" data-kind="${kind}" title="${esc(a.description || '')}">${esc(a.name)} ↗</button>`).join('');
+      const chipsFor = (l, kind) => notMe(l).flatMap(a => waysOf(a, kind).map(([as, label]) => `<button data-to="${esc(a.name)}" data-kind="${kind}" data-as="${esc(as)}" title="${esc(a.description || '')}">${esc(label)} ↗</button>`)).join('');
       const row = (text, h) => `<span class="lbl">${text}</span><div class="chips">${h}</div>`;
       const r = sel && items.find(x => x.id === sel), can = { model: canSaveModel, image: canSave, flame: canSaveFlame };
       let html = '';
@@ -572,9 +575,9 @@ footer a:hover{color:#38e2c7}
       }
       if (t.dataset.to) {
         let p;
-        if (sel) p = sendItem(sel, t.dataset.to);
+        if (sel) p = sendItem(sel, t.dataset.to, t.dataset.as);
         else if (t.dataset.kind === 'flame') p = openWith(t.dataset.to, currentFlame().then(f => putFlame(f.xml, { app: currentApp, name: f.name, preview: f.preview })).then(r => r.id));
-        else if (t.dataset.kind === 'model') p = openWith(t.dataset.to, currentModel().then(keepModel).then(r => r.id));
+        else if (t.dataset.kind === 'model') p = openWith(t.dataset.to, currentModel().then(keepModel).then(r => r.id), t.dataset.as);
         else p = send(current(), t.dataset.to, Object.assign({ app: currentApp }, meta()));
         p.then(r => toast('Sent to ' + esc(r.app))).catch(failed);
         return;
@@ -652,7 +655,8 @@ footer a:hover{color:#38e2c7}
     try { u = new URL(location.href); } catch (e) { return; }
     const id = u.searchParams.get('shelf');
     if (!id) return;
-    u.searchParams.delete('shelf');
+    const as = u.searchParams.get('as') || undefined;
+    u.searchParams.delete('shelf'); u.searchParams.delete('as');
     try { history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { /* ignore */ }
     try {
       const r = await get(id);
@@ -665,7 +669,7 @@ footer a:hover{color:#38e2c7}
       const open = isModel(r) ? opts.onModel : opts.onImage;
       if (typeof open !== 'function') { toast('This app can\'t open ' + MANY[kindOf(r)]); return; }
       const f = new File([r.blob], fileName(r), { type: r.type, lastModified: r.created });
-      await open(f, strip(r));
+      await open(f, Object.assign(strip(r), { as }));
     } catch (e) {
       console.error('[shelf] incoming item failed', e);
       toast('Could not load the shelf item');
@@ -675,7 +679,7 @@ footer a:hover{color:#38e2c7}
   window.SnickerShelf = {
     VERSION, HOME,
     mount, put, list, count, get, file, remove, clear,
-    send, sendItem, copy, readClipboard, apps, targets, onChange,
+    send, sendItem, waysOf, copy, readClipboard, apps, targets, onChange,
     download, fileName,
     putFlame, sendFlame, flameText, copyFlame, isFlame, looksLikeFlame, FLAME_TYPE,
     putModel, sendModel, isModel, isModelFile, looksLikeModel, kindOf, MODEL_TYPE,

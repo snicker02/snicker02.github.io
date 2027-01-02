@@ -1134,7 +1134,7 @@
       grid.innerHTML = shelfItems.map(r => {
         const u = URL.createObjectURL(r.thumb); shelfUrls.push(u);
         const fl = Shelf.isFlame(r), mo = Shelf.isModel(r);
-        const chips = (fl ? SHELF_FLAME_TARGETS : mo ? SHELF_MODEL_TARGETS : SHELF_TARGETS).map(a => '<button type="button" class="chip" data-send="' + esc(a.name) + '" data-id="' + esc(r.id) + '">' + esc(a.name) + " ↗</button>").join("");
+        const chips = (fl ? SHELF_FLAME_TARGETS : mo ? SHELF_MODEL_TARGETS : SHELF_TARGETS).flatMap(a => Shelf.waysOf(a, Shelf.kindOf(r)).map(([as, label]) => '<button type="button" class="chip" data-send="' + esc(a.name) + '" data-as="' + esc(as) + '" data-id="' + esc(r.id) + '">' + esc(label) + " ↗</button>")).join("");
         return '<article class="card shelf-card">' +
           '<div class="thumb-wrap"><img src="' + u + '" alt="" loading="lazy"></div>' +
           '<div class="card-body">' +
@@ -1170,7 +1170,7 @@
       document.getElementById("shelfGrid").addEventListener("click", async e => {
         const b = e.target.closest("button");
         if (!b) return;
-        if (b.dataset.send) { Shelf.sendItem(b.dataset.id, b.dataset.send).catch(shelfFail); return; }
+        if (b.dataset.send) { Shelf.sendItem(b.dataset.id, b.dataset.send, b.dataset.as).catch(shelfFail); return; }
         if (b.dataset.dl) { const r = await Shelf.get(b.dataset.dl); if (r) Shelf.download(r.blob, Shelf.fileName(r)); return; }
         if (b.dataset.copy) {
           const it = shelfItems.find(x => x.id === b.dataset.copy);
