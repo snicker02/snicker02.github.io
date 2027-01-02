@@ -1,4 +1,4 @@
-/*! snicker02 Shelf v1.2.0 — shared image + flame shelf and app hand-off for snicker02.github.io
+/*! snicker02 Shelf v1.3.0 — shared image, flame + 3D model shelf and app hand-off for snicker02.github.io
  *
  *  Every app under https://snicker02.github.io/ shares one browser origin, so they can share
  *  one IndexedDB store. This classic script (no dependencies, no build) exposes
@@ -9,6 +9,9 @@
  *    SnickerShelf.putFlame(xml, {app, name, preview}) -> item   a JWildfire / Campfire flame (.flame XML); preview: any image src
  *    SnickerShelf.sendFlame(xml, 'Nephele', meta)  -> opens target app with the flame  (call inside a click)
  *    SnickerShelf.flameText(id) / isFlame(item)      targets('flame') -> apps that open flames (apps.json accepts "flame")
+ *                         onModel(file, item), getModel() -> { obj, name, preview }     // 3D models (optional): OBJ text, Y up
+ *    SnickerShelf.putModel(obj, {app, name, preview, params}) / sendModel(obj, 'Delirium', meta) / isModel(item)
+ *                                                 targets('model') -> apps that open 3D models (apps.json accepts "model")
  *    SnickerShelf.put(src, {app, name, params})  -> item     src: Blob | canvas | ImageBitmap | img | ImageData | Promise
  *    SnickerShelf.list()                          -> items (newest first, with .thumb Blob)
  *    SnickerShelf.get(id) / file(id) / remove(id) / clear()
@@ -22,12 +25,17 @@
   'use strict';
   if (window.SnickerShelf) return;
 
-  const VERSION = '1.2.0';
+  const VERSION = '1.3.0';
   /* Facebook's own browser blocks downloads: there, and only there, shared/outside.js offers the way out */
   try { if (/FBAN|FBAV|FB_IAB|Instagram|Barcelona/.test(navigator.userAgent) || /[?&]fbtest=/.test(location.search)) { const o = document.createElement('script'), me = document.currentScript; o.src = new URL('outside.js', me && me.src || 'https://snicker02.github.io/shared/bridge.js').href; document.head.appendChild(o); } } catch (e) { /* the app works without it */ }
   const FLAME_TYPE = 'application/x-jwildfire-flame';
   const isFlame = r => !!r && (r.kind === 'flame' || r.type === FLAME_TYPE);
   const looksLikeFlame = t => typeof t === 'string' && /<flame[\s>]/i.test(t);
+  const MODEL_TYPE = 'model/obj';
+  const isModel = r => !!r && (r.kind === 'model' || r.type === MODEL_TYPE);
+  const looksLikeModel = t => typeof t === 'string' && /^v\s+[-+.\d]/m.test(t) && /^f\s+[-\d]/m.test(t);
+  const kindOf = r => (isFlame(r) ? 'flame' : isModel(r) ? 'model' : 'image');
+  const MANY = { image: 'images', flame: 'flames', model: '3D models' }, ONE = { image: 'image', flame: 'flame', model: '3D model' };
   const HOME = 'https://snicker02.github.io';
   const DB_NAME = 'snicker02-shelf', STORE = 'images';
   const MAX_ITEMS = 200, THUMB = 320;
@@ -122,16 +130,16 @@
     const pic = await decode(blob);
     try { return await canvasBlob(drawTo(pic, 0)); } finally { pic.close(); }
   }
-  const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/bmp': 'bmp', 'image/svg+xml': 'svg', [FLAME_TYPE]: 'flame' };
+  const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/bmp': 'bmp', 'image/svg+xml': 'svg', [FLAME_TYPE]: 'flame', [MODEL_TYPE]: 'obj' };
   const newId = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
   const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function fileName(rec) {
     const ext = EXT[rec.type] || 'png';
-    const base = rec.name ? slug(rec.name.replace(/\.[a-z0-9]+$/i, '')) : slug(rec.app || 'shelf') + '-' + rec.id;
+    const base = rec.name ? slug(rec.name.replace(/\.[a-z][a-z0-9]{1,4}$/i, '')) : slug(rec.app || 'shelf') + '-' + rec.id;
     return (base || 'shelf-' + rec.id) + '.' + ext;
   }
   function strip(r) {
-    return { id: r.id, kind: isFlame(r) ? 'flame' : 'image', w: r.w, h: r.h, type: r.type, app: r.app, name: r.name, params: r.params, created: r.created, size: r.blob ? r.blob.size : 0 };
+    return { id: r.id, kind: kindOf(r), w: r.w, h: r.h, type: r.type, app: r.app, name: r.name, params: r.params, created: r.created, size: r.blob ? r.blob.size : 0 };
   }
 
   // ───────────────────────── store API ─────────────────────────
@@ -202,6 +210,38 @@
     const t = await f.text();
     return looksLikeFlame(t) ? t : null;
   }
+  // a 3D model: OBJ text, with a thumbnail from the sender's view (preview) or a drawn card
+  function modelCard(name) {
+    const c = document.createElement('canvas'); c.width = THUMB; c.height = THUMB;
+    const x = c.getContext('2d'), m = THUMB / 2, face = (col, p) => { x.fillStyle = col; x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](m + q[0], 118 + q[1])); x.fill(); };
+    x.fillStyle = '#0d1420'; x.fillRect(0, 0, THUMB, THUMB);
+    face('#7fb6e8', [[0, -66], [58, -33], [0, 0], [-58, -33]]); face('#3d6d9c', [[-58, -33], [0, 0], [0, 66], [-58, 33]]); face('#5690c4', [[58, -33], [0, 0], [0, 66], [58, 33]]);
+    x.textAlign = 'center'; x.fillStyle = '#eef2f8'; x.font = '600 20px -apple-system,Segoe UI,sans-serif'; x.fillText('3D model', m, THUMB * 0.71);
+    if (name) { x.fillStyle = '#9aa3b8'; x.font = '15px -apple-system,Segoe UI,sans-serif'; x.fillText(String(name).slice(0, 30), m, THUMB * 0.8); }
+    return c;
+  }
+  async function putModel(obj, meta) {
+    meta = meta || {};
+    if (obj && typeof obj.then === 'function') obj = await obj;
+    if (obj instanceof Blob) obj = await obj.text();
+    if (!looksLikeModel(obj)) throw new Error('not a 3D model (no OBJ triangles)');
+    const name = meta.name || meta.fileName || '';
+    let thumb = null;
+    if (meta.preview) {
+      try { const pic = await decode(await toBlob(meta.preview)); try { thumb = await canvasBlob(drawTo(pic, THUMB, '#0d1017'), 'image/jpeg', 0.82); } finally { pic.close(); } } catch (e) { thumb = null; }
+    }
+    if (!thumb) thumb = await canvasBlob(modelCard(name), 'image/jpeg', 0.86);
+    const rec = {
+      id: newId(), kind: 'model', blob: new Blob([obj], { type: MODEL_TYPE }), thumb, w: 0, h: 0, type: MODEL_TYPE,
+      app: meta.app || currentApp || 'unknown', name, params: meta.params === undefined ? null : meta.params, created: Date.now(),
+    };
+    const s = await os('readwrite'); s.put(rec); await done(s);
+    persistOnce();
+    prune().catch(() => {});
+    notify('put', rec.id);
+    return strip(rec);
+  }
+  const isModelFile = f => !!f && /\.obj$/i.test(f.name || '');
   async function prune() {
     const s = await os('readonly');
     const keys = await req(s.index('created').getAllKeys());
@@ -268,6 +308,7 @@
   }
   function send(src, target, meta) { return openWith(target, put(src, meta).then(r => r.id)); }
   function sendFlame(xml, target, meta) { return openWith(target, putFlame(xml, meta).then(r => r.id)); }
+  function sendModel(obj, target, meta) { return openWith(target, putModel(obj, meta).then(r => r.id)); }
   function sendItem(id, target) { return openWith(target, Promise.resolve(id)); }
 
   // ───────────────────────── clipboard ─────────────────────────
@@ -309,6 +350,7 @@
   const CSS = `
 :host{all:initial}
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.lbl:empty,.chips:empty{display:none}
 .bk{position:absolute;inset:0;background:rgba(0,0,0,.5)}
 .panel{position:absolute;top:0;right:0;bottom:0;width:min(400px,100%);display:flex;flex-direction:column;
   background:#11141d;color:#eef2f8;border-left:1px solid rgba(255,255,255,.14);font-size:13px;
@@ -343,7 +385,8 @@ button.danger:hover{border-color:#f87171;color:#fca5a5}
   background:linear-gradient(transparent,rgba(0,0,0,.78));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .th.sel{border-color:#38e2c7}
 .th i{position:absolute;top:4px;right:4px;font-style:normal;font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(255,140,60,.9);color:#1a0b02;font-weight:700}
-.send .lbl + .chips + .lbl{margin-top:8px}
+.th i.m{background:rgba(110,180,240,.95);color:#04121f}
+.send .chips + .lbl{margin-top:8px}
 .empty{grid-column:1/-1;color:#9aa3b8;text-align:center;padding:30px 10px;line-height:1.55;border:1px dashed rgba(255,255,255,.12);border-radius:10px}
 .item{display:none;border-top:1px solid rgba(255,255,255,.08);padding:10px 14px}
 .item.on{display:block}
@@ -381,7 +424,9 @@ footer a:hover{color:#38e2c7}
     const canLoad = typeof opts.onImage === 'function';
     const canSaveFlame = typeof opts.getFlame === 'function';
     const canLoadFlame = typeof opts.onFlame === 'function';
-    const canLoadItem = r => (isFlame(r) ? canLoadFlame : canLoad);
+    const canSaveModel = typeof opts.getModel === 'function';
+    const canLoadModel = typeof opts.onModel === 'function';
+    const canLoadItem = r => ({ flame: canLoadFlame, model: canLoadModel, image: canLoad }[kindOf(r)]);
 
     const host = document.createElement('div');
     host.setAttribute('data-snicker-shelf', VERSION);
@@ -395,16 +440,17 @@ footer a:hover{color:#38e2c7}
   <div class="tools">
     ${canSave ? '<button class="pri" data-a="save" title="Put the current image on the shelf">＋ Save current</button><button data-a="copycur" title="Copy the current image to the system clipboard">Copy current</button>' : ''}
     ${canSaveFlame ? '<button class="pri" data-a="saveflame" title="Put the current flame on the shelf">＋ Save flame</button>' : ''}
+    ${canSaveModel ? '<button class="pri" data-a="savemodel" title="Put the current 3D model on the shelf">＋ Save 3D model</button>' : ''}
     <button data-a="paste" title="Add an image, or flame XML, from the system clipboard">Paste</button>
-    <label class="btn" title="Add image or .flame files to the shelf">Add files<input type="file" accept="image/*,.flame,.xml" multiple hidden></label>
+    <label class="btn" title="Add image, .flame or .obj files to the shelf">Add files<input type="file" accept="image/*,.flame,.xml,.obj" multiple hidden></label>
   </div>
-  <div class="send"><span class="lbl"></span><div class="chips"></div><span class="lbl lbl2"></span><div class="chips chips2"></div></div>
+  <div class="send"></div>
   <div class="grid"></div>
   </div>
   <div class="item">
     <div class="info"></div>
     <div class="acts">
-      ${canLoad ? '<button class="pri" data-a="load">Load here</button>' : ''}
+      ${canLoad || canLoadFlame || canLoadModel ? '<button class="pri" data-a="load">Load here</button>' : ''}
       <button data-a="copy">Copy</button>
       <button data-a="dl">Download</button>
       <button class="danger" data-a="del">Delete</button>
@@ -416,9 +462,8 @@ footer a:hover{color:#38e2c7}
     document.body.appendChild(host);
 
     const $ = s => root.querySelector(s);
-    const panel = $('.panel'), grid = $('.grid'), chips = $('.chips'), lbl = $('.lbl'), item = $('.item'), info = $('.info'), toastEl = $('.toast');
-    const chips2 = $('.chips2'), lbl2 = $('.lbl2');
-    let isOpen = false, sel = null, items = [], urls = [], tgts = [], ftgts = [], toastT = 0;
+    const panel = $('.panel'), grid = $('.grid'), sendBox = $('.send'), item = $('.item'), info = $('.info'), toastEl = $('.toast');
+    let isOpen = false, sel = null, items = [], urls = [], tg = { image: [], flame: [], model: [] }, toastT = 0;
 
     function toast(html, ms) {
       toastEl.innerHTML = html; toastEl.classList.add('on');
@@ -434,29 +479,28 @@ footer a:hover{color:#38e2c7}
     function renderChips() {
       const notMe = l => l.filter(a => a.name.toLowerCase() !== currentApp.toLowerCase());
       const chipsFor = (l, kind) => notMe(l).map(a => `<button data-to="${esc(a.name)}" data-kind="${kind}" title="${esc(a.description || '')}">${esc(a.name)} ↗</button>`).join('');
-      lbl2.textContent = ''; chips2.innerHTML = '';
-      const r = sel && items.find(x => x.id === sel);
-      let any = false;
+      const row = (text, h) => `<span class="lbl">${text}</span><div class="chips">${h}</div>`;
+      const r = sel && items.find(x => x.id === sel), can = { model: canSaveModel, image: canSave, flame: canSaveFlame };
+      let html = '';
       if (r) {
-        const fl = isFlame(r), h = chipsFor(fl ? ftgts : tgts, fl ? 'flame' : 'image');
-        lbl.textContent = h ? 'Send selected ' + (fl ? 'flame' : 'image') + ' to' : 'No other app opens ' + (fl ? 'flames' : 'images');
-        chips.innerHTML = h; any = true;
+        const k = kindOf(r), h = chipsFor(tg[k], k);
+        html = h ? row('Send selected ' + ONE[k] + ' to', h) : row('No other app opens ' + MANY[k], '');
       } else {
-        const hi = canSave ? chipsFor(tgts, 'image') : '', hf = canSaveFlame ? chipsFor(ftgts, 'flame') : '';
-        if (hi) { lbl.textContent = 'Send current image to'; chips.innerHTML = hi; any = true; }
-        if (hf) { (hi ? lbl2 : lbl).textContent = 'Send current flame to'; (hi ? chips2 : chips).innerHTML = hf; any = true; }
-        if (!hi && !hf) { lbl.textContent = 'Select an item to send it to another app'; chips.innerHTML = ''; any = (notMe(tgts).length + notMe(ftgts).length) > 0; }
+        for (const k of ['model', 'image', 'flame']) { const h = can[k] ? chipsFor(tg[k], k) : ''; if (h) html += row('Send current ' + ONE[k] + ' to', h); }
+        if (!html && Object.keys(tg).some(k => notMe(tg[k]).length)) html = row('Select an item to send it to another app', '');
       }
-      $('.send').style.display = any ? '' : 'none';
+      sendBox.innerHTML = html;
+      sendBox.style.display = html ? '' : 'none';
     }
     function renderItem() {
       const r = sel && items.find(x => x.id === sel);
       if (!r) { sel = null; item.classList.remove('on'); return; }
       item.classList.add('on');
-      const fl = isFlame(r);
-      info.textContent = `${fl ? 'flame' : r.w + '×' + r.h} · ${r.app} · ${new Date(r.created).toLocaleString()}${r.name ? ' · ' + r.name : ''}`;
+      const kd = kindOf(r);
+      info.textContent = `${kd !== 'image' ? ONE[kd] : r.w + '×' + r.h} · ${r.app} · ${new Date(r.created).toLocaleString()}${r.name ? ' · ' + r.name : ''}`;
       const lb = root.querySelector('[data-a=load]');
-      if (lb) { lb.disabled = !canLoadItem(r); lb.title = canLoadItem(r) ? '' : 'This app can\'t open ' + (fl ? 'flames' : 'images'); }
+      if (lb) { lb.disabled = !canLoadItem(r); lb.title = canLoadItem(r) ? '' : 'This app can\'t open ' + MANY[kd]; }
+      const cb = root.querySelector('[data-a=copy]'); if (cb) cb.style.display = kd === 'model' ? 'none' : '';
     }
     async function refresh() {
       try { items = await list(); }
@@ -464,12 +508,12 @@ footer a:hover{color:#38e2c7}
       urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
       $('.count').textContent = items.length ? items.length + (items.length === 1 ? ' item' : ' items') : '';
       if (!items.length) {
-        grid.innerHTML = `<div class="empty">Nothing on the shelf yet.<br>${canSave ? 'Use <b>＋ Save current</b>, or ' : ''}add files, paste, or drop images${canLoadFlame || canSaveFlame ? ' or .flame files' : ''} here.<br>Every snicker02 app sees the same shelf.</div>`;
+        grid.innerHTML = `<div class="empty">Nothing on the shelf yet.<br>${canSave ? 'Use <b>＋ Save current</b>, or ' : ''}add files, paste, or drop images${canLoadFlame || canSaveFlame ? ' or .flame files' : ''}${canLoadModel || canSaveModel ? ' or .obj files' : ''} here.<br>Every snicker02 app sees the same shelf.</div>`;
       } else {
         grid.innerHTML = items.map(r => {
           const u = URL.createObjectURL(r.thumb); urls.push(u);
-          const fl = isFlame(r);
-          return `<button class="th${r.id === sel ? ' sel' : ''}" data-id="${esc(r.id)}" title="${esc(r.app)} · ${fl ? 'flame' + (r.name ? ' “' + esc(r.name) + '”' : '') : r.w + '×' + r.h}"><img src="${u}" alt="" loading="lazy">${fl ? '<i>flame</i>' : ''}<span>${esc(fl && r.name ? r.name : r.app)}</span></button>`;
+          const kd = kindOf(r);
+          return `<button class="th${r.id === sel ? ' sel' : ''}" data-id="${esc(r.id)}" title="${esc(r.app)} · ${kd !== 'image' ? ONE[kd] + (r.name ? ' “' + esc(r.name) + '”' : '') : r.w + '×' + r.h}"><img src="${u}" alt="" loading="lazy">${kd === 'flame' ? '<i>flame</i>' : kd === 'model' ? '<i class="m">3D</i>' : ''}<span>${esc(kd !== 'image' && r.name ? r.name : r.app)}</span></button>`;
         }).join('');
       }
       renderItem(); renderChips();
@@ -478,7 +522,7 @@ footer a:hover{color:#38e2c7}
       if (isOpen) return;
       isOpen = true; host.style.display = 'block'; $('.body').scrollTop = 0;
       refresh();
-      Promise.all([targets('image'), targets('flame')]).then(([t, f]) => { tgts = t; ftgts = f; renderChips(); });
+      Promise.all([targets('image'), targets('flame'), targets('model')]).then(([image, flame, model]) => { tg = { image, flame, model }; renderChips(); });
     }
     function close() {
       if (!isOpen) return;
@@ -489,12 +533,15 @@ footer a:hover{color:#38e2c7}
     const current = () => { try { return Promise.resolve(opts.getImage()); } catch (e) { return Promise.reject(e); } };
     const meta = () => (typeof opts.getMeta === 'function' ? (opts.getMeta() || {}) : {});
     const currentFlame = () => { try { return Promise.resolve(opts.getFlame()); } catch (e) { return Promise.reject(e); } };
+    const currentModel = () => { try { return Promise.resolve(opts.getModel()); } catch (e) { return Promise.reject(e); } };
+    const keepModel = m => putModel(m.obj, { app: currentApp, name: m.name, preview: m.preview, params: m.params });
     async function addBlobs(blobs) {
       let n = 0;
       for (const b of blobs) {
         if (!b) continue;
         try {
           if (/^image\//.test(b.type)) { await put(b, { name: b.name || '' }); n++; continue; }
+          if (isModelFile(b)) { await putModel(b, { fileName: b.name.replace(/\.obj$/i, '') }); n++; continue; }
           const xml = await fileFlame(b);
           if (xml) { await putFlame(xml, { fileName: (b.name || '').replace(/\.(flame|xml)$/i, '') }); n++; }
         } catch (e) { failed(e); }
@@ -506,10 +553,10 @@ footer a:hover{color:#38e2c7}
         const rec = await get(id);
         if (!rec) { toast('That item is gone'); return; }
         const r = strip(rec);
-        if (!canLoadItem(rec)) { toast('This app can\'t open ' + (isFlame(rec) ? 'flames' : 'images')); return; }
+        if (!canLoadItem(rec)) { toast('This app can\'t open ' + MANY[kindOf(rec)]); return; }
         close();
         if (isFlame(rec)) await opts.onFlame(await rec.blob.text(), r);
-        else await opts.onImage(new File([rec.blob], fileName(rec), { type: rec.type, lastModified: rec.created }), r);
+        else await (isModel(rec) ? opts.onModel : opts.onImage)(new File([rec.blob], fileName(rec), { type: rec.type, lastModified: rec.created }), r);
       } catch (e) { failed(e); }
     }
 
@@ -527,6 +574,7 @@ footer a:hover{color:#38e2c7}
         let p;
         if (sel) p = sendItem(sel, t.dataset.to);
         else if (t.dataset.kind === 'flame') p = openWith(t.dataset.to, currentFlame().then(f => putFlame(f.xml, { app: currentApp, name: f.name, preview: f.preview })).then(r => r.id));
+        else if (t.dataset.kind === 'model') p = openWith(t.dataset.to, currentModel().then(keepModel).then(r => r.id));
         else p = send(current(), t.dataset.to, Object.assign({ app: currentApp }, meta()));
         p.then(r => toast('Sent to ' + esc(r.app))).catch(failed);
         return;
@@ -541,6 +589,11 @@ footer a:hover{color:#38e2c7}
         case 'saveflame':
           t.disabled = true;
           try { const f = await currentFlame(); await putFlame(f.xml, { app: currentApp, name: f.name, preview: f.preview }); toast('Flame saved to shelf'); }
+          catch (er) { failed(er); } finally { t.disabled = false; }
+          break;
+        case 'savemodel':
+          t.disabled = true;
+          try { await keepModel(await currentModel()); toast('3D model saved to shelf'); }
           catch (er) { failed(er); } finally { t.disabled = false; }
           break;
         case 'copycur': copy(current()).then(() => toast('Copied to clipboard')).catch(failed); break;
@@ -589,7 +642,7 @@ footer a:hover{color:#38e2c7}
     if (btn) btn.addEventListener('click', () => (isOpen ? close() : open()));
 
     // incoming hand-off: ?shelf=<id>
-    if (canLoad || canLoadFlame) takeIncoming(opts, toast);
+    if (canLoad || canLoadFlame || canLoadModel) takeIncoming(opts, toast);
 
     return { open, close, refresh, toggle: () => (isOpen ? close() : open()), get isOpen() { return isOpen; } };
   }
@@ -609,9 +662,10 @@ footer a:hover{color:#38e2c7}
         await opts.onFlame(await r.blob.text(), strip(r));
         return;
       }
-      if (typeof opts.onImage !== 'function') { toast('This app can\'t open images'); return; }
+      const open = isModel(r) ? opts.onModel : opts.onImage;
+      if (typeof open !== 'function') { toast('This app can\'t open ' + MANY[kindOf(r)]); return; }
       const f = new File([r.blob], fileName(r), { type: r.type, lastModified: r.created });
-      await opts.onImage(f, strip(r));
+      await open(f, strip(r));
     } catch (e) {
       console.error('[shelf] incoming item failed', e);
       toast('Could not load the shelf item');
@@ -624,5 +678,6 @@ footer a:hover{color:#38e2c7}
     send, sendItem, copy, readClipboard, apps, targets, onChange,
     download, fileName,
     putFlame, sendFlame, flameText, copyFlame, isFlame, looksLikeFlame, FLAME_TYPE,
+    putModel, sendModel, isModel, isModelFile, looksLikeModel, kindOf, MODEL_TYPE,
   };
 })();
