@@ -383,7 +383,7 @@
         <button type="button" data-cat="minecraft">Minecraft</button>
         <button type="button" data-cat="repositories">Repositories</button>
         <button type="button" data-cat="tutorials" id="tutTab" hidden title="Video tutorials for the apps">▶ Tutorials</button>
-        <button type="button" data-cat="shelf" id="shelfTab" title="Shared shelf — images and flames every app can use">⇄ Shelf<span class="pill" id="shelfCount"></span></button>
+        <button type="button" data-cat="shelf" id="shelfTab" title="Shared shelf — images, flames and 3D models every app can use">⇄ Shelf<span class="pill" id="shelfCount"></span></button>
       </nav>
       <div class="top-actions">
         <a href="https://www.buymeacoffee.com/snicker02" target="_blank" rel="noopener" class="bmc-btn" title="Support my work on Buy Me a Coffee">
@@ -439,21 +439,21 @@
       <div class="shelf-bar">
         <div class="shelf-info"><b>Shared shelf</b><span id="shelfMeta"></span></div>
         <div class="control-right">
-          <label class="sync-btn">Add files<input type="file" id="shelfFile" accept="image/*,.flame,.xml" multiple hidden></label>
+          <label class="sync-btn">Add files<input type="file" id="shelfFile" accept="image/*,.flame,.xml,.obj" multiple hidden></label>
           <button type="button" class="sync-btn" id="shelfPaste">Paste</button>
           <button type="button" class="sync-btn danger" id="shelfClear">Clear all</button>
         </div>
       </div>
       <div class="tut-row" id="shelfTut" hidden></div>
-      <p class="shelf-note">Every app with a <b>⇄ Shelf</b> button reads and writes this same shelf. Save an image in one app, then open it in another. The shelf also carries <b>flames</b> (JWildfire / Campfire <code>.flame</code> files): send one from Campfire and open it in any app that takes flames. You can also drop or paste images and <code>.flame</code> files here, or drop one onto an app's card to open it in that app. Everything is kept in this browser only, not uploaded anywhere.</p>
+      <p class="shelf-note">Every app with a <b>⇄ Shelf</b> button reads and writes this same shelf. Save an image in one app, then open it in another. The shelf also carries <b>flames</b> (JWildfire / Campfire <code>.flame</code> files): send one from Campfire and open it in any app that takes flames. <b>3D models</b> (<code>.obj</code>) travel the same way, for example from Landitory to Delirium. You can also drop or paste images, or drop <code>.flame</code> and <code>.obj</code> files here, or drop one onto an app's card to open it in that app. Everything is kept in this browser only, not uploaded anywhere.</p>
       <div id="shelfGrid" class="grid shelf-grid"></div>
-      <div id="shelfEmpty" class="empty" hidden>The shelf is empty. Add images or <code>.flame</code> files here, or use <b>⇄ Shelf → Save current</b> inside an app.</div>
+      <div id="shelfEmpty" class="empty" hidden>The shelf is empty. Add images, <code>.flame</code> or <code>.obj</code> files here, or use <b>⇄ Shelf → Save current</b> inside an app.</div>
       <div class="shelf-apps" id="shelfApps" hidden>
         <h2>Apps on the shelf</h2>
         <p id="shelfAppsMeta"></p>
         <div class="shelf-apps-wrap">
           <table>
-            <thead><tr><th>App</th><th class="yn" title="Can receive a shelf image">Receives</th><th class="yn" title="Can send its image to the shelf">Sends</th><th class="yn" title="Flames (.flame): opens them / sends them">Flames</th><th>Shelf image becomes</th></tr></thead>
+            <thead><tr><th>App</th><th class="yn" title="Can receive a shelf image">Receives</th><th class="yn" title="Can send its image to the shelf">Sends</th><th class="yn" title="Flames (.flame): opens them / sends them">Flames</th><th class="yn" title="3D models (.obj): opens them / sends them">3D</th><th>What it becomes there</th></tr></thead>
             <tbody id="shelfAppsBody"></tbody>
           </table>
         </div>
@@ -527,6 +527,7 @@
     const HIDDEN = new Set(["Deigma"]);   // never shown on the index or shelf; apps.json "hidden" adds to this
     let SHELF_TARGETS = [];              // apps that can receive a shelf image
     let SHELF_FLAME_TARGETS = [];        // apps that can open a shelf flame
+    let SHELF_MODEL_TARGETS = [];        // apps that can open a shelf 3D model
     let SHELF_APPS = [];                 // every app with the shelf wired in
 
     const Shelf = window.SnickerShelf || null;
@@ -753,8 +754,8 @@
       grid.innerHTML = filtered.map((r, idx) => {
         const live = getLiveUrl(r);
         const primary = live || r.html_url;
-        const shelfOk = live && Shelf && (shelfTarget(r.name) || SHELF_FLAME_TARGETS.some(a => a.name === r.name));
-        const metaParts = [live ? '<span class="live-label">Live App</span>' : "Repository", shelfOk ? '<span class="shelf-tag" title="Has the shared image shelf — drop an image on this card to open it here">⇄ Shelf</span>' : "", r.language ? esc(r.language) : "", fmtDate(r.pushed_at)].filter(Boolean).join(" · ");
+        const shelfOk = live && Shelf && (shelfTarget(r.name) || [...SHELF_FLAME_TARGETS, ...SHELF_MODEL_TARGETS].some(a => a.name === r.name));
+        const metaParts = [live ? '<span class="live-label">Live App</span>' : "Repository", shelfOk ? '<span class="shelf-tag" title="Has the shared shelf — drop a file it takes on this card to open it here">⇄ Shelf</span>' : "", r.language ? esc(r.language) : "", fmtDate(r.pushed_at)].filter(Boolean).join(" · ");
         return '<article class="card' + (shelfOk ? ' shelf-ok' : '') + '" data-name="' + esc(r.name) + '">' +
           '<div class="thumb-wrap">' +
             '<a href="' + esc(primary) + '" target="_blank" rel="noopener" class="thumb-link" aria-label="Open ' + esc(r.name) + '">' +
@@ -1062,6 +1063,7 @@
         // the "Open in" buttons under each shelf item, A–Z like the table
         SHELF_TARGETS = SHELF_APPS.filter(a => (a.accepts || []).includes("image"));
         SHELF_FLAME_TARGETS = SHELF_APPS.filter(a => (a.accepts || []).includes("flame"));
+        SHELF_MODEL_TARGETS = SHELF_APPS.filter(a => (a.accepts || []).includes("model"));
         renderShelfApps();
         renderShelfTutorial();
         render();
@@ -1098,18 +1100,17 @@
       const mark = on => on ? '<span class="yes" title="Yes">✓</span>' : '<span class="no" title="No">—</span>';
       document.getElementById("shelfAppsBody").innerHTML = SHELF_APPS.map(a => {
         const recv = (a.accepts || []).includes("image"), send = (a.produces || []).includes("image");
-        const fin = (a.accepts || []).includes("flame"), fout = (a.produces || []).includes("flame");
-        const fl = fin || fout ? '<span class="yes" title="' + (fin && fout ? "Opens and sends flames" : fin ? "Opens flames" : "Sends flames") + '">' + (fin && fout ? "⇄" : fin ? "in" : "out") + "</span>" : mark(false);
+        const both = (kind, word) => { const i = (a.accepts || []).includes(kind), o = (a.produces || []).includes(kind); return i || o ? '<span class="yes" title="' + (i && o ? "Opens and sends " : i ? "Opens " : "Sends ") + word + '">' + (i && o ? "⇄" : i ? "in" : "out") + "</span>" : mark(false); };
         const href = new URL(a.url || ("/" + a.name + "/"), location.origin).href;
         return "<tr><td><a href=\"" + esc(href) + "\" target=\"_blank\" rel=\"noopener\">" + esc(a.name) + "</a></td>" +
-          '<td class="yn">' + mark(recv) + '</td><td class="yn">' + mark(send) + '</td><td class="yn">' + fl + "</td>" +
-          '<td class="becomes">' + (recv ? esc(a.becomes || "") : '<span class="no">—</span>') + "</td></tr>";
+          '<td class="yn">' + mark(recv) + '</td><td class="yn">' + mark(send) + '</td><td class="yn">' + both("flame", "flames") + '</td><td class="yn">' + both("model", "3D models") + "</td>" +
+          '<td class="becomes">' + ((a.accepts || []).length && a.becomes ? esc(a.becomes) : '<span class="no">—</span>') + "</td></tr>";
       }).join("");
       const nRecv = SHELF_APPS.filter(a => (a.accepts || []).includes("image")).length;
       const nSend = SHELF_APPS.filter(a => (a.produces || []).includes("image")).length;
       document.getElementById("shelfAppsMeta").textContent =
         SHELF_APPS.length + " apps have the ⇄ Shelf button. " + nRecv + " can receive a shelf image, and " + nSend + " can send theirs to the shelf. " +
-        SHELF_APPS.filter(a => (a.accepts || []).includes("flame")).length + " open flames.";
+        SHELF_APPS.filter(a => (a.accepts || []).includes("flame")).length + " open flames, and " + SHELF_MODEL_TARGETS.length + (SHELF_MODEL_TARGETS.length === 1 ? " opens" : " open") + " 3D models.";
       box.hidden = false;
     }
 
@@ -1122,8 +1123,8 @@
       if (activeCat !== "shelf") return;
       shelfUrls.forEach(u => URL.revokeObjectURL(u)); shelfUrls = [];
       const total = shelfItems.reduce((s, r) => s + (r.size || 0), 0);
-      const nFl = shelfItems.filter(r => Shelf.isFlame(r)).length, nIm = shelfItems.length - nFl;
-      let metaTxt = [nIm ? nIm + (nIm === 1 ? " image" : " images") : "", nFl ? nFl + (nFl === 1 ? " flame" : " flames") : ""].filter(Boolean).join(" · ") + (shelfItems.length ? " · " : "0 items · ") + fmtBytes(total);
+      const nFl = shelfItems.filter(r => Shelf.isFlame(r)).length, nMo = shelfItems.filter(r => Shelf.isModel(r)).length, nIm = shelfItems.length - nFl - nMo;
+      let metaTxt = [nIm ? nIm + (nIm === 1 ? " image" : " images") : "", nFl ? nFl + (nFl === 1 ? " flame" : " flames") : "", nMo ? nMo + (nMo === 1 ? " model" : " models") : ""].filter(Boolean).join(" · ") + (shelfItems.length ? " · " : "0 items · ") + fmtBytes(total);
       document.getElementById("shelfMeta").textContent = metaTxt;
       if (navigator.storage && navigator.storage.persisted) {
         navigator.storage.persisted().then(p => { if (!p) document.getElementById("shelfMeta").textContent = metaTxt + " · browser may clear it if unused"; }).catch(() => {});
@@ -1132,19 +1133,19 @@
       empty.hidden = shelfItems.length > 0;
       grid.innerHTML = shelfItems.map(r => {
         const u = URL.createObjectURL(r.thumb); shelfUrls.push(u);
-        const fl = Shelf.isFlame(r);
-        const chips = (fl ? SHELF_FLAME_TARGETS : SHELF_TARGETS).map(a => '<button type="button" class="chip" data-send="' + esc(a.name) + '" data-id="' + esc(r.id) + '">' + esc(a.name) + " ↗</button>").join("");
+        const fl = Shelf.isFlame(r), mo = Shelf.isModel(r);
+        const chips = (fl ? SHELF_FLAME_TARGETS : mo ? SHELF_MODEL_TARGETS : SHELF_TARGETS).map(a => '<button type="button" class="chip" data-send="' + esc(a.name) + '" data-id="' + esc(r.id) + '">' + esc(a.name) + " ↗</button>").join("");
         return '<article class="card shelf-card">' +
           '<div class="thumb-wrap"><img src="' + u + '" alt="" loading="lazy"></div>' +
           '<div class="card-body">' +
             '<div>' +
-              '<div class="meta">' + esc(r.app) + " · " + (fl ? '<span class="shelf-tag">flame</span>' : r.w + "×" + r.h) + " · " + esc(new Date(r.created).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + "</div>" +
+              '<div class="meta">' + esc(r.app) + " · " + (fl ? '<span class="shelf-tag">flame</span>' : mo ? '<span class="shelf-tag">3D model</span>' : r.w + "×" + r.h) + " · " + esc(new Date(r.created).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + "</div>" +
               (r.name ? '<div class="desc" style="-webkit-line-clamp:1">' + esc(r.name) + "</div>" : "") +
             "</div>" +
             (chips ? '<div class="open-in"><span class="lbl">Open in</span>' + chips + "</div>" : "") +
             '<div class="actions"><div class="actions-left">' +
               '<button type="button" data-dl="' + esc(r.id) + '">Download</button>' +
-              '<button type="button" data-copy="' + esc(r.id) + '"' + (fl ? ' title="Copies the flame XML — JWildfire can paste it"' : "") + '>Copy</button>' +
+              (mo ? "" : '<button type="button" data-copy="' + esc(r.id) + '"' + (fl ? ' title="Copies the flame XML — JWildfire can paste it"' : "") + '>Copy</button>') +
             "</div>" +
             '<button type="button" class="del" data-del="' + esc(r.id) + '">Delete</button></div>' +
           "</div>" +
@@ -1157,11 +1158,12 @@
       for (const f of files) {
         try {
           if (f && /^image\//.test(f.type)) { await Shelf.put(f, { app: "snicker02.github.io", name: f.name || "" }); n++; }
+          else if (Shelf.isModelFile(f)) { await Shelf.putModel(f, { app: "snicker02.github.io", fileName: f.name.replace(/\.obj$/i, "") }); n++; }
           else if (isFlameFile(f)) { await Shelf.putFlame(await f.text(), { app: "snicker02.github.io", fileName: f.name.replace(/\.(flame|xml)$/i, "") }); n++; }
         } catch (e) { shelfFail(e); }
       }
       if (n) toast(n === 1 ? "Added to the shelf" : "Added " + n + " items to the shelf");
-      else if (files.length) toast("No images or flames found in that drop");
+      else if (files.length) toast("No images, flames or 3D models found in that drop");
     }
 
     if (Shelf) {
@@ -1220,8 +1222,8 @@
         e.preventDefault();
         dragDepth = 0; document.body.classList.remove("dragging-file");
         const card = dropCard; setDropCard(null);
-        const files = [...e.dataTransfer.files].filter(f => /^image\//.test(f.type) || isFlameFile(f));
-        if (!files.length) { toast("That isn't an image or a flame"); return; }
+        const files = [...e.dataTransfer.files].filter(f => /^image\//.test(f.type) || isFlameFile(f) || Shelf.isModelFile(f));
+        if (!files.length) { toast("That isn't an image, a flame or a 3D model (.obj)"); return; }
         if (card) {
           const name = card.getAttribute("data-name"), f = files[0];
           if (isFlameFile(f)) {
@@ -1230,6 +1232,13 @@
               .then(r => toast("Opened in " + esc(r.app))).catch(shelfFail);
             return;
           }
+          if (Shelf.isModelFile(f)) {
+            if (!SHELF_MODEL_TARGETS.some(a => a.name === name)) { toast(esc(name) + " can't open 3D models"); return; }
+            Shelf.sendModel(f, name, { app: "snicker02.github.io", fileName: f.name.replace(/\.obj$/i, "") })
+              .then(r => toast("Opened in " + esc(r.app))).catch(shelfFail);
+            return;
+          }
+          if (!SHELF_TARGETS.some(a => a.name === name)) { toast(esc(name) + " can't open images"); return; }
           Shelf.send(f, name, { app: "snicker02.github.io", name: f.name })
             .then(r => toast("Opened in " + esc(r.app)))
             .catch(shelfFail);
