@@ -1,42 +1,47 @@
 {
- "generated": "2027-01-02T03:14:55.015Z",
+ "generated": "2027-01-02T04:58:47.524Z",
  "apps": [
   {
-   "name": "Landitory",
-   "url": "/Landitory/",
-   "updated": "2027-01-02T02:51:06Z",
-   "version": "1.0.0",
+   "name": "Delirium",
+   "url": "/Delirium/",
+   "updated": "2027-01-02T04:51:12Z",
+   "version": "2.66.0",
    "source": "changelog",
-   "history": "https://github.com/snicker02/Landitory#changelog",
+   "history": "https://github.com/snicker02/Delirium#changelog",
    "changes": [
     {
-     "version": "1.0.0",
-     "text": "First release: every city, town and township in all 50 states as a 3D shape, with a height for each area and OBJ, STL and SVG export.",
+     "version": "2.66.0",
+     "text": "Send land from Landitory **straight into the Landitory city**, or onto the stand: the Shelf now offers both. **Turn the land** is a new setting that turns the land of the city any way you like.",
+     "items": []
+    },
+    {
+     "version": "2.65.0",
+     "text": "New world: **Landitory city**, where every block is a real city or township. Start with Columbus, pick one of nine other places, or send your own land from Landitory, and have each copy mirrored or turned.",
+     "items": []
+    },
+    {
+     "version": "2.64.0",
+     "text": "Delirium now takes **3D models from the Shelf**: send a city, a county or a whole state from Landitory and the machinery grows on it, with no file to save in between. Low, wide land gets thin growth and is seen from above, so its heights stay in sight.",
      "items": []
     }
    ]
   },
   {
-   "name": "Delirium",
-   "url": "/Delirium/",
-   "updated": "2027-01-01T22:08:16Z",
-   "version": "2.63.3",
+   "name": "Landitory",
+   "url": "/Landitory/",
+   "updated": "2027-01-02T03:45:13Z",
+   "version": "1.1.0",
    "source": "changelog",
-   "history": "https://github.com/snicker02/Delirium#changelog",
+   "history": "https://github.com/snicker02/Landitory#changelog",
    "changes": [
     {
-     "version": "2.63.3",
-     "text": "Fix: in Copy and paste city, patterns no longer show through each other in shreds where the copies of a house overlap.",
+     "version": "1.1.0",
+     "text": "Send a shape, a county or a whole state **straight to Delirium** from the Shelf, as a 3D model.",
      "items": []
     },
     {
-     "version": "2.63.2",
-     "text": "Fix: in Broken signal city parts of a house no longer go dark for a moment when two of its bands slide past each other.",
-     "items": []
-    },
-    {
-     "version": "2.63.1",
-     "text": "Fix: no more flickering floors inside houses. Whoever looked into a house in the glitch cities, Cube city or any other city could see its floor break up into two patterns that fought for the same spot.",
+     "version": "1.0.0",
+     "text": "First release: every city, town and township in all 50 states as a 3D shape, with a height for each area and OBJ, STL and SVG export.",
      "items": []
     }
    ]
