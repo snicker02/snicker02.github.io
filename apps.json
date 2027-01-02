@@ -64,6 +64,7 @@
     {"name": "Fun-guy", "url": "/Fun-guy/", "category": "fractals", "accepts": [], "produces": ["image"], "shelf": true, "description": "Close-up photos of imaginary mushrooms and fungi, grown in 3D"},
     {"name": "Borderland", "url": "/Borderland/", "category": "fractals", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Fractal territories: up to four Mandelbulb3D formulas each rule their own part of space, and new shapes grow along the borders", "becomes": "Environment"},
     {"name": "Delirium", "url": "/Delirium/", "category": "fractals", "accepts": [], "produces": ["image", "video"], "shelf": true, "description": "Ornate machinery and Escher staircases that grow over a head, a tower, a knot or your own 3D model, with color and ornament inspired by art by Charlie Lakel"},
-    {"name": "Deptharama", "url": "/Deptharama/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Carves a picture into a 3D relief and photographs it with real light, shadows and lens blur", "becomes": "Photo to carve"}
+    {"name": "Deptharama", "url": "/Deptharama/", "category": "flow-image", "accepts": ["image"], "produces": ["image"], "shelf": true, "description": "Carves a picture into a 3D relief and photographs it with real light, shadows and lens blur", "becomes": "Photo to carve"},
+    {"name": "Landitory", "url": "/Landitory/", "category": "fractals", "accepts": [], "produces": ["image"], "shelf": true, "description": "Every US city, town and township as a 3D shape: give each area its own height and save it as OBJ, STL or SVG"}
   ]
 }
